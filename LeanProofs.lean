@@ -18,6 +18,8 @@ import LeanProofs.Research.FourIntervals.ConePath
 import LeanProofs.Research.FourIntervals.Connected
 import LeanProofs.Research.FourIntervals.ContinuousPath
 import LeanProofs.Research.FourIntervals.IntervalSets
+import LeanProofs.Research.ReeveTails.PlanarBound
+import LeanProofs.Research.ReeveTails.Proof
 import LeanProofs.Research.GaussianMidpoint.Normalization
 import LeanProofs.Research.GaussianMidpoint.Quadratic
 import LeanProofs.Research.GaussianMidpoint.TwoFold
