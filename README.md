@@ -4,12 +4,24 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 
 ## Results
 
+### Research candidates
+
+| Result | Kind | Lean source |
+| --- | --- | --- |
+| [How long must a universal erasing word be?](LeanProofs/Research/UniversalEraser/README.md) | Sharp leading coefficient and exact small cases | [Lower bound](LeanProofs/Research/UniversalEraser/Lower.lean), [construction](LeanProofs/Research/UniversalEraser/Periodic.lean), [small cases](LeanProofs/Research/UniversalEraser/Finite.lean) |
+| [How many edges must a butterfly-preserving swap change?](LeanProofs/Research/ButterflyRewiring/README.md) | Exact connectivity cutoffs, component counts, and sharp family | [Proof.lean](LeanProofs/Research/ButterflyRewiring/Proof.lean) |
+| [How few edges suffice one vertex above the connectivity boundary?](LeanProofs/Research/ExtremalConnectivity/README.md) | Exact edge minimum with prescribed connectivity and independence | [Proof.lean](LeanProofs/Research/ExtremalConnectivity/Proof.lean) |
+| [How much does integrality cost in a cubic moment problem?](LeanProofs/Research/PellCubic/README.md) | Unique integer optimum and exact relaxation gap on Pell families | [Proof.lean](LeanProofs/Research/PellCubic/Proof.lean) |
+| [When do indistinguishable residue lists first collide?](LeanProofs/Research/PrimitiveCRT/README.md) | Exact thresholds by primitive collision size and checked evaluator | [Threshold](LeanProofs/Research/PrimitiveCRT/Proof.lean), [cycle theorem](LeanProofs/Research/PrimitiveCRT/Cycle.lean) |
+| [How long does it take to omit two states of a binary automaton?](LeanProofs/Research/TwoOmissions/README.md) | Exact worst-case threshold; equality classification for even orders at least eight | [Threshold](LeanProofs/Research/TwoOmissions/Proof.lean), [equality](LeanProofs/Research/TwoOmissions/Equality.lean) |
+
 ### Extended developments
 
 | Result | Kind | Lean source |
 | --- | --- | --- |
 | [How many capped doses does a signed vector need?](LeanProofs/Research/BoundedRunCompression/README.md) | Exact budget under arbitrary interleavings | [Single coordinate](LeanProofs/Research/BoundedRunCompression/Proof.lean), [vector](LeanProofs/Research/BoundedRunCompression/Vector.lean) |
 | [When can a finite schedule realize a second difference?](LeanProofs/Research/CausalFiniteInverse/README.md) | Moment obstruction and optimal schedule | [Inverse](LeanProofs/Research/CausalFiniteInverse/Proof.lean), [schedule](LeanProofs/Research/CausalFiniteInverse/Schedule.lean) |
+| [Can a chip-firing star implement modular constraints?](LeanProofs/Research/ChipStock/README.md) | Exact halting criterion and a sharp delay | [Phase compilation](LeanProofs/Research/ChipStock/Phase.lean), [star](LeanProofs/Research/ChipStock/Star.lean) |
 | [Can several repaired cycles close with the same slope?](LeanProofs/Research/CoupledCycleCalibration/README.md) | Exact and bounded-repair criteria | [Exact](LeanProofs/Research/CoupledCycleCalibration/Proof.lean), [repairs](LeanProofs/Research/CoupledCycleCalibration/Intervals.lean) |
 | [When do token exchanges end at the same pair of bins?](LeanProofs/Research/HeterogeneousTokenCycle/README.md) | Terminal-state classification | [Proof.lean](LeanProofs/Research/HeterogeneousTokenCycle/Proof.lean) |
 | [Which trial budgets allow a reversal with a prescribed margin?](LeanProofs/Research/MarginReversal/README.md) | Sharp feasibility interval | [Proof.lean](LeanProofs/Research/MarginReversal/Proof.lean) |
