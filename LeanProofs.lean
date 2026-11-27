@@ -20,6 +20,12 @@ import LeanProofs.Research.FourIntervals.ContinuousPath
 import LeanProofs.Research.FourIntervals.IntervalSets
 import LeanProofs.Research.ReeveTails.PlanarBound
 import LeanProofs.Research.ReeveTails.Proof
+import LeanProofs.Research.RollSpectrum.NormalizedRate
+import LeanProofs.Research.RollSpectrum.GuardDamping
+import LeanProofs.Research.RollSpectrum.ThirdOrder
+import LeanProofs.Research.RollSpectrum.PhysicalSpectrum
+import LeanProofs.Research.RollSpectrum.RobustBand
+import LeanProofs.Research.RollSpectrum.Transient
 import LeanProofs.Research.GaussianMidpoint.Normalization
 import LeanProofs.Research.GaussianMidpoint.Quadratic
 import LeanProofs.Research.GaussianMidpoint.TwoFold
