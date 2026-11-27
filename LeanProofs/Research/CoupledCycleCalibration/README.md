@@ -13,7 +13,7 @@ For example, take `n = 2` and residuals `[2, -2]`. Their sum is zero, their mome
 
 ## Bounded repairs
 
-7. For a cycle of length at least two, allow subtraction of `t` from the first residual and addition of `t` to the second. This keeps the sum fixed and adds `t` to the moment. The cycle has its own lower and upper limits for `t`.
+7. For a cycle of length at least two, allow subtraction of `t` from the first residual and addition of `t` to the second. This keeps the sum fixed and adds `t` to the moment. Each cycle has its own permitted range `[-decrease, increase]`, where both limits are nonnegative amounts, so doing nothing is allowed.
 8. To close at slope `v`, the repair must make the moment equal to the length times `v`. This specifies the repair completely. The cycle's limits now give a lower and upper bound on `v`; round the lower bound up and the upper bound down, because the slope is an integer.
-9. All cycles can be repaired together exactly when each has zero residual sum and no rounded lower endpoint exceeds any rounded upper endpoint. `joint_repair_iff` proves this criterion. For a nonempty list, `least_calibration` identifies the largest lower endpoint as the least feasible slope.
+9. All cycles can be repaired together exactly when each has zero residual sum and no rounded lower endpoint exceeds any rounded upper endpoint. `joint_repair_iff` proves this criterion. For a nonempty list of balanced cycles satisfying the endpoint conditions, the largest lower endpoint is the least feasible slope. `least_calibration` proves the interval part of that claim.
 10. In the example above, let the first cycle transfer `t = -2` and keep the second unchanged. The first moment moves from `-2` to `-4`; both cycles now close at slope `-2`. A first-cycle repair range of `[-1, 0]` would not suffice.

@@ -15,4 +15,6 @@ This result covers two bins with arbitrary natural-number radices `p, q ≥ 2`. 
 
 Take `p = 3`, `q = 4`, and start at `(8, 3)`. Its weight is `17`, and `M = 11`. The key is `6`. One legal sequence is `(8, 3)`, `(5, 4)`, `(2, 5)`, `(3, 1)`, `(0, 2)`. The last state is stable and has weight `6`. Lean checks this sequence in the example at the end of `Proof.lean`. Any other legal sequence that reaches a stable state has the same endpoint.
 
+The exchanges can be modeled as directed chip-firing: send one token to the other bin and the rest to a sink. For the broader theory, see Holroyd et al., [*Chip-Firing and Rotor-Routing on Directed Graphs*](https://arxiv.org/abs/0801.3306).
+
 Check the development with `lake env lean LeanProofs/Research/HeterogeneousTokenCycle/Proof.lean` from the repository root. The file imports Lean core and uses no additional axioms or proof placeholders.

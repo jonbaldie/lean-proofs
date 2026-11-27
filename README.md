@@ -15,8 +15,8 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 | [Which trial budgets allow a reversal with a prescribed margin?](LeanProofs/Research/MarginReversal/README.md) | Sharp feasibility interval | [Proof.lean](LeanProofs/Research/MarginReversal/Proof.lean) |
 | [Which firing rules preserve least action?](LeanProofs/Research/NetworkLeastAction/README.md) | History-dependent bound and locality counterexample | [Proof.lean](LeanProofs/Research/NetworkLeastAction/Proof.lean) |
 | [Can an erasing fork start without equal neighbors?](LeanProofs/Research/ProtectedEraser/README.md) | Arbitrary-target construction and local optimality | [Proof.lean](LeanProofs/Research/ProtectedEraser/Proof.lean) |
-| [How dense can a row be before adversarial edits break a window limit?](LeanProofs/Research/RobustWindowCapacity/README.md) | Attained capacity | [Proof.lean](LeanProofs/Research/RobustWindowCapacity/Proof.lean) |
-| [How large a peak can two noisy stencil readings hide?](LeanProofs/Research/SevenReadingStability/README.md) | Parameterized sharp stability bound | [Proof.lean](LeanProofs/Research/SevenReadingStability/Proof.lean) |
+| [How dense can a row be before adversarial edits break a window limit?](LeanProofs/Research/RobustWindowCapacity/README.md) | Attained capacity at full-block lengths with a cap below the window width | [Proof.lean](LeanProofs/Research/RobustWindowCapacity/Proof.lean) |
+| [How large a peak can five bounded stencil outputs hide?](LeanProofs/Research/SevenReadingStability/README.md) | Parameterized sharp stability bound | [Proof.lean](LeanProofs/Research/SevenReadingStability/Proof.lean) |
 | [When can three edits evade a quadratic checksum?](LeanProofs/Research/SparseQuadraticChecksum/README.md) | Classification and modular obstructions | [Proof.lean](LeanProofs/Research/SparseQuadraticChecksum/Proof.lean) |
 
 ### Foundations
