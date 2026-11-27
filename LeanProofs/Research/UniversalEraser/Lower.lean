@@ -35,19 +35,19 @@ theorem GapRun.last_survivor {s ts : Word} {x : Letter} (run : GapRun s (ts ++ [
       refine ⟨gap ++ y :: pre, post, by simp, ?_, after⟩
       exact (Steps.context [] (y :: pre) erase).trans (by simpa using Steps.context [y] [] before)
 
-private theorem Ends.letter_at {s t : Word} {x : Letter} {i : Nat}
+theorem Ends.letter_at {s t : Word} {x : Letter} {i : Nat}
     (h : Ends s (t ++ [x]) i) : s[i]? = some x := by
   obtain ⟨pre, post, rfl, rfl, _⟩ := Ends.snoc_iff.mp h
   simp
 
-private theorem steps_has_endpoint {s t : Word} (hne : t ≠ []) (hs : Steps s t) :
+theorem steps_has_endpoint {s t : Word} (hne : t ≠ []) (hs : Steps s t) :
     ∃ i, Ends s t i ∧ i < s.length := by
   obtain ⟨ts, x, rfl⟩ := (List.eq_nil_or_concat t).resolve_left hne
   rw [List.concat_eq_append] at hs ⊢
   obtain ⟨pre, post, rfl, keep, _⟩ := (steps_iff_gapRun.mp hs).last_survivor
   exact ⟨pre.length, Ends.snoc_iff.mpr ⟨pre, post, rfl, rfl, keep⟩, by simp⟩
 
-private theorem missing_letter (u v : Option Letter) :
+theorem missing_letter (u v : Option Letter) :
     ∃ x : Letter, u ≠ some x ∧ v ≠ some x := by
   refine ⟨choose u (v.getD .a), ?_, ?_⟩
   · rcases choose_prev u (v.getD .a) with rfl | h
@@ -57,7 +57,7 @@ private theorem missing_letter (u v : Option Letter) :
     | none => simp
     | some y => exact fun h => choose_ne u y (Option.some.inj h).symm
 
-private theorem short_gap {g : Word} (ha : AdjFrom none g) (he : Steps g []) (hl : g.length < 5) :
+theorem short_gap {g : Word} (ha : AdjFrom none g) (he : Steps g []) (hl : g.length < 5) :
     g = [] ∨ ∃ left middle : Letter, g = [left, middle, left] := by
   cases he with
   | refl => exact Or.inl rfl
@@ -74,7 +74,7 @@ private theorem short_gap {g : Word} (ha : AdjFrom none g) (he : Steps g []) (hl
       have lq : q.length = 0 := by omega
       exact Or.inr ⟨left, middle, by simp [List.length_eq_zero_iff.mp lp, List.length_eq_zero_iff.mp lq]⟩
 
-private theorem protected_infix {pre g post : Word} (ha : AdjFrom none (pre ++ g ++ post)) :
+theorem protected_infix {pre g post : Word} (ha : AdjFrom none (pre ++ g ++ post)) :
     AdjFrom none g := by
   obtain ⟨p, h⟩ := adj_suffix pre (g ++ post) none (by simpa [List.append_assoc] using ha)
   have takePrefix (prev : Option Letter) (w : Word) : AdjFrom prev (w ++ post) → AdjFrom prev w := by
@@ -86,7 +86,7 @@ private theorem protected_infix {pre g post : Word} (ha : AdjFrom none (pre ++ g
   | nil => trivial
   | cons x g => exact ⟨Or.inl rfl, hg.2⟩
 
-private theorem adj_index {s : Word} (ha : AdjFrom none s) (k : Nat) {x : Letter}
+theorem adj_index {s : Word} (ha : AdjFrom none s) (k : Nat) {x : Letter}
     (h : s[k]? = some x) : s[k+1]? ≠ some x := by
   induction s generalizing k with
   | nil => simp at h
@@ -116,9 +116,9 @@ theorem first_endpoint_bound (s : Word) (ha : AdjFrom none s) :
   · exact atZero letterAt
   · exact atThree letterAt
 
-private theorem short_transition {s ts : Word} {x y : Letter} {i p : Nat}
+theorem short_transition {s ts : Word} {x y : Letter} {i p : Nat}
     (ha : AdjFrom none s) (least : ∀ k, Ends s (ts ++ [y]) k → p ≤ k)
-    (hi : Ends s ((ts ++ [y]) ++ [x]) i) (small : i ≤ p + 4) :
+    (hi : Ends s ((ts ++ [y]) ++ [x]) i) (small : i ≤ p + 5) :
     ∃ k, Ends s (ts ++ [y]) k ∧ (i = k + 1 ∨ (i = k + 4 ∧ s[k+1]? = s[k+3]?)) := by
   obtain ⟨pre, post, rfl, rfl, keep⟩ := Ends.snoc_iff.mp hi
   obtain ⟨before, gap, rfl, hp, hg⟩ := (steps_iff_gapRun.mp keep).last_survivor
@@ -146,7 +146,7 @@ theorem endpoint_increment {s t : Word} {p : Nat} (ha : AdjFrom none s)
       i = p + 1 ∨
       (i = p + 3 ∧ Ends s (ts ++ [y]) (p + 2)) ∨
       (i = p + 4 ∧ (Ends s (ts ++ [y]) (p + 3) ∨ s[p+1]? = s[p+3]?)) := by
-    obtain ⟨k, hk, rfl | ⟨rfl, same⟩⟩ := short_transition ha least hi small
+    obtain ⟨k, hk, rfl | ⟨rfl, same⟩⟩ := short_transition ha least hi (by omega)
     · have lower := least k hk
       have skipped : k ≠ p + 1 := fun h => separated old (h ▸ hk)
       rcases (by omega : k = p ∨ k = p + 2 ∨ k = p + 3) with rfl | rfl | rfl
@@ -173,13 +173,13 @@ theorem endpoint_increment {s t : Word} {p : Nat} (ha : AdjFrom none s)
       exact missOne (same.trans hi.letter_at)
     · exact missFour hi.letter_at
 
-private theorem Ends.previous {s t : Word} {x : Letter} {i : Nat} (ht : t ≠ [])
+theorem Ends.previous {s t : Word} {x : Letter} {i : Nat} (ht : t ≠ [])
     (hi : Ends s (t ++ [x]) i) : ∃ k, Ends s t k := by
   obtain ⟨pre, post, _, rfl, keep⟩ := Ends.snoc_iff.mp hi
   obtain ⟨k, ⟨before, after, ts, y, hk, rfl, rfl, hpre⟩, _⟩ := steps_has_endpoint ht keep
   exact ⟨k, before, after ++ x :: post, ts, y, hk, by simp, rfl, hpre⟩
 
-private theorem least_endpoint {s t : Word} {i : Nat} (hi : Ends s t i) :
+theorem least_endpoint {s t : Word} {i : Nat} (hi : Ends s t i) :
     ∃ p, Ends s t p ∧ ∀ k, Ends s t k → p ≤ k := by
   induction i using Nat.strongRecOn with
   | ind i ih =>

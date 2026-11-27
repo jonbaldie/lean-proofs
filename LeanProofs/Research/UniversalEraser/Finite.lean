@@ -128,11 +128,11 @@ def UniversalAt (k : Nat) (w : Word) : Prop :=
 
 private def alphabet : List Letter := [.a, .b, .c]
 
-private def targets : Nat → List Word
+def targets : Nat → List Word
   | 0 => [[]]
   | n + 1 => alphabet.flatMap fun x => (targets n).map (x :: ·)
 
-private theorem mem_targets {n : Nat} {w : Word} : w ∈ targets n ↔ w.length = n := by
+theorem mem_targets {n : Nat} {w : Word} : w ∈ targets n ↔ w.length = n := by
   induction n generalizing w with
   | zero => exact List.mem_singleton.trans List.length_eq_zero_iff.symm
   | succ n ih =>

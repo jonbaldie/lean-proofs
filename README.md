@@ -8,11 +8,15 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 
 | Result | Kind | Lean source |
 | --- | --- | --- |
-| [How long must a universal erasing word be?](LeanProofs/Research/UniversalEraser/README.md) | Sharp leading coefficient and exact small cases | [Lower bound](LeanProofs/Research/UniversalEraser/Lower.lean), [construction](LeanProofs/Research/UniversalEraser/Periodic.lean), [small cases](LeanProofs/Research/UniversalEraser/Finite.lean) |
+| [How long must a universal erasing word be?](LeanProofs/Research/UniversalEraser/README.md) | Exact minimum at every order and classification at odd orders at least five | [Exact.lean](LeanProofs/Research/UniversalEraser/Exact.lean) |
 | [How many edges must a butterfly-preserving swap change?](LeanProofs/Research/ButterflyRewiring/README.md) | Exact connectivity cutoffs, component counts, and sharp family | [Proof.lean](LeanProofs/Research/ButterflyRewiring/Proof.lean) |
 | [How few edges suffice one vertex above the connectivity boundary?](LeanProofs/Research/ExtremalConnectivity/README.md) | Exact edge minimum with prescribed connectivity and independence | [Proof.lean](LeanProofs/Research/ExtremalConnectivity/Proof.lean) |
+| [Can adding independent lattice Gaussians destroy log-concavity?](LeanProofs/Research/GaussianMidpoint/README.md) | Full-support midpoint failure for every number of summands at least three in dimension five and up | [Counterexample](LeanProofs/Research/GaussianMidpoint/Proof.lean), [normalization](LeanProofs/Research/GaussianMidpoint/Normalization.lean) |
 | [How much does integrality cost in a cubic moment problem?](LeanProofs/Research/PellCubic/README.md) | Unique integer optimum and exact relaxation gap on Pell families | [Proof.lean](LeanProofs/Research/PellCubic/Proof.lean) |
 | [When do indistinguishable residue lists first collide?](LeanProofs/Research/PrimitiveCRT/README.md) | Exact thresholds by primitive collision size and checked evaluator | [Threshold](LeanProofs/Research/PrimitiveCRT/Proof.lean), [cycle theorem](LeanProofs/Research/PrimitiveCRT/Cycle.lean) |
+| [Can a graph be completed with arrows without creating strong connectivity?](LeanProofs/Research/DirectedCompletion/README.md) | Completion theorem up to threshold three; Betweenness reduction from threshold four | [Proof.lean](LeanProofs/Research/DirectedCompletion/Proof.lean), [solver](LeanProofs/Research/DirectedCompletion/Solver.lean) |
+| [How dense can a code be if certain overlaps are forbidden?](LeanProofs/Research/RestrictedOverlap/README.md) | Sharp density convergence and a shift-identification consequence | [Proof.lean](LeanProofs/Research/RestrictedOverlap/Proof.lean), [counterexamples](LeanProofs/Research/RestrictedOverlap/Counterexamples.lean) |
+| [How many regions can four intervals with more sums than differences form?](LeanProofs/Research/FourIntervals/README.md) | At least four connected components, separated by two exact inequalities | [Connected.lean](LeanProofs/Research/FourIntervals/Connected.lean), [wall inequalities](LeanProofs/Research/FourIntervals/Proof.lean) |
 | [How long does it take to omit two states of a binary automaton?](LeanProofs/Research/TwoOmissions/README.md) | Exact worst-case threshold; equality classification for even orders at least eight | [Threshold](LeanProofs/Research/TwoOmissions/Proof.lean), [equality](LeanProofs/Research/TwoOmissions/Equality.lean) |
 
 ### Extended developments
@@ -54,4 +58,4 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 lake build
 ```
 
-Elan selects the Lean version pinned in `lean-toolchain`. The project does not require Mathlib. To inspect proof goals interactively, open the repository in VS Code with the [Lean 4 extension](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4).
+Elan selects the Lean version pinned in `lean-toolchain`. The project does not require Mathlib. A clean build can take several minutes because Lean rechecks the eraser tables and both four-interval wall certificates. Regenerating the interval certificates is optional. To inspect proof goals interactively, open the repository in VS Code with the [Lean 4 extension](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4).

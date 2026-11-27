@@ -28,13 +28,13 @@ private theorem map_step {s t : Word} (f : Letter → Letter)
   | sandwich p q x y h =>
     simpa using Step.sandwich (p.map f) (q.map f) (f x) (f y) (fun hn => h (hf x y hn))
 
-private theorem map_steps {s t : Word} (f : Letter → Letter)
+theorem map_steps {s t : Word} (f : Letter → Letter)
     (hf : ∀ x y, f x = f y → x = y) (h : Steps s t) : Steps (s.map f) (t.map f) := by
   induction h with
   | refl => exact .refl _
   | tail h _ ih => exact .tail (map_step f hf h) ih
 
-private theorem map_adj (f : Letter → Letter) (hf : ∀ x y, f x = f y → x = y)
+theorem map_adj (f : Letter → Letter) (hf : ∀ x y, f x = f y → x = y)
     (s : Word) (p : Option Letter) : AdjFrom p s → AdjFrom (p.map f) (s.map f) := by
   induction s generalizing p with
   | nil => simp [AdjFrom]

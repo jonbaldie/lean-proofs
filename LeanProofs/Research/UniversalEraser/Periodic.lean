@@ -124,7 +124,7 @@ private theorem terminal_for_length {m n : Nat} (hn : 0 < n) (hm : m ≤ n) (nea
       all_goals
         simp_all [terminalTests, familyIndex, periodicLength, Nat.add_mod] <;> omega
 
-private theorem reach_from_top_two {s : Word} {n : Nat}
+theorem reach_from_top_two {s : Word} {n : Nat}
     (top : ∀ w : Word, w.length ≤ n → n ≤ w.length + 1 → Steps s w)
     (d : Nat) (w : Word) (h : w.length + d = n) : Steps s w := by
   match d with
