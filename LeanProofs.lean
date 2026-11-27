@@ -8,3 +8,13 @@ import LeanProofs.Results.CourierRoutes.Proof
 import LeanProofs.Results.MajorityMask.Proof
 import LeanProofs.Results.ReversalMargin.Proof
 import LeanProofs.Results.SkipStepRamp.Proof
+import LeanProofs.Research.BoundedRunCompression.Vector
+import LeanProofs.Research.CausalFiniteInverse.Schedule
+import LeanProofs.Research.CoupledCycleCalibration.Intervals
+import LeanProofs.Research.HeterogeneousTokenCycle.Proof
+import LeanProofs.Research.MarginReversal.Proof
+import LeanProofs.Research.NetworkLeastAction.Proof
+import LeanProofs.Research.ProtectedEraser.Proof
+import LeanProofs.Research.RobustWindowCapacity.Proof
+import LeanProofs.Research.SevenReadingStability.Proof
+import LeanProofs.Research.SparseQuadraticChecksum.Proof

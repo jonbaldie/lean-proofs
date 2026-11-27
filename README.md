@@ -1,8 +1,25 @@
 # Lean Proofs
 
-Original mathematical problems, proofs, and counterexamples formalized in Lean 4. Each result has a plain-language walkthrough and Lean source.
+Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each result has a plain-language walkthrough and Lean source. Lean checks the proofs, not whether a result is new to the literature.
 
 ## Results
+
+### Extended developments
+
+| Result | Kind | Lean source |
+| --- | --- | --- |
+| [How many capped doses does a signed vector need?](LeanProofs/Research/BoundedRunCompression/README.md) | Exact budget under arbitrary interleavings | [Single coordinate](LeanProofs/Research/BoundedRunCompression/Proof.lean), [vector](LeanProofs/Research/BoundedRunCompression/Vector.lean) |
+| [When can a finite schedule realize a second difference?](LeanProofs/Research/CausalFiniteInverse/README.md) | Moment obstruction and optimal schedule | [Inverse](LeanProofs/Research/CausalFiniteInverse/Proof.lean), [schedule](LeanProofs/Research/CausalFiniteInverse/Schedule.lean) |
+| [Can several repaired cycles close with the same slope?](LeanProofs/Research/CoupledCycleCalibration/README.md) | Exact and bounded-repair criteria | [Exact](LeanProofs/Research/CoupledCycleCalibration/Proof.lean), [repairs](LeanProofs/Research/CoupledCycleCalibration/Intervals.lean) |
+| [When do token exchanges end at the same pair of bins?](LeanProofs/Research/HeterogeneousTokenCycle/README.md) | Terminal-state classification | [Proof.lean](LeanProofs/Research/HeterogeneousTokenCycle/Proof.lean) |
+| [Which trial budgets allow a reversal with a prescribed margin?](LeanProofs/Research/MarginReversal/README.md) | Sharp feasibility interval | [Proof.lean](LeanProofs/Research/MarginReversal/Proof.lean) |
+| [Which firing rules preserve least action?](LeanProofs/Research/NetworkLeastAction/README.md) | History-dependent bound and locality counterexample | [Proof.lean](LeanProofs/Research/NetworkLeastAction/Proof.lean) |
+| [Can an erasing fork start without equal neighbors?](LeanProofs/Research/ProtectedEraser/README.md) | Arbitrary-target construction and local optimality | [Proof.lean](LeanProofs/Research/ProtectedEraser/Proof.lean) |
+| [How dense can a row be before adversarial edits break a window limit?](LeanProofs/Research/RobustWindowCapacity/README.md) | Attained capacity | [Proof.lean](LeanProofs/Research/RobustWindowCapacity/Proof.lean) |
+| [How large a peak can two noisy stencil readings hide?](LeanProofs/Research/SevenReadingStability/README.md) | Parameterized sharp stability bound | [Proof.lean](LeanProofs/Research/SevenReadingStability/Proof.lean) |
+| [When can three edits evade a quadratic checksum?](LeanProofs/Research/SparseQuadraticChecksum/README.md) | Classification and modular obstructions | [Proof.lean](LeanProofs/Research/SparseQuadraticChecksum/Proof.lean) |
+
+### Foundations
 
 | Result | Kind | Lean source |
 | --- | --- | --- |
