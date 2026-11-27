@@ -1,0 +1,7 @@
+# Lean Proofs
+
+From the `lean-proofs` directory, run `lake build` to check all proofs in the library. If you don't have `lake`, [install Elan](https://lean-lang.org/install/). Elan uses the Lean version pinned in `lean-toolchain`.
+
+Start in [`LeanProofs/Basic.lean`](LeanProofs/Basic.lean). It proves `0 + n = n` for natural numbers by induction. Run `lake env lean LeanProofs/Basic.lean` to check just that file. To add a new proof file under `LeanProofs/`, import its module in `LeanProofs.lean` so `lake build` checks it.
+
+For interactive proof goals, open this directory in VS Code with the [Lean 4 extension](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4). This starter uses Lean's built-in library and does not require Mathlib.
