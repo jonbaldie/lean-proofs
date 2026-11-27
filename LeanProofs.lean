@@ -1,2 +1,10 @@
 import LeanProofs.Basic
 import LeanProofs.TripleMoves
+import LeanProofs.Results.PeakStencil.Proof
+import LeanProofs.Results.SparseEdits.Proof
+import LeanProofs.Results.TokenBins.Proof
+import LeanProofs.Results.EraserFork.Proof
+import LeanProofs.Results.CourierRoutes.Proof
+import LeanProofs.Results.MajorityMask.Proof
+import LeanProofs.Results.ReversalMargin.Proof
+import LeanProofs.Results.SkipStepRamp.Proof
