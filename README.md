@@ -4,4 +4,6 @@ From the `lean-proofs` directory, run `lake build` to check all proofs in the li
 
 Start in [`LeanProofs/Basic.lean`](LeanProofs/Basic.lean). It proves `0 + n = n` for natural numbers by induction. Run `lake env lean LeanProofs/Basic.lean` to check just that file. To add a new proof file under `LeanProofs/`, import its module in `LeanProofs.lean` so `lake build` checks it.
 
+[`LeanProofs/TripleMoves.lean`](LeanProofs/TripleMoves.lean) proves a reachability criterion for rows of integers. A move adds `t, -2t, t` to three consecutive entries. Two rows are connected by these moves exactly when they have the same length, sum, and position-weighted sum.
+
 For interactive proof goals, open this directory in VS Code with the [Lean 4 extension](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4). This starter uses Lean's built-in library and does not require Mathlib.
