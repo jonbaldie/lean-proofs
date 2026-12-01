@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz,hyperref,microtype}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\deficit}{\Delta_n(D,q)}
+\newcommand{\lean}[1]{\texttt{#1}}
+\title{How densely can a word code avoid prescribed shifts?\\Finite bounds from periodic packings}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdftitle={How densely can a word code avoid prescribed shifts?},pdfauthor={github.com/jonbaldie/lean-proofs},colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix a nonempty finite set $D$ of positive start distances. A code of length-$n$ words is safe if two of its words, possibly identical, cannot occur in a stream with starts separated by a distance in $D$. The largest fraction of selected words converges to the maximum density $\rho$ of a periodic packing of starts with the same exclusions. We bound the finite deficit above and below by constants times $1/n$, uniformly over every alphabet of size at least two. The lower bound on the deficit comes from integer rounding on circles. To approach the packing density, a word uses its lowest-ranked internal factor as a shared reference point with nearby windows. Counting repeated factors gives a finite loss bound even for binary alphabets. Padding transfers the bound to signed shift identification with arbitrary incoming symbols and gives, in particular, the limit $1/3$ for one step in either direction. Lean 4 checks the finite inequalities and the transfer in the exact stream model.
+\end{abstract}
+
+\section{The window problem}
+Suppose a receiver may inspect only the next $n$ letters of a stream before deciding whether to mark the current position. It must use the same rule at every position, and some pairs of marks are forbidden. If the receiver could see absolute position, it could follow a periodic schedule. The problem is to determine how much density is lost when the decision must instead be a function of the letters in the window.
+
+Let $A$ be an alphabet of size $q$. A code $C\subseteq A^n$ is \emph{$D$-safe} if in every stream there are no two length-$n$ windows in $C$ whose starts differ by an element of $D$. This is a worst-case constraint, not an almost-sure safety assertion. The same word may occur at both starts. Write $M(D,q,n)$ for the largest size of a safe code, and $p_n(D,q)=M(D,q,n)/q^n$. Under independent uniform letters $p_n$ is the largest possible probability of a mark at a given start. The code maximum exists since $A^n$ is finite.
+
+For $0<d<n$, a forbidden start distance $d$ is equivalent to a forbidden overlap of length $n-d$. Indeed, two ordered words can occur that far apart exactly when the suffix of the first equals the prefix of the second on the overlap. In particular a closed interval of overlap lengths $[t_1,t_2]\subseteq[1,n-1]$ corresponds to $D=[n-t_2,n-t_1]\cap\mathbb Z$. The stream definition also makes sense when $d\ge n$. If $D$ contains such a $d$, every nonempty code is unsafe, because two disjoint copies of one word suffice.
+
+A periodic packing is a periodic map $P:\mathbb Z\to\{0,1\}$ such that $P(i)P(i+d)=0$ for every $i\in\mathbb Z$ and $d\in D$. Its density is the fraction of ones in a period. Let $b=\max D$ and let $\rho(D)$ be the largest periodic packing density. The packing in Lean is defined on $\mathbb N$; extending it by residues gives the equivalent two-sided periodic model.
+
+\begin{theorem}[Finite deficit]\label{thm:deficit}
+For every nonempty finite $D\subset\mathbb Z_{>0}$ there is an optimal periodic packing with period $v\le 2^b$ and density $\rho=u/v$. For every $q\ge2$ and $n\ge128$,
+\begin{equation}\label{eq:main}
+ \frac{1}{v(n+1)}\ \le\ \deficit:=\rho-p_n(D,q)\ \le\ \frac{(4b+2)\rho}{n}.
+\end{equation}
+The period in the lower bound need not be a reduced denominator. The same bounds hold with the period of any optimal packing. In particular $\deficit=\Theta_D(1/n)$ uniformly in $q$; this does not identify a leading constant.
+\end{theorem}
+
+The packing optimum depends on the forbidden distances, not the alphabet. A single forbidden distance can leave roughly half the words available, whereas forbidding every distance through $B$ leaves roughly one in $B+1$. The theorem supplies an error estimate in both directions, rather than only the limiting fraction.
+
+\section{Computing the periodic optimum}\label{sec:packing}
+Use a directed graph with the $2^b$ bit strings of length $b$ as states. On an edge from $x$ to $y$, the overlapping $b-1$ bits agree: $x_{j+1}=y_j$ for $0\le j<b-1$. Require also $x_0 y_{d-1}=0$ for every $d\in D$. Give the edge weight $x_0$. A periodic packing gives a closed walk by taking its successive length-$b$ windows. Conversely, the first bits read along a repeated closed walk give a periodic packing. The overlap identities identify all other state bits with future first bits, so every distance test on an edge holds for the repeated packing.
+
+A nonempty closed walk with a repeated state splits there into two shorter closed walks, with additive lengths and weights. Its mean weight is a length-weighted average of the two means. Iterating shows that a simple cycle has mean at least that of the original walk. Since each simple cycle has at most $2^b$ states, one of them realizes $\rho$, and searching bit patterns of periods up to $2^b$ suffices. There is a positive-density packing, obtained by marking every $(b+1)$st site, and no packing of density one because $D$ is nonempty. Carraher et al.~\cite[Theorem~1]{carraher} already establish the equality with the independence ratio of the infinite distance graph; they use blocks of length $b$ and obtain a period bound $b2^b$. We use the one-step window graph for the finite coding argument; periodic attainment itself is prior work.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=6mm,every node/.style={font=\small}]
+  \node[draw,rounded corners,fill=blue!12] (a) {\texttt{1010}};
+  \node[draw,rounded corners,right=of a] (b) {\texttt{0100}};
+  \node[draw,rounded corners,fill=blue!12,right=of b] (c) {\texttt{1001}};
+  \node[draw,rounded corners,right=of c] (d) {\texttt{0010}};
+  \node[draw,rounded corners,right=of d] (e) {\texttt{0101}};
+  \draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+  \draw[->] (e.south) -- ++(0,-.33) -| (a.south);
+\end{tikzpicture}
+\caption{A length-five cycle for $D=\{1,4\}$. The tinted states have weight one. Reading the first bit of each state gives the repeating pattern \texttt{10100}. Section~\ref{sec:example} proves this cycle is optimal.}
+\label{fig:cycle}
+\end{figure}
+
+\section{Circular counting forces a deficit}\label{sec:upper}
+Fix an integer $N\ge n$ with $N>0$. Put $N$ independent uniform letters on a circle and read the windows in its infinite periodic repetition. For every assignment of letters, the set of starts whose windows belong to $C$ is a periodic packing of period $N$. Its integer weight is at most $\lfloor N\rho\rfloor$. For each fixed start, the $n$ positions in its window are distinct since $N\ge n$. The window is therefore uniform in $A^n$. Counting all pairs of a circular word and an accepted start, or taking the expected weight, gives
+\begin{equation}\label{eq:circle}
+ p_n(D,q)\le \frac{\lfloor N\rho\rfloor}{N}.
+\end{equation}
+The infinite repetition ensures safety even when a forbidden distance crosses the end of the circle or exceeds $N$.
+
+Because $0<u<v$, the residues $nu$ and $(n+1)u$ modulo $v$ cannot both vanish. Taking the corresponding $N$ in \eqref{eq:circle} forces a rounding loss of at least $1/(vN)\ge1/(v(n+1))$. If $\rho=h/s$ in lowest terms, there is a length $n\le N<n+s$ with $Nh\equiv-1\pmod s$. At that length the lower bound on the deficit improves to $(s-1)/(sN)$.
+
+\section{Internal minima approach the packing bound}\label{sec:lower}
+Let $1\le k\le n$ and $m=n-k+1$. At positions $0,\ldots,m-1$ in a word are its length-$k$ factors. Fix a total order on $A^k$ and a translate of an optimal packing $P$. Reject any word with two equal factors. In every remaining word there is a unique lowest-ranked factor. Accept if its start $i$ satisfies $b\le i<m-b$ and $P(i-b+\tau)=1$, where $\tau$ is the fixed translation. The order and the translation are the same for all words.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.47cm,y=.7cm,>=Latex,every node/.style={font=\small}]
+  \fill[blue!14] (2,0) rectangle (12,1.95);
+  \node[left] at (0,1.55) {start $0$};
+  \node[left] at (2,.55) {start $d$};
+  \foreach \x in {0,...,11} {\fill (\x+.5,1.55) circle (1.45pt);}
+  \foreach \x in {2,...,13} {\fill (\x+.5,.55) circle (1.45pt);}
+  \draw[very thick] (2.5,1.55)--(9.5,1.55);
+  \draw[very thick] (4.5,.55)--(11.5,.55);
+  \draw[dashed] (6.5,.55)--(6.5,1.55);
+  \foreach \y in {.55,1.55} {\fill[white] (6.5,\y) circle (3.4pt); \draw[blue!65!black,thick] (6.5,\y) circle (3.4pt);}
+  \node[above] at (6.5,1.72) {$i$};
+  \node[below] at (6.5,.38) {$j$};
+  \node[below] at (7,-.23) {absolute factor start $i=d+j$};
+\end{tikzpicture}
+\caption{Factor starts for two windows ($m=12$, $d=b=2$), on the same coordinate line. The shaded area covers the starts shared by both windows. Bold segments show the eligible interior starts in each window, all of which fall in the shaded area. If both windows are accepted, the two minima must be the same absolute factor, so their local positions differ by the forbidden distance.}
+\label{fig:minimum}
+\end{figure}
+
+\paragraph{Safety.} Suppose two accepted windows begin at $0$ and $d\in D$, and their minimizing factors have local starts $i$ and $j$. Both factors lie in both windows. In the left window the other factor has start $d+j\le b+j<m$; in the right window the first factor has start $i-d\ge0$ and $i-d<m$. If the absolute starts $i$ and $d+j$ differ, the left window ranks its own factor strictly below the other one, and the right window reverses that inequality. Hence $i=d+j$ (Figure~\ref{fig:minimum}). Acceptance would then mark both $i-b+\tau$ and $j-b+\tau$ in $P$, which is impossible.
+
+\paragraph{Density.} For a fixed pair of starts $i<j$, equality of the two factors imposes the $k$ constraints $w_{j+t}=w_{i+t}$ for $0\le t<k$. Delete the later interval of $k$ letters. Given all other positions, recover the deleted positions in increasing order. A letter at $j+t$ copies the earlier position $i+t$, which is either undeleted or already recovered. Thus at most $q^{n-k}$ words have this equality, even for overlapping factors. The number of discarded words is at most $\binom m2 q^{n-k}$.
+
+For a word with distinct factors, a uniformly random total order makes each of its $m$ positions the minimum with probability $1/m$. Independently, a uniform translation modulo $v$ makes each interior position eligible with probability $\rho$. Averaging over the common order and translation yields one deterministic code with
+\begin{equation}\label{eq:finite}
+ p_n(D,q)\ \ge\ \rho\,\frac{(m-2b)_+}{m}
+ \left(1-\binom m2 q^{-k}\right)_+,
+ \qquad x_+=\max(x,0).
+\end{equation}
+The averaging guarantees existence; it does not prescribe an efficient search for the order. Lean uses finite permutation and translation counts rather than a probability library.
+
+\paragraph{Putting the losses together.}
+Take $k=\lfloor n/2\rfloor$. When $n\ge128$ and $q\ge2$, $n^3\le q^k$. For example the bound holds at $n=128,129$ for $q=2$, and increasing $n$ by two doubles $2^k$ while increasing $n^3$ by a factor less than two. Since $n/2\le m\le n$, the collision fraction $\binom m2 q^{-k}$ is at most $1/m$. For $m>2b$, the edge and collision losses in \eqref{eq:finite} sum to at most $(2b+1)/m$. If $m\le2b$, that bound on relative loss is already at least one. Hence $\deficit\le \rho(2b+1)/m\le(4b+2)\rho/n$, completing Theorem~\ref{thm:deficit}.
+
+\section{Worked example: forbid distances one and four}\label{sec:example}
+The periodic pattern \texttt{10100} has no adjacent marks and no pair at distance four. Among five consecutive sites, the only three sites that avoid adjacency are the first, third, and fifth. Those include a pair at distance four. Counting on consecutive blocks of five, or averaging all length-five windows over a period, gives $\rho\le2/5$. The cycle in Figure~\ref{fig:cycle} gives equality. This is the $\{1,4\}$ case of the known two-distance formula of Chang, Huang, and Zhu and of Collins, as reported by Carraher et al.~\cite[arXiv version, Theorem~12]{carraher}.
+
+For $q=2$ and $n=256$, take $k=32$ and $m=225$. The construction has 217 interior positions, and the collision bound is $25200/2^{32}$. On the upper side, $N=257$ gives $2N\equiv4\pmod5$. The two finite bounds read
+\[
+ \frac{2}{5}\frac{217}{225}\left(1-\frac{25200}{2^{32}}\right)
+ \ \le\ p_{256}(\{1,4\},2)\ \le\ \frac{102}{257}.
+\]
+The endpoints are about $0.385776$ and $0.396887$. This computes bounds, not the exact maximum. The worked substitution is not a separate Lean theorem.
+
+\section{Identifying signed shifts}\label{sec:sync}
+Fix $0\le L\le B$ and place the receiver's length-$n$ window at slot $L$. An explanation of a received word places a length-$n$ codeword at some slot $i\in\{0,\ldots,B\}$ in a stream that produces that received word. The signed right shift is $L-i$. Different explanations are allowed to use different codewords and different streams. A code identifies shifts if no received word admits two different slots. For $B<n$, consistency of the two windows is exactly agreement on the prefix/suffix overlap, with arbitrary incoming symbols. This is the model of Ahlswede et al.~\cite[Definitions~1--2]{sync} for $L=B=T$ (right shifts) or $B=2T, L=T$ (both directions).
+
+Write $D_B=\{1,\ldots,B\}$ and let $p_{\rm sync}$ denote the maximum density of an identifying code. Shift identification implies $D_B$-safety at length $n$: if a stream contained codewords starting at $0$ and $d\le B$, extend it to fit the receiver at $L$. The received word would have both explanations. The converse at the original word length need not hold. For instance, with $2\le L\le B<n$, the singleton codeword $10^{n-1}$ is safe, yet right shifts of one and two can both yield $0^n$.
+
+For the reverse bound put $k=n-B$. Given a $D_B$-safe core code of length $k$, pad each core with any $L$ symbols on the left and any $B-L$ on the right. At source slot $i$, the core starts at $i+L$, so it appears at offset $i$ in the observed word and is wholly inside it. Two candidate slots would give two safe cores occurring in one observed word at a forbidden distance. Thus padding identifies the shift even when the explanations use different streams. It multiplies the code size by $q^B$, leaving its density unchanged.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.48cm,y=.65cm,every node/.style={font=\small}]
+  \node[left] at (0,2.2) {source $i=0$};
+  \node[left] at (0,1.1) {receiver};
+  \node[left] at (0,0) {source $i=B$};
+  \fill[blue!16] (1,1.92) rectangle (7,2.48);
+  \fill[blue!16] (5,-.28) rectangle (11,.28);
+  \draw (0,1.92) rectangle (10,2.48); \draw (4,-.28) rectangle (14,.28);
+  \foreach \x in {1,7} {\draw (\x,1.92)--(\x,2.48);}
+  \foreach \x in {5,11} {\draw (\x,-.28)--(\x,.28);}
+  \draw[thick] (1,.82) rectangle (11,1.38);
+  \draw[dashed] (1,1.38)--(1,1.92) (7,1.38)--(7,1.92) (5,.28)--(5,.82) (11,.28)--(11,.82);
+  \node at (4,2.2) {core}; \node at (8,0) {core};
+  \node at (6,1.1) {received word};
+\end{tikzpicture}
+\caption{Padding keeps the entire core in view for every candidate source slot, illustrated at the extremes with $B=4$, $L=1$, and $k=6$. In receiver coordinates the shaded cores begin at offsets $0$ and $B$. The same containment holds at each intervening offset.}
+\label{fig:pad}
+\end{figure}
+
+The packing density for $D_B$ is $1/(B+1)$, because any $B+1$ consecutive sites allow at most one mark and spacing the marks $B+1$ apart attains that bound. More generally the Lean development checks $\rho([a,b]\cap\mathbb Z)=a/(a+b)$ for $1\le a\le b$.
+
+\begin{corollary}[Finite shift-identification bounds]\label{cor:sync}
+For $q\ge2$, $B\ge1$, $0\le L\le B$, and $n\ge B+128$,
+\[
+ \frac{1}{n+1}\le 1-(B+1)p_{\rm sync}\le\frac{4B+2}{n-B}.
+\]
+The one-sided limit at fixed $T\ge1$ is $1/(T+1)$ and the two-sided limit is $1/(2T+1)$. Both relative deficits have exact order $1/n$ for fixed $T$. For $T=o(n)$ the upper bound still forces the relative deficit to vanish.
+\end{corollary}
+\begin{proof}
+The padding construction and the necessary condition give $p_{n-B}(D_B,q)\le p_{\rm sync}\le p_n(D_B,q)$. Apply Theorem~\ref{thm:deficit} at each length with the period $B+1$ packing.
+\end{proof}
+
+For $B=2,L=1$ the unpadded necessary condition is also sufficient when $n\ge2$. Every pair of candidate source slots straddles the receiver's slot (possibly with one equal to it). The two source windows agree on their intersection because that intersection lies inside the observed window. Their union therefore gives two occurrences at distance one or two. In this case Lean checks the same bound with $n$, not $n-2$, in the upper-bound denominator, namely $1-3p_{\rm sync}\le10/n$ for $n\ge128$. This gives the upper endpoint of the binary $1/4$ to $1/3$ range in \cite[Theorem~4]{sync}.
+
+\section{Closest results and the limits of the comparison}
+\paragraph{Limits, rates, and the minimum rule.}
+For $D=\{1\}$ the code maximum is the independence number of the de Bruijn digraph with self-loops retained. Ahlswede, Balkenhol, and Khachatrian~\cite[Theorem~3]{fixfree} prove the binary limiting density $1/2$. Lichiardopol~\cite{lichiardopol} proves the corresponding limit for even alphabets. Majer and Novaga~\cite{majer} give exact results for several fixed lengths and identify the limiting density at fixed length as $q\to\infty$ with the Trotter--Winkler constants. Trotter and Winkler~\cite[Theorems~4.1 and~5.1]{trotter} use the position parity of a shared maximal label and an odd-cycle bound to obtain a deficit of order $1/n$ in that large-alphabet single-shift regime. Majer and Novaga~\cite[Section~2]{majer} also give a finite-alphabet single-shift construction based on the parity of the first maximum at an interior position. Their estimates concern fixed length as $q\to\infty$, rather than a rate as $n\to\infty$ uniform in $q$.
+
+The packing optimum is already identified by Carraher et al.~\cite{carraher}. Parameterized syncmers~\cite{syncmers} select windows by the position of their minimum factor. The mod-minimizer of Groot Koerkamp and Pibiri~\cite{modmin} also uses that position modulo a period, but to choose a sample from each window, not to forbid pairs of accepted windows. Here the eligible positions come from a forbidden-distance packing, the edge exclusion enforces safety for every stream, and the equal-factor count controls density over a finite alphabet. The contribution supported by this comparison is the two-sided, alphabet-uniform finite deficit for arbitrary positive distance sets with explicit bounds, rather than the packing or minimum-position method in isolation. This comparison does not establish priority against all prior formulations of the window problem.
+
+For synchronization, Ahlswede et al.~\cite[Theorems~3--4 and Remark~3]{sync} already prove the upper limiting fractions, attain the one-sided bound at $T=2^m-1$, and discuss growing $T=o(n/\log^2 n)$. The padding bound attains the limiting fraction for every fixed $T$ in either model. It gives a finite rate in both directions and a vanishing relative error for $T=o(n)$ without changing the model.
+
+\paragraph{Two printed bounds for long overlaps.}
+These are comparisons with specific statements, not claims of novelty for the small codes used as witnesses.
+\begin{itemize}
+\item In Stanovnik~\cite[Proposition~2]{stanovnik}, specialize to $q=2$ and $t_1=t_2=n-1$ for $n\ge3$. The stated strict density bound is $p<1/(n+1)$. All words beginning in \texttt{01} forbid shift one and have density $1/4$. Equality at $n=3$ already contradicts strictness. In a word of length $2n-t_1$, a window at start $j(n-t_2)$ fits only if $j(n-t_2)+n\le2n-t_1$. Thus there are $1+\lfloor(n-t_1)/(n-t_2)\rfloor$ candidate starts, just two in this specialization.
+\item Theorem~1 of the arXiv paper by Blackburn et al.~\cite{blackburn} states the density bound $1/(2n-2k+1)$ for forbidding overlap lengths $k$ through $n-1$. Take $k=n-1$ and the binary length-four code \texttt{0001}, \texttt{0100}, \texttt{0101}, \texttt{0111}, \texttt{1100}, \texttt{1101}. Its length-three prefixes and suffixes are disjoint. Extending the code by arbitrary suffixes preserves shift-one safety and density $3/8>1/3$. In the counting proof the circle has length $2n-2k+1$, so a length-$n$ window is uniform only if $2k\le n+1$. With this hypothesis the printed inequality follows by counting on that circle: the smaller of the two oriented distances between any pair of starts is at most $n-k$, so at most one start can be accepted.
+\end{itemize}
+
+\section{Exact Lean scope and an open question}
+The \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/RestrictedOverlap}{Lean development} uses the namespace \lean{RestrictedOverlap}.
+
+The theorem \lean{sharp\_restricted\_overlap} takes a nonempty list of positive natural distances, $q\ge2$, and $n\ge128$. The maximum ranges over Boolean predicates on words and counts only words of length $n$. The theorem proves that the executable packing is optimal and that, for its weight $u$, period $v$, and the attained code maximum $M$,
+\[
+ vM<uq^n,\qquad
+ q^n\le(n+1)(uq^n-vM),\qquad
+ n(uq^n-vM)\le 2(2b+1)u q^n.
+\]
+The strict inequality makes the use of natural-number subtraction unambiguous. The checked statements are finite. The limits in this paper follow by dividing the inequalities and taking $n\to\infty$; Lean does not formalize those limits or a literature-priority claim.
+
+\begin{quote}
+\begin{tabular}{@{}ll@{}}
+Simple-cycle characterization & \lean{maximum\_cycle\_mean} \\
+Circular upper bounds & \lean{cyclic\_upper}, \lean{reduced\_cyclic\_upper} \\
+Finite construction bound \eqref{eq:finite} & \lean{finite\_lower\_exact} \\
+Shift bounds & \lean{sharp\_synchronization} \\
+Two-sided single step & \lean{bidirectional\_one\_density} \\
+Stanovnik witness & \lean{stanovnik\_published\_denominator} \\
+Blackburn et al.\ witness & \lean{blackburn\_published\_denominator} \\
+Restricted circular argument & \lean{blackburn\_valid\_range}
+\end{tabular}
+\end{quote}
+
+The finite bounds leave open whether the scaled deficit $n\deficit$ converges for a given $D,q$, and whether the limit, when it exists, is independent of the alphabet. For example, for $D=\{1,4\}$, reduced circular rounding gives $\liminf n\deficit\ge4/5$. Taking $k=\lceil4\log_2 n\rceil$ for sufficiently large $n$ in \eqref{eq:finite} gives $m/n\to1$ and collision loss $O(n^{-2})$ uniformly in $q$, so $\limsup n\deficit\le 2b\rho=16/5$. Closing that interval would require information beyond the present bounds. These asymptotic deductions are not separate Lean results.
+
+\begin{thebibliography}{10}
+\bibitem{fixfree} R. Ahlswede, B. Balkenhol, and L. Khachatrian. \emph{Some properties of fix-free codes}. \href{https://www.math.uni-bielefeld.de/ahlswede/homepage/public/118.pdf}{Author manuscript}, Section~3, Theorem~3.
+\bibitem{sync} R. Ahlswede, B. Balkenhol, C. Deppe, H. Mashurian, and T. Partner. \emph{$T$-shift synchronization codes}. \href{https://doi.org/10.1016/j.dam.2007.06.020}{Discrete Applied Mathematics}. \href{https://www.math.uni-bielefeld.de/ahlswede/homepage/public/222.pdf}{Author manuscript}.
+\bibitem{blackburn} S. R. Blackburn, N. Nasr Esfahani, D. L. Kreher, and D. R. Stinson. \emph{Constructions and bounds for codes with restricted overlaps}. IEEE Transactions on Information Theory 70(4), 2479--2490, 2024. \href{https://arxiv.org/abs/2211.10309}{arXiv:2211.10309}.
+\bibitem{carraher} J. M. Carraher, D. Galvin, S. G. Hartke, A. J. Radcliffe, and D. Stolee. \emph{On the independence ratio of distance graphs}. Discrete Mathematics 339(12), 3058--3072, 2016. \href{https://arxiv.org/abs/1401.7183}{arXiv:1401.7183}.
+\bibitem{syncmers} A. Dutta, D. Pellow, and R. Shamir. \emph{Parameterized syncmer schemes improve long-read mapping}. PLOS Computational Biology 18(10), e1010638, 2022. \href{https://doi.org/10.1371/journal.pcbi.1010638}{doi:10.1371/journal.pcbi.1010638}.
+\bibitem{modmin} R. Groot Koerkamp and G. E. Pibiri. \emph{The mod-minimizer: A simple and efficient sampling algorithm for long $k$-mers}. WABI 2024, LIPIcs 312, 11:1--11:23. \href{https://doi.org/10.4230/LIPIcs.WABI.2024.11}{doi:10.4230/LIPIcs.WABI.2024.11}.
+\bibitem{lichiardopol} N. Lichiardopol. \emph{Independence number of de Bruijn graphs}. Discrete Mathematics 306(12), 1145--1160, 2006. \href{https://doi.org/10.1016/j.disc.2005.10.032}{doi:10.1016/j.disc.2005.10.032}.
+\bibitem{majer} P. Majer and M. Novaga. \emph{On the independence number of de Bruijn graphs}. \href{https://arxiv.org/abs/2604.14671v2}{arXiv:2604.14671v2}, 2026.
+\bibitem{stanovnik} L. Stanovnik. \emph{Codes with restricted overlaps: expandability, constructions, and bounds}. Journal of Applied Mathematics and Computing 71, S591--S616, 2025. \href{https://doi.org/10.1007/s12190-025-02441-z}{doi:10.1007/s12190-025-02441-z}.
+\bibitem{trotter} W. T. Trotter and P. Winkler. \emph{Ramsey theory and sequences of random variables}. Combinatorics, Probability and Computing 7(2), 221--238, 1998. \href{https://trotter.math.gatech.edu/papers/105.pdf}{Author-hosted copy}.
+\end{thebibliography}
+\end{document}

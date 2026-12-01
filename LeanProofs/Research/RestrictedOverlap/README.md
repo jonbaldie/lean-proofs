@@ -1,5 +1,7 @@
 # How densely can codewords occur at restricted shifts?
 
+[Illustrated paper (PDF)](paper/restricted-overlap.pdf) · [LaTeX source](paper/restricted-overlap.tex)
+
 1. **Choose the distances.** Suppose a receiver reads a window of $n$ letters from an alphabet of size $q$. A code selects some of the $q^n$ possible windows. If $d$ is forbidden, two selected windows can never start $d$ places apart in the same stream. This includes two copies of the same word. Write $p$ for the largest fraction of words a code can select. The finite maximum is attained. [Word and occurrence definitions](Basic.lean) · [Maximum size](Maximum.lean)
 
 2. **Find the target density on a line.** Mark positions in a repeating pattern so that no two marks are a forbidden distance apart. Let $u/v=\rho$ be the greatest fraction of marked positions, with $v$ the period of an optimal pattern. For a nonempty finite set $D$ of positive distances, put $b=\max D$. A graph can remember the last $b$ occupancy bits in $2^b$ states. Repeating a closed walk gives a legal pattern. Splitting a walk where it revisits a state gives shorter closed walks, and some simple cycle attains the best mean. Lean also gives an executable search through binary patterns of periods up to $2^b$. Lean optimizes over periodic packings. The cited distance-graph result also identifies this value with the independence ratio over arbitrary integer packings. [Cycle proof and finite search](Cycles.lean) · [Carraher et al., Theorem 1](https://arxiv.org/abs/1401.7183)
