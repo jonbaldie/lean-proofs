@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\title{Exact integer peak feasibility in asymmetric three-point stencils}
+\hypersetup{pdftitle={Exact integer peak feasibility in asymmetric three-point stencils}}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the open-window stencil $y_i=Ax_i+x_{i-1}-x_{i+1}$, sharp stability bounds limit a centered peak, but do not decide whether a prescribed integer peak is feasible at a prescribed output budget. For every integer $A\ge3$ and independently chosen positive endpoint distances, we give an exact test: two terminal recurrences compute the largest attainable signed first readings, and one inequality couples them at the center. A clipped recurrence supplies an integer witness whenever the test passes. Equal distances give a single ceiling and an explicit parity correction; setting $A=3$ gives the fixed-coefficient asymmetric test. The two reductions are specializations of one mechanism. We relate them to the original sharp five- and seven-reading bounds, distinguish the criterion from tridiagonal inversion and general integer feasibility, and identify what is checked in Lean.
+\end{abstract}
+
+\section{The fixed-peak problem}
+A linear filter can report small values even when an input sample is large: the neighboring terms can cancel part of the central response. A sharp bound on that cancellation answers a question about ratios. A fixed peak and budget pose a different question, because the readings must lie on an integer grid. For example, the sharp five-reading inequality at $A=3$ is $9M\le5D$. It permits $(M,D)=(1,2)$, but no five integer readings realize that pair. An exact test must account for both the endpoints and the discrete allocation of cancellation to the two sides of the center.
+
+Let $L,R\ge1$ be integers, $A\in\mathbb Z$ with $A\ge3$, and $M,D\in\mathbb Z$. We ask for integer readings $x_{-L},\ldots,x_R$ with $|x_i|\le M$, $|x_0|=M$, and
+\[
+ y_i=Ax_i+x_{i-1}-x_{i+1},\qquad |y_i|\le D\quad(-L<i<R).
+\]
+The endpoint readings are bounded but there is no output centered on either endpoint and no periodic identification. We may normalize $x_0=M$: negating the whole row negates all outputs and preserves their absolute bounds.
+
+\section{Two capacities and one center inequality}
+For one side of length $n\ge1$ and seed $s$, define the raw sequence
+\begin{equation}\label{eq:orbit}
+ t_0=M,\qquad t_1=s,\qquad t_{j+2}=A t_{j+1}+t_j-D.
+\end{equation}
+Write $t_n=\alpha_n s+\beta_n M-\gamma_nD$. The coefficient triples $c_n=(\alpha_n,\beta_n,\gamma_n)$ are given by
+\[
+ c_0=(0,1,0),\qquad c_1=(1,0,0),\qquad c_{j+2}=A c_{j+1}+c_j+(0,0,1).
+\]
+Induction gives the affine expression and $\alpha_n>0$ for $n\ge1$. Define the terminal capacity
+\begin{equation}\label{eq:capacity}
+ C_n(A,M,D)=\min\left\{M,\floor{\frac{M-\beta_n M+\gamma_nD}{\alpha_n}}\right\}.
+\end{equation}
+It is the largest integer $s$ satisfying $s\le M$ and $t_n\le M$ in \eqref{eq:orbit}. The substantive point is that when $0\le M\le D$, this optimization using only two upper bounds gives the true maximum under \emph{all} local bounds.
+
+\begin{theorem}[Exact integer feasibility]\label{thm:main}
+A window exists if and only if
+\begin{equation}\label{eq:sum}
+ 0\le M\le D\qquad\text{and}\qquad AM\le D+C_L(A,M,D)+C_R(A,M,D).
+\end{equation}
+When these conditions hold, on each side of length $n$ use seed $C_n$ and take the nonnegative part of the resulting sequence \eqref{eq:orbit}. On the left, multiply the reading at outward distance $j$ by $(-1)^j$ to recover the physical window.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=0.85cm,>=stealth]
+\draw (-3.4,0)--(3.4,0);
+\foreach \p/\lab in {-3/{x_{-L}},-1/{x_{-1}},0/M,1/{x_1},3/{x_R}} {
+  \node[draw,fill=white,circle,minimum size=8mm,inner sep=0pt] at (\p,0) {$\lab$};
+}
+\node[fill=white] at (-2,0) {$\cdots$};
+\node[fill=white] at (2,0) {$\cdots$};
+\draw[->] (-0.55,0.65)--node[above] {outward $j$}(-3.15,0.65);
+\draw[->] (0.55,0.65)--node[above] {outward $j$}(3.15,0.65);
+\node at (-2,-0.75) {$u_j=(-1)^j x_{-j}$};
+\node at (2,-0.75) {$v_j=x_j$};
+\node at (0,-1.25) {center output $AM-(u_1+v_1)$};
+\end{tikzpicture}
+\caption{The reflection is schematic: it shows the order of the indices, not a fixed length. The alternating sign on the left changes the reversed stencil into the same outward stencil as on the right, up to an output sign. Only the center couples the sides.}
+\label{fig:halves}
+\end{figure}
+
+\begin{proof}
+\emph{Separate the sides.} Set $u_j=(-1)^j x_{-j}$ and $v_j=x_j$ as in Figure~\ref{fig:halves}. Both start at $M$. The outward output at distance $j\ge1$ on the left is $Au_j+u_{j-1}-u_{j+1}=(-1)^j y_{-j}$; on the right it is simply $y_j$. Thus either side, denoted by $w$, obeys $|w_j|\le M$ and $|Aw_j+w_{j-1}-w_{j+1}|\le D$ for $1\le j<n$, with the reading box also imposed at $j=0,n$. The center output is at least $(A-2)M$ because $u_1,v_1\le M$. Hence feasibility forces $0\le M\le D$.
+
+\emph{A necessary terminal bound.} For a feasible side with $w_1=s$, the upper output bound says $w_{j+2}\ge Aw_{j+1}+w_j-D$. Since $A\ge0$, induction against \eqref{eq:orbit} gives $w_j\ge t_j$ through the endpoint. In particular $s\le M$ and $t_n\le M$, so $s\le C_n$. This argument does not assume nonnegative readings. Applying it on both sides and using $y_0\le D$ proves necessity in \eqref{eq:sum}.
+
+\emph{A terminal bound controls the whole raw sequence from above.} Suppose $s\le M$ and $t_n\le M$. If $D\ge AM$, two readings at most $M$ give a next reading at most $M$. Otherwise put $z_j=At_j-D$, so $z_{j+2}=Az_{j+1}+z_j$ and $z_0=AM-D>0$. If $k$ is a first index with $z_k>z_0$, then $z_{k-1}>0$: for $k=1$ this is immediate, and for $k\ge2$, $z_{k-2}\le z_0$ in the recurrence forces it. From then on both terms are positive and each later term exceeds $z_0$. This contradicts $z_n\le z_0$ if the crossing occurs on the side. Thus $t_j\le M$ throughout.
+
+\emph{Clipping makes the upper bound attainable without losing the output bounds.} Assume $0\le M\le D$. Seed $0$ has $t_2=M-D\le0$ and all later terms nonpositive, so $0\le C_n\le M$. Use seed $s=C_n$ and put $w_j=\max(0,t_j)$. Then $w_0=M$, $w_1=C_n$, and all readings lie in $[0,M]$. Within the side, any nonpositive raw reading at $j\ge1$ forces a nonpositive successor: $At_j+t_{j-1}-D\le M-D\le0$. If $w_j=0$ the output is therefore $w_{j-1}\in[0,M]$. If $w_j>0$, the raw predecessor is nonnegative (including $t_0=M$). When $t_{j+1}\ge0$ the output is $D$ by \eqref{eq:orbit}; when $t_{j+1}<0$ the output is $At_j+t_{j-1}\in[0,D]$. This establishes attainability under the full constraints rather than only the upper inequality used to derive the recurrence.
+
+\emph{Join the maximizing sides.} Their center output is $AM-C_L-C_R$, which is at most $D$ by \eqref{eq:sum} and at least $(A-2)M\ge0$. The inverse reflection gives the desired physical window.
+\end{proof}
+
+\section{A genuinely asymmetric example}
+Use $A=4$, $M=6$, $D=17$, $L=2$, $R=3$. The triples at distances two and three are $(4,1,1)$ and $(17,4,5)$. The capacities are $\floor{17/4}=4$ and $\floor{(5\cdot17-3\cdot6)/17}=3$; the required sum is $24-17=7$. The left raw side is $(6,4,5)$ and the right raw side is $(6,3,1,-10)$. Clipping and reflection give
+\[
+    x=(5,-4,6,3,1,0),\qquad y=(-17,17,17,7).
+\]
+At $D=16$ the capacities stay at $4$ and $3$, but the required sum rises to $8$. At $D=17$, extending the shorter side gives two capacities of $3$, also too small. Figure~\ref{fig:clipping} shows why seed $4$ fails at length three.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.48cm,y=0.16cm,>=stealth]
+\draw[->] (-0.3,0)--(3.55,0) node[right] {$j$};
+\draw[->] (0,-11)--(0,10) node[above] {$t_j$};
+\draw[densely dashed] (0,6)--(3.55,6) node[right] {$M=6$};
+\foreach \j in {0,1,2,3} {\node[below] at (\j,0) {$\j$};}
+\draw[thick,red!65!black] (0,6)--(1,4)--(2,5)--(3,7) node[above right] {$s=4$};
+\draw[thick,blue!65!black] (0,6)--(1,3)--(2,1)--(3,-10) node[right] {$s=3$ (raw)};
+\draw[thick,blue!65!black,dashed] (2,1)--(3,0) node[above right] {clipped};
+\foreach \j/\val in {0/6,1/4,2/5,3/7} {\fill[red!65!black] (\j,\val) circle[radius=1.5pt];}
+\foreach \j/\val in {0/6,1/3,2/1,3/-10} {\fill[blue!65!black] (\j,\val) circle[radius=1.5pt];}
+\end{tikzpicture}
+\caption{The raw sequence from seed $4$ passes the length-two test but crosses the peak cap at length three. Seed $3$ is accepted at length three, where its negative endpoint is clipped to zero. The lines guide the eye between discrete readings.}
+\label{fig:clipping}
+\end{figure}
+
+\section{Two specializations and the original bounds}
+\paragraph{Equal distances.}
+If $L=R=n$, the sum test says $s\le C_n$ for $s=\ceil{(AM-D)/2}$. This comparison implies $s\le M$. Conversely, for $0\le M\le D$, the terminal condition $t_n\le M$ for this $s$ implies the seed bound too: if $D\ge AM$ the seed is nonpositive; otherwise a breach at the seed propagates by the shifted recurrence. Thus just one terminal test suffices. Let $\varepsilon$ be the least nonnegative residue of $AM-D$ modulo $2$. Substituting $2s=AM-D+\varepsilon$ in the terminal test gives
+\begin{equation}\label{eq:parity}
+  (A\alpha_n+2\beta_n-2)M+\alpha_n\varepsilon
+     \le (\alpha_n+2\gamma_n)D.
+\end{equation}
+The positive denominator in \eqref{eq:capacity} and the ceiling here are two forms of the same integer comparison. The continuant in the symmetric proof is $\alpha_n$, with $\beta_n=\alpha_{n-1}$ for $n\ge1$. These identities follow from the initial values and the homogeneous parts of the recurrences.
+
+At $n=3$ equation~\eqref{eq:parity} reads
+\[
+ (A^3+3A-2)M+(A^2+1)\varepsilon\le(A^2+2A+3)D.
+\]
+Dropping the parity term gives the original seven-reading stability bound. The original equality witness takes $M=A^2+2A+3$, $D=A^3+3A-2$, and signed halves $(M,A^2+1,A^2+5,M)$. It attains the sharp ratio without promising that every fixed integral $(M,D)$ above the continuous threshold works. For $A=3,M=1,D=2$, the parity correction changes the comparison from $34\le36$ to $44\le36$. Both signed halves $(1,1/2,1/2,0)$ give a half-integer solution at $D=2$; the center alone gives an integer solution at $D=3$.
+
+\paragraph{Fixed coefficient, independent distances.}
+At $A=3$, \eqref{eq:capacity} and \eqref{eq:sum} are the PeakStencil capacity formulas for arbitrary positive lengths. Taking $L=R=2$ further gives $9M+3\varepsilon\le5D$. The original five-reading bound is $9M\le5D$, sharp at $x=(5,-3,5,3,5)$ with outputs $(-9,9,9)$. Scaling that witness gives the real optimum $9M/5$ for every nonnegative $M$. The exact integer minimum is instead
+\[
+  \ceil{9M/5}+\mathbf{1}_{M\equiv 1\pmod 5}.
+\]
+Indeed, write $M=5a+r$, $0\le r<5$. At the rounded real optimum $D_0=9a+2r$, the slack $5D_0-9M$ is $r$ and $3M-D_0=6a+r$. Only $r=1$ fails the parity comparison; adding one unit then makes the parity term zero. The formula does not require a search over samples.
+
+\section{Comparing integer and relaxed feasibility}
+\begin{corollary}[One-unit guarantee]\label{cor:round}
+For integers $A\ge3$, $M,D$, and any positive $L,R$, if a real window exists at budget $D$, an integer window exists at budget $D+1$. In general budget $D$ itself does not suffice.
+\end{corollary}
+\begin{proof}
+Over the reals the same comparison and clipping argument uses capacities $C_n^*$ given by \eqref{eq:capacity} with the floor omitted. For integral inputs $C_n\le C_n^*<C_n+1$, including when the minimum is $M$. Real feasibility therefore implies $AM<D+C_L+C_R+2$, or $AM\le D+C_L+C_R+1$ by integrality. Each integer capacity is nondecreasing in the budget, since $\gamma_n\ge0$. Apply Theorem~\ref{thm:main} at $D+1$. The five-reading case $A=3$, $M=1$, $D=2$ is sharp: the real optimum is $9/5$, but the integer minimum is $3$.
+\end{proof}
+For equal distances, the real test also comes from using $s=(AM-D)/2$ rather than its ceiling, so \eqref{eq:parity} has no parity term. When $M,D$ are integers, the clipped recurrence from that seed stays on the half-integer grid. This explains the symmetric half-grid result without assuming that asymmetric real witnesses have denominator at most two.
+
+\section{Relation to prior work and checked scope}
+\paragraph{Tridiagonal inversion explains the linear part.}
+Usmani's formula \cite{usmani}, as printed in da Fonseca and Petronilho \cite[pp.~10--11, eq.~(7)]{fonseca}, gives the interior inverse from leading and trailing continuants. For five internal unknowns with subdiagonal $1$, diagonal $A$, and superdiagonal $-1$, its middle row is $(1,-A,A^2+1,A,1)/(A^3+3A)$. With endpoint terms this yields
+\[
+ (A^3+3A)x_0=(1,-A,A^2+1,A,1)\cdot(y_{-2},y_{-1},y_0,y_1,y_2)-x_{-3}+x_3.
+\]
+Taking absolute bounds recovers the original seven-reading inequality. For the three internal unknowns at $A=3$, the middle row is $(-1,3,1)/11$. The endpoint terms contribute at most $2M$, giving $11M\le5D+2M$, hence $9M\le5D$. These inverse identities neither enforce integer readings nor show that the two integer seed maxima are simultaneously attainable at an arbitrary fixed peak. The recurrence and real sharp ratios are not the novelty claimed here.
+
+\paragraph{Integer feasibility and parity have established general methods.}
+Integer octagonal closure already tightens an odd doubled unary bound to the next lower even bound \cite[\S4, rule~(6)]{bagnara}. The original stencil is not an octagonal input: an interior inequality can involve three readings and a coefficient larger than one. The local rounding rule is not new; the question is what exact projected bounds it acts on. Jansen and Kratsch's bounded-domain feasibility algorithm \cite[Theorem~3]{jansen} applies to this path of constraints with bags of three consecutive readings and domain size $2M+1$. The terminal test avoids enumerating that domain: it needs $O(L+R)$ integer arithmetic operations by retaining the previous two triples, not counting bit complexity. Neither cited approach supplies the constructive two-terminal reduction as stated here.
+
+\paragraph{Contribution and formal scope.}
+The two repository extensions \cite{repo} have the same signed-side decomposition, order-preserving lower recurrence, and clipping argument. We count these once. The joint contribution beyond either restricted extension is the attainable two-capacity test with $A$, $L$, and $R$ independently variable. This is a comparison with the cited results, not a literature-wide priority claim.
+
+The theorem \texttt{physical\_joint\_feasible\_iff} in \texttt{JointCriterion.lean} checks Theorem~\ref{thm:main} with center normalized to $+M$. The lengths are written as $l+1$ and $r+1$, and the finite windows are bounded prefixes of two functions. The theorem \texttt{half\_attains\_capacity} checks the clipped witness, and \texttt{joint\_asymmetric\_example} checks the one acceptance and two rejections in the example. The bridges \texttt{symmetric\_capacity\_iff\_terminal}, \texttt{capacity\_three}, and \texttt{physical\_three} identify the two prior criteria. In \texttt{IntegerCriterion.lean}, \texttt{feasible\_iff\_parity} uses the shifted continuant form of \eqref{eq:parity}; \texttt{seven\_feasible\_iff} checks its seven-reading expression. In \texttt{Window.lean}, \texttt{five\_reading\_budget} checks the residue-class formula. The two original sharp bounds and witnesses remain in their respective \texttt{Proof.lean} files. The general real interpretation and Corollary~\ref{cor:round} are prose arguments: Lean checks the half-grid and one-unit statements for equal lengths and the scaled-integer one-unit statement for $A=3$, not a general real-number theorem.
+
+\begin{thebibliography}{9}
+\bibitem{usmani} R.~A. Usmani. Inversion of a tridiagonal Jacobi matrix. \emph{Linear Algebra and its Applications} 212--213 (1994), 413--414. \href{https://doi.org/10.1016/0024-3795(94)90414-6}{doi:10.1016/0024-3795(94)90414-6}.
+\bibitem{fonseca} C.~M. da Fonseca and J. Petronilho. Explicit inverses of some tridiagonal matrices. \emph{Linear Algebra and its Applications} 325 (2001), 7--21. \href{https://doi.org/10.1016/S0024-3795(00)00289-5}{doi:10.1016/S0024-3795(00)00289-5}.
+\bibitem{bagnara} R. Bagnara, P.~M. Hill, and E. Zaffanella. An improved tight closure algorithm for integer octagonal constraints. In \emph{VMCAI 2008}, LNCS 4905, 8--21. \href{https://arxiv.org/abs/0705.4618}{arXiv:0705.4618}.
+\bibitem{jansen} B.~M.~P. Jansen and S. Kratsch. A structural approach to kernels for ILPs: treewidth and total unimodularity. In \emph{ESA 2015}, LNCS 9294, 779--791. \href{https://arxiv.org/abs/1506.07729}{arXiv:1506.07729}.
+\bibitem{repo} \emph{Lean Proofs}. \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Results/PeakStencil}{PeakStencil} and \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/SevenReadingStability}{SevenReadingStability}. Lean 4 source repository.
+\end{thebibliography}
+\end{document}

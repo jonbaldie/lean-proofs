@@ -1,6 +1,7 @@
 import LeanProofs.Basic
 import LeanProofs.TripleMoves
 import LeanProofs.Results.PeakStencil.Proof
+import LeanProofs.Results.PeakStencil.Window
 import LeanProofs.Results.SparseEdits.Proof
 import LeanProofs.Results.TokenBins.Proof
 import LeanProofs.Results.TokenBins.Ring
@@ -56,7 +57,8 @@ import LeanProofs.Research.ProtectedEraser.Inflation
 import LeanProofs.Research.RestrictedOverlap.Counterexamples
 import LeanProofs.Research.RestrictedOverlap.Proof
 import LeanProofs.Research.RobustWindowCapacity.Exclusion
-import LeanProofs.Research.SevenReadingStability.Proof
+import LeanProofs.Research.SevenReadingStability.IntegerCriterion
+import LeanProofs.Research.SevenReadingStability.JointCriterion
 import LeanProofs.Research.SparseQuadraticChecksum.Span
 import LeanProofs.Research.TwoOmissions.Proof
 import LeanProofs.Research.TwoOmissions.Equality
