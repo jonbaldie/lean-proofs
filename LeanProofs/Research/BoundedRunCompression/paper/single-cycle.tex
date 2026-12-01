@@ -1,0 +1,160 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}[1]{\mathbf 1\{#1\}}
+\newcommand{\Z}{\mathbb Z}
+\title{Capped signed transfers on a single cycle\\Exact modular costs and a complexity split}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Matching vertex balances with signed transfers of bounded size is separable on a tree. On a single cycle the free circulation is one integer, but heterogeneous caps make choosing that integer hard. We construct a unit-price pair of edges that charges exactly one extra transfer for a specified residue. An additional pair of cap-one edges pins every minimizer to one common period. The construction yields a value-preserving reduction from minimizing violated 3-CNF clauses, and a parsimonious reduction from counting satisfying assignments to counting budget-feasible net flows. In contrast, with a common cap the optimum can be computed using $O(n\log n)$ arithmetic operations by tracking a median as the circulation residue changes. Lean~4 checks the cycle and modular-cost theorems, including the exclusion of all outside minimizers. The complexity consequences and the median algorithm are proved separately in this paper.
+\end{abstract}
+
+\section{One circulation parameter}
+Orient a simple $n$-cycle consistently, $n\ge3$, and label the edge from $i$ to $i+1$ by $i$ (indices modulo $n$). An event transfers a signed integer on one edge. Its magnitude is at most the positive integer cap $c_i$ and its cost is one. We specify only final net balances $x_i\in\Z$ with $\sum_i x_i=0$. There are no constraints on stocks at intermediate times. In particular, the model is neither legal chip firing nor routing with deadlines. Events of size zero, if allowed, do not improve the optimum.
+
+If the signed net transfer on edge $i$ is $f_i$, its minimum event count is $\lceil |f_i|/c_i\rceil$. The triangle inequality gives the lower bound, and full-cap transfers plus at most one remainder, all of the same sign, attain it. Events on different edges may be concatenated because only final balances matter. Conservation is $f_{i-1}-f_i=x_i$. Choose integer offsets $a_i$ with $x_i=a_i-a_{i-1}$; prefix sums give such offsets, including the wrap since the total balance is zero. Then conservation says that all $f_i+a_i$ are the same integer $t$. Conversely every integer $t$ specifies a feasible net flow. Thus the optimal event count for shift $t$ is
+\begin{equation}\label{eq:cost}
+ F(t)=\sum_{i=0}^{n-1}\left\lceil\frac{|t-a_i|}{c_i}\right\rceil.
+\end{equation}
+The budget question is whether $F(t)\le B$ for some integer $t$. Adding a constant to every offset merely translates the parameter; distinct shifts for fixed offsets correspond to distinct net flows.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small}]
+\node[circle,draw] (x) at (0,1.5) {$i$};
+\node[circle,draw] (y) at (2.1,0) {$i+1$};
+\node[circle,draw] (z) at (0,-1.5) {$\cdots$};
+\node[circle,draw] (w) at (-2.1,0) {$i-1$};
+\draw[->] (w) -- node[above left] {$t-a_{i-1}$} (x);
+\draw[->] (x) -- node[above right] {$t-a_i$} (y);
+\draw[->] (y) -- (z);
+\draw[->] (z) -- (w);
+\node[align=left,anchor=west] at (4,0) {$x_i=f_{i-1}-f_i$\\[4pt] $\phantom{x_i}=a_i-a_{i-1}$.};
+\end{tikzpicture}
+\caption{Adding one unit of circulation increases every signed edge flow by one but does not change a vertex balance. The arrows fix the sign convention; flows may be negative.}
+\end{figure}
+
+\section{Exact realization of modular penalties}
+A modular exclusion $(c,r)$ charges one at $t\equiv r\pmod c$ and zero otherwise, with $c\ge2$. Lists may repeat exclusions, in which case each copy contributes separately. Let $M>0$ be a common multiple of all moduli and set $P(t)=\sum_{(c,r)}\ind{t\equiv r\pmod c}$.
+
+\begin{theorem}[Anchored modular realization]\label{thm:compiler}
+For any nonempty list of modular exclusions and any such $M$, there is a simple cycle with two edges per exclusion and two additional cap-one edges. It has a known baseline
+\[
+ A=M-1+\sum_{(c,r)}\bigl(2M/c+1\bigr)
+\]
+and satisfies $F(t)\ge A+P(t)$ for every $t\in\Z$, with equality exactly for $0\le t<M$. Its minimum is $A+\min_{0\le t<M}P(t)$, and all minimizing net flows correspond bijectively to the minimizing residues in this period. At budget $A$, all feasible net flows correspond bijectively to the residues that violate no exclusion.
+\end{theorem}
+
+\begin{proof}
+For $(c,r)$ let $a=-((1-r)\bmod c)$, using least nonnegative remainders, and $b=a+2M+2$. Add two distinct edges of cap $c$, with offsets $a$ and $b$. They need not occupy adjacent positions. We have $1-c\le a\le0$ and $b\ge M+3$ since $c\mid M$ and $c\le M$. Thus their offset interval contains $[0,M-1]$.
+
+The signed ceiling sum, before taking the absolute values in \eqref{eq:cost}, is
+\[
+  \left\lceil\frac{t-a}{c}\right\rceil+
+  \left\lceil\frac{b-t}{c}\right\rceil.
+\]
+Write $t-a=qc+u$, $0\le u<c$. The two terms are $q+\ind{u>0}$ and $2M/c-q+\ind{u<2}$. This includes $c=2$: in that case $u<2$ always holds. The quotient $q$ cancels, and the two indicators sum to one except at $u=1$, where they sum to two. The choice of $a$ makes $u=1$ equivalent to $t\equiv r\pmod c$. Replacing each signed numerator by its absolute value can only increase the sum and does not change it inside $[a,b]$. This proves the required lower bound globally and equality throughout the common window for each pair.
+
+Add two cap-one edges with offsets $0,M-1$. Their contribution $|t|+|t-(M-1)|$ equals $M-1$ in the window, and is strictly larger outside it. Assign the resulting list of edges consecutively around the cycle, with the balances given by the offset differences. There are at least four edges; repeated numeric offsets or caps do not identify vertices or edges. Summing gives the claim about equality. Since every modulus divides $M$, the residue representative $t\bmod M$ has the same penalty as $t$. It strictly improves every outside shift. The minimum therefore occurs in the finite nonempty window, and the statements about minimizers and baseline feasibility follow.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=0.9cm]
+\draw[->] (-1.25,0) -- (10.8,0) node[right] {$t$};
+\draw[thick,blue!65!black] (-1,0.7) -- (9.7,0.7);
+\node[above,blue!65!black] at (4.35,0.7) {signed pair gives the real cost on $[a,b]$};
+\draw[very thick,orange!80!black] (1.5,-0.58) -- (6.8,-0.58);
+\node[below,orange!70!black] at (4.15,-0.58) {anchor cost is minimal here};
+\foreach \x/\label in {-1/a,1.5/0,6.8/{M-1},9.7/b}{\draw (\x,-0.13) -- (\x,0.13); \node[above] at (\x,0.12) {$\label$};}
+\draw[orange!70!black,->] (1.4,-0.56) -- (0.2,-0.32);
+\draw[orange!70!black,->] (6.9,-0.56) -- (8.1,-0.32);
+\end{tikzpicture}
+\caption{A residue pair guarantees only a global lower bound outside its offset interval. The separate cap-one anchor is what prevents additional budget-$A$ flows or minimizers outside one period. Intervals are shown schematically.}
+\end{figure}
+
+\paragraph{Worked example.}
+Exclude $0\bmod 2$ and $1\bmod 3$, and use $M=6$. The cycle data are
+\[
+\begin{array}{r|rrrrrr}
+\text{offset}&0&5&-1&13&0&14\\
+\text{cap}&1&1&2&2&3&3\\
+\text{balance}&-14&5&-6&14&-13&14
+\end{array}
+\]
+The anchor costs five, and the pair baselines are seven and five, so $A=17$.
+\[
+\begin{array}{c|rrrrrr}
+ t&0&1&2&3&4&5\\\hline
+ P(t)&1&1&1&0&2&0\\
+ F(t)&18&18&18&17&19&17
+\end{array}
+\]
+At $t=3$ the net flows are $(3,-2,4,-10,3,-11)$, with minimum event counts $(3,2,2,5,1,4)$. There are exactly two net flows at budget 17, at shifts 3 and 5. The cost of any other representative of either residue is strictly larger. The count is not a count of schedules, which can differ in order or in how a flow is split.
+
+\section{Decision, optimization, and counting}
+An input is an ordered list of cap--balance pairs and a budget, all written in binary with signs as needed. The list order specifies the cycle and distinguishes edge positions. Reject an ill-formed encoding, a list of length less than three, a nonpositive cap, a negative budget, or balances whose sum is nonzero. Such inputs have count zero. For a valid input, count the integer net-flow assignments for which at least one schedule fits the budget.
+
+\begin{corollary}[Heterogeneous caps]\label{cor:hard}
+The one-cycle budget decision problem is NP-complete, and counting its budget-feasible net flows is $\#\mathrm P$-complete under parsimonious reductions. In addition, an exact minimum event count determines the minimum number of violated clauses of a given 3-CNF by subtraction of a known baseline. Hardness here does not require edge-specific prices, multiple commodities, or interacting cycles.
+\end{corollary}
+\begin{proof}
+For membership, form offsets by prefix sums. If $F(t)\le B$ then $|t-a_0|\le B c_0$. A verifier guesses the integer $w=t-(a_0-Bc_0)$ in a fixed-length binary representation covering $0,\ldots,2Bc_0$, rejects values outside that range, and evaluates \eqref{eq:cost}. Its running time is polynomial in the input bit length. There is one encoding per candidate shift and exactly one shift per net flow, so the verifier gives both NP and $\#\mathrm P$ membership without expanding a schedule.
+
+For hardness, reduce from 3-CNF satisfiability and its counting version, retaining the full indexed list of $d\ge1$ variables. The counting source is parsimonious: a Boolean circuit can be encoded with one variable per gate, clauses of width at most three enforcing each gate's value, and a unit clause forcing the output to be true. Each satisfying input has exactly one extension to gate values. Delete tautological clauses and repeated literals, keeping the variable list even if a variable becomes unused. Each remaining nonempty clause involves one to three distinct variables. An input with an empty clause maps to a fixed infeasible cycle for decision and counting; for optimization empty clauses contribute a known constant and can be removed. Assign the variables distinct odd primes $p_j$ and take $M=\prod_j p_j$. For variable $j$, forbid every residue $2,\ldots,p_j-1$ modulo $p_j$. For a clause, take the product of the primes of its variables, and forbid the unique residue modulo that product whose variable bits falsify the clause. The Chinese remainder theorem gives this residue. It also gives a bijection between Boolean assignments and shifts in $[0,M-1]$ satisfying the variable exclusions. A shift violates a clause exclusion exactly when the corresponding assignment violates that clause. At budget $A$, Theorem~\ref{thm:compiler} excludes all noncanonical representatives and yields a bijection to the satisfying assignments. This proves parsimony, including for inputs with unused variables.
+
+For the optimization claim, if there are $m$ clauses, give each variable exclusion $m+1$ copies. Non-Boolean shifts have penalty at least $m+1$, whereas any Boolean shift has penalty at most $m$. On Boolean shifts the penalty is exactly the number of violated clauses. The optimal event count minus the new baseline is therefore the optimum number of violations.
+
+To find the primes, sieve up to successively doubled bounds $X$ until at least $d$ odd primes have appeared. The prime number theorem gives $X=O(d\log(d+1))$ at termination. A sieve costs at most $O(X\log X)$ marking steps since even marking all multiples of each integer $j\ge2$ costs at most $\sum_{j=2}^X X/j$. The preceding bounds form a geometric series, so together the sieves still take polynomial time. Each clause modulus multiplies at most three of these primes. The number of edges, even with repetitions, is polynomial. Although the period can be exponential in value, its bit length is at most the sum of the prime bit lengths, so the offsets, balances, and baseline have polynomial bit length as well. The construction uses binary integer arithmetic and is polynomial time.
+\end{proof}
+
+There is also a pseudopolynomial decision and optimization algorithm. Let $L=\min_i a_i$ and $U=\max_i a_i$. Clamping $t$ to $[L,U]$ cannot increase any distance in \eqref{eq:cost}. Scanning that interval gives the optimum in $O(n(1+U-L))$ arithmetic operations. This is not a polynomial bound in the binary input length. The hardness proof does not give strong NP-hardness.
+
+\section{Equal caps: an ordered sweep}
+\begin{theorem}[Equal-cap optimization]\label{thm:uniform}
+If all $n$ caps are the same positive integer $c$, one can find an attaining shift and its minimum event count in $O(n\log n)$ arithmetic operations on integers of polynomial bit length.
+\end{theorem}
+\begin{proof}
+Write $t=kc+r$ and $a_i=q_i c+s_i$ with $0\le r,s_i<c$. At fixed $r$, let $(\ell_i,u_i)$ be the two endpoints in the table below; equal endpoints are kept twice. Let $D$ count the edges with distinct endpoints.
+\[
+\begin{array}{c|ccc}
+ & r<s_i & r=s_i & r>s_i\\\hline
+ (\ell_i,u_i)&(q_i,q_i+1)&(q_i,q_i)&(q_i-1,q_i)\\
+ \ind{\ell_i\ne u_i}&1&0&1
+\end{array}
+\]
+For example, when $r<s_i$ we have $t-a_i=(k-q_i)c-(s_i-r)$ with $0<s_i-r<c$. The ceiling is $q_i+1-k$ for $k\le q_i$ and $k-q_i$ for $k\ge q_i+1$. The case $r>s_i$ interchanges the direction at the adjacent integers $q_i-1,q_i$; the equal-residue case is just $|k-q_i|$. Equivalently, in all cases,
+\[
+ 2 F(kc+r)= D+\sum_{i=0}^{n-1}\bigl(|k-\ell_i|+|k-u_i|\bigr).
+\]
+An integer median among the $2n$ endpoints minimizes the sum. To see this, order them and pair the smallest with the largest, the second smallest with the second largest, and so on. For each pair the sum of distances is its separation throughout the interval between the pair. A median lies in all these nested intervals.
+
+The table changes only at residues $s_i$ and at $s_i+1$ when less than $c$. Begin at $r=0$. At a later event $r=s_i$, replace one endpoint $q_i+1$ by $q_i$ and decrement $D$. At $r=s_i+1$, replace one $q_i$ by $q_i-1$ and increment $D$. Process all changes at a residue before evaluating it. Residues between events share the same table, so one evaluation per event residue and one at zero suffice.
+
+Compress the coordinates $q_i-1,q_i,q_i+1$ by sorting. In a balanced binary tree over these coordinates, maintain endpoint counts and endpoint sums. One replacement changes two root-to-leaf paths. Descend by counts to find a median $k$; prefix counts and sums on the two sides give $\sum_e|k-e|$ in another logarithmic traversal. For instance the contribution of endpoints at most $k$ equals $k$ times their count minus their sum. There are at most $2n$ replacements and at most $2n+1$ evaluations. Sorting and the sweep take $O(n\log n)$ arithmetic operations, including $O(n)$ divisions to form the Euclidean quotients and residues. Endpoints, sums, and the recovered shift $kc+r$ have polynomial bit length. For $c=1$, there are no later events and the algorithm simply uses a median of the offsets.
+\end{proof}
+
+\section{Prior work and verification scope}
+Raack's modular link-capacity model permits unbounded integer installments and link-specific capacity designs \cite[\S2.4, (2.27)--(2.28)]{raack}. The integer constraints $c_i y_i\ge |f_i|$ and objective $\sum_i y_i$ here are the signed single-balance specialization with one unbounded design per link and unit price. Minimum capacity installation in general multicommodity networks was studied by Bienstock et al.\ \cite{bienstock}. Broad hardness for nonconvex flow does not yield the one-cycle, restricted-cost claim: reducing to \eqref{eq:cost} leaves only one integer parameter. Yang and Pardalos \cite{yang} study step-cost networks. The publisher and the indexed abstract describe mixed-integer formulations and computations, but the full chapter was not available for comparison. We do not assert publication priority over that chapter.
+
+Prime-period encodings of Boolean constraints are classical in unary-automata reductions \cite{stockmeyermeyer,stockmeyer,unary}. The contribution here is not the Chinese remainder encoding. It is the exact realization of each residue indicator by two unit-price transfer costs, the strict anchor that preserves the set of minimizers and the count at baseline, and the contrasting equal-cap sweep. A cap bounds one event, not total available transport; interpreting it as a total edge capacity would give a different problem.
+
+The pinned Lean~4.36.0 development uses only core Lean. \texttt{Cycle.lean} checks the circulation parameterization, its injectivity for a nonempty edge list, and the exact schedule budget for each shift. \texttt{ResiduePair.lean} checks the global lower bound and interval equality with Euclidean remainders, including negative shifts and modulus two. \texttt{ModularCycle.lean} checks the headline comparison \texttt{compiled\_cost}, the finite-window budget criterion, the minimizer equivalence, and the characterization of budget-baseline shifts. The list need not be nonempty for the arithmetic theorems; the simple-cycle interpretation is checked separately for nonempty lists. \texttt{CycleExample.lean} verifies the worked cost row and the two budget-17 shifts. The reduction from 3-CNF, bit bounds, complexity classes, and equal-cap sweep are mathematical arguments in this paper, not Lean theorems.
+
+\begin{thebibliography}{9}
+\bibitem{raack} C. Raack. \emph{Capacitated Network Design}. PhD thesis, Technische Universit\"at Berlin, 2012. \href{https://depositonce.tu-berlin.de/bitstreams/0558888e-f465-4c02-8424-4bef6493bc03/download}{Institutional full text}.
+\bibitem{bienstock} D. Bienstock, S. Chopra, O. G\"unl\"uk, and C.-Y. Tsai. Minimum cost capacity installation for multicommodity network flows. \emph{Mathematical Programming} 81 (1998), 177--199. \href{https://doi.org/10.1007/BF01581104}{doi:10.1007/BF01581104}.
+\bibitem{yang} R. Yang and P. M. Pardalos. Network flow problems with step cost functions. In \emph{Supply Chain and Finance}, 299--313. World Scientific, 2004. \href{https://doi.org/10.1142/9789812562586_0018}{doi:10.1142/9789812562586\_0018}.
+\bibitem{stockmeyermeyer} L. J. Stockmeyer and A. R. Meyer. Word problems requiring exponential time: preliminary report. \emph{STOC} (1973), 1--9. \href{https://doi.org/10.1145/800125.804029}{doi:10.1145/800125.804029}.
+\bibitem{stockmeyer} L. J. Stockmeyer. \emph{The Complexity of Decision Problems in Automata Theory and Logic}. PhD thesis, MIT, 1974. \href{https://people.csail.mit.edu/meyer/Stockmeyer-thesis.pdf}{Full text}, \S4.4.
+\bibitem{unary} W. Czerwi\'nski, M. D\k{e}bski, T. Gogasz, G. Hoi, S. Jain, M. Skrzypczak, F. Stephan, and C. Tan. Languages given by finite automata over the unary alphabet. \emph{FSTTCS} (2023), 22:1--22:20. \href{https://doi.org/10.4230/LIPIcs.FSTTCS.2023.22}{doi:10.4230/LIPIcs.FSTTCS.2023.22}.
+\end{thebibliography}
+\end{document}

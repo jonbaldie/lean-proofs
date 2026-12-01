@@ -29,7 +29,7 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 
 | Result | Kind | Lean source |
 | --- | --- | --- |
-| [How many capped doses does a signed vector need?](LeanProofs/Research/BoundedRunCompression/README.md) | Exact budget under arbitrary interleavings | [Single coordinate](LeanProofs/Research/BoundedRunCompression/Proof.lean), [vector](LeanProofs/Research/BoundedRunCompression/Vector.lean) |
+| [What can capped transfers on one cycle compute?](LeanProofs/Research/BoundedRunCompression/README.md) · [Paper](LeanProofs/Research/BoundedRunCompression/paper/single-cycle.pdf) | Exact modular cost realization and minimizing shifts; complexity results in the paper | [Cycle budget](LeanProofs/Research/BoundedRunCompression/Cycle.lean), [modular realization](LeanProofs/Research/BoundedRunCompression/ModularCycle.lean) |
 | [When can a finite schedule realize a second difference?](LeanProofs/Research/CausalFiniteInverse/README.md) | Moment obstruction and optimal schedule | [Inverse](LeanProofs/Research/CausalFiniteInverse/Proof.lean), [schedule](LeanProofs/Research/CausalFiniteInverse/Schedule.lean) |
 | [Can a chip-firing star implement modular constraints?](LeanProofs/Research/ChipStock/README.md) | Exact halting criterion and a sharp delay | [Phase compilation](LeanProofs/Research/ChipStock/Phase.lean), [star](LeanProofs/Research/ChipStock/Star.lean) |
 | [Can several repaired cycles close with the same slope?](LeanProofs/Research/CoupledCycleCalibration/README.md) | Exact and bounded-repair criteria | [Exact](LeanProofs/Research/CoupledCycleCalibration/Proof.lean), [repairs](LeanProofs/Research/CoupledCycleCalibration/Intervals.lean) |

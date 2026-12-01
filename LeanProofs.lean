@@ -8,7 +8,7 @@ import LeanProofs.Results.CourierRoutes.Proof
 import LeanProofs.Results.MajorityMask.Proof
 import LeanProofs.Results.ReversalMargin.Proof
 import LeanProofs.Results.SkipStepRamp.Proof
-import LeanProofs.Research.BoundedRunCompression.Vector
+import LeanProofs.Research.BoundedRunCompression.CycleExample
 import LeanProofs.Research.ButterflyRewiring.Proof
 import LeanProofs.Research.CausalFiniteInverse.Schedule
 import LeanProofs.Research.CoupledCycleCalibration.Intervals
