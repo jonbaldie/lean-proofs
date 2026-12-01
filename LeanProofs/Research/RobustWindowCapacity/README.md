@@ -1,4 +1,16 @@
-# Robust window capacity
+# Robust window capacity and fixed-deficit counts
+
+[Paper (PDF)](paper/fixed-deficit.pdf) · [LaTeX source](paper/fixed-deficit.tex) · [Exact replay](reproduce.py)
+
+## Cyclic rows near capacity
+
+Fix `0 < r < w`. Label the positions on a binary circle of length `k * w`, cap every width-`w` window at `r` ones, and count rows with `r * k - D` ones. Put `L = w * D`. The paper proves that for `k > L` the count is a polynomial of degree `L`. Its leading coefficient is the number of rooted closed `L`-step directed exclusion walks on the weight-`r` blocks, divided by `L!`. At deficit one this is the Eulerian number counting permutations of `w - 1` letters with `r - 1` descents, divided by `(w - 1)!`.
+
+Lean proves both finite-difference identities for the rooted row enumerator, with the top difference equal to the directed exclusion trace: see `fixed_deficit_row_differences` in [Exclusion.lean](Exclusion.lean). [Words.lean](Words.lean) proves that the enumerator counts ordered cyclic block lists without duplicates and with the exact mass condition `weight + D = r * k`. The paper gives the separate arguments for exact polynomial degree and the Eulerian and spectral evaluations. The exclusion graph and the sliding-window language were already known; the result is their connection in this counting regime.
+
+From the repository root, run `lake build +LeanProofs.Research.RobustWindowCapacity.Exclusion` on the pinned toolchain and `python3 LeanProofs/Research/RobustWindowCapacity/reproduce.py` for the finite replay. Build the paper with `tectonic -o LeanProofs/Research/RobustWindowCapacity/paper LeanProofs/Research/RobustWindowCapacity/paper/fixed-deficit.tex`.
+
+## Original linear-row maximum
 
 Lay out a row of flags whose length is a multiple of the window width `w`. After a window is chosen, someone may turn on up to `e` more flags inside it. How many flags can the original row contain if no full window may end up with more than `r + e` flags? Assume `r + e < w`; otherwise every row is safe.
 

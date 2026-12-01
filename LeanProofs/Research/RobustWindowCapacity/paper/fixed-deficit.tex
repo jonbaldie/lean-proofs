@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\DeclareMathOperator{\tr}{tr}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\ew}[2]{\left\langle {#1\atop #2}\right\rangle}
+\title{Fixed deficits in cyclic sliding-window constraints\\and the directed exclusion trace}
+\author{\url{https://github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix a width $w$ and a cap $0<r<w$ on the number of ones in each window of a binary circle with $kw$ labelled sites. At maximum weight $rk$, the circle repeats a single block. At fixed deficit $D$ from that maximum, the count is eventually a polynomial in $k$ of degree $wD$. Its leading coefficient is the number of rooted closed $wD$-step directed exclusion walks on the weight-$r$ configurations of a $w$-cycle, divided by $(wD)!$. In particular, at deficit one the coefficient is an ordinary Eulerian number divided by $(w-1)!$. The proof uses an idempotent constant transfer to show that taking a forward difference raises the order in slack. It then shows that the effective unit of slack acts as a particle hop, including across a block seam. Lean checks the finite-difference law with the exclusion trace and the count of rooted block lists.
+\end{abstract}
+
+\section{The counting problem}
+The local window cap is invariant under rotation even though we count words on labelled sites. Near the maximum weight, counting such signals is different from computing an information rate: the density tends to its extremal value, and information about the scarcity of empty places is lost in a logarithmic rate. A single missing one produces one unit of slack in each of the $w$ windows that contain its site. It is not immediately clear which separated slack events can close to a labelled circle. This closure condition accounts for the coefficient in our law.
+
+Fix integers $w\ge2$, $1\le r<w$, $D\ge0$. For $k\ge1$, let $C_D(k)$ count $x\in\{0,1\}^{kw}$ with
+\[
+ \sum_{s=0}^{kw-1}x_s=rk-D,\qquad
+ \sum_{j=0}^{w-1} x_{s+j}\le r\quad(s\in\mathbb Z/(kw)).
+\]
+Subscripts on $x$ are taken modulo $kw$. If the weight on the right is negative there are no words. Position zero is part of the labelling: there is no division by a rotation orbit size. Partition into $k$ successive width-$w$ blocks to get the upper bound $rk$. A repeated weight-$r$ block attains it. If instead an adversary is allowed at most $e$ flips from zero to one in each chosen window, cap the resulting weight at $r+e$ and require $r+e<w$. A window of original weight $s$ can reach exactly $\min(w,s+e)$, so this adversarial condition gives precisely the same language. No probability model for the flips is used.
+
+Let $A$ be the adjacency on binary configurations of weight $r$ at the labelled sites $0,\dots,w-1$, with one edge for each legal replacement of $10$ by $01$ on a cyclic adjacent pair oriented from $i$ to $i+1$. A closed walk remembers its initial state and step order.
+
+\begin{theorem}[Fixed-deficit law]\label{thm:law}
+Put $L=wD$. For all $k\ge L+1$, $C_D(k)$ agrees with a polynomial of degree exactly $L$ and leading coefficient $\tr(A^L)/L!$. More precisely, with $\Delta f(k)=f(k+1)-f(k)$,
+\[
+ \Delta^{L+1}C_D(k)=0,\qquad \Delta^{L}C_D(k)=\tr(A^L).
+\]
+For $D=0$ the count is $\binom wr$ at every $k\ge1$.
+\end{theorem}
+
+Thus growth with the number of blocks is polynomial, not exponential at fixed deficit. The exponent is the total slack; the coefficient restricts it by the order in which the hops can be made on a single width-$w$ block, a state space independent of $k$.
+
+\section{From words to a graded transfer}
+Use width-$w$ binary blocks of weight at most $r$ as states. For two consecutive blocks $a,b$, the window at offset $i$ is $a_i\cdots a_{w-1}b_0\cdots b_{i-1}$, with weight
+\[
+ m_i(a,b)=|a|+p_i(b)-p_i(a),\qquad p_i(a)=\sum_{j<i}a_j,\qquad 0\le i\le w.
+\]
+Permit $a\to b$ if every $m_i\le r$. The condition at $i=w$ just checks the first window of the next block and incurs no cost on this edge. Put $d(a,b)=\sum_{i=0}^{w-1}(r-m_i(a,b))$. Let $B(z)_{ab}=z^{d(a,b)}$ for permitted edges and zero otherwise. All occurrences of $z$ are formal. If $\Phi(a)=\sum_{i=0}^{w-1}p_i(a)$, then
+\[
+ d(a,b)=w(r-|a|)+\Phi(a)-\Phi(b).
+\]
+The potential cancels along a closed path. Its total cost is $w$ times its deficit. Splitting at the labelled block boundaries gives a bijection between cyclic words and rooted closed block paths of length $k$, with the edges carrying exactly the above windows. Thus
+\begin{equation}\label{eq:transfer}
+ C_D(k)=[z^L]\tr B(z)^k.
+\end{equation}
+The trace remembers the state at the distinguished boundary. Periodic words are counted once per labelled word, just as a trace counts a particular sequence of states once even if it repeats a shorter sequence.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.65cm,y=.65cm]
+\foreach \i/\x in {0/$a_0$,1/$a_1$,2/$a_2$,3/$a_3$,4/$b_0$,5/$b_1$,6/$b_2$,7/$b_3$}{
+  \draw (\i,0) rectangle ++(1,1);
+  \node at (\i+.5,.5) {\x};
+}
+\draw[very thick,blue] (2,-.08) rectangle (6,1.08);
+\draw[thick] (4,-.25) -- (4,1.25);
+\node at (2,1.65) {block $a$};
+\node at (6,1.65) {block $b$};
+\node[blue] at (4,-.65) {offset $i=2$, width $w=4$};
+\end{tikzpicture}
+\caption{An edge owns every window starting in its first block. The highlighted window takes the suffix of $a$ and the prefix of $b$. At the end of the word, the next block is again the labelled block at zero.}
+\label{fig:window}
+\end{figure}
+
+\section{An idempotent transfer and finite differences}
+Write $P=B(0)$ and $Q=[z]B(z)$. Call a block saturated if it has weight $r$. A zero-cost edge starts saturated. Since $m_{i+1}-m_i=b_i-a_i$, zero cost forces equality of the first $w-1$ bits. The last bit must stay the same if the destination is saturated; it can also fall from one to zero if the destination is unsaturated. With saturated states ordered first,
+\[
+ P=\begin{pmatrix} I&R\\0&0\end{pmatrix},\qquad P^2=P.
+\]
+In particular, $P$ is not necessarily diagonal. Dropping its off-diagonal block would lose the hops at the seam.
+
+Let $G=B^2-B$. Its constant term vanishes, and its linear term is $H=PQ+QP-Q$. For $k\ge j$ the $j$th forward difference of the matrix powers at $k$ is $B^{k-j}G^j$, by the binomial identity applied to $B-I$, or by induction on $j$. Since $G$ is divisible by $z$, the coefficient of $z^L$ in that expression vanishes for $j=L+1$ and $k\ge L+1$. At $j=L$ and $k\ge L+1$ it is $PH^L$. Now $PH=PQP$, so an induction gives
+\[
+ PH^L=(PQ)^L P.
+\]
+Write $Q=\left(\begin{smallmatrix}U&V\\W&X\end{smallmatrix}\right)$ in the same state order. Then $PQ$ has top-left block $U+RW$ and bottom row zero. Taking traces gives the exact identities
+\begin{equation}\label{eq:leading}
+ \Delta^{L+1}C_D(k)=0,\qquad
+ \Delta^L C_D(k)=\tr\big((U+RW)^L\big) \quad(k\ge L+1).
+\end{equation}
+At $L=0$ the second trace is the dimension of the saturated state space. These arguments also compute the whole polynomial from the values at $L+1,\ldots,2L+1$: for $h\ge0$,
+\begin{equation}\label{eq:newton}
+ C_D(L+1+h)=\sum_{j=0}^L \binom hj\Delta^j C_D(L+1).
+\end{equation}
+Indeed, the right-hand side has the prescribed initial differences by Pascal's rule, and a vanishing $(L+1)$st difference is a recurrence determining every later value from its preceding $L+1$ terms. Neither the proof nor the formula asserts that $L+1$ is the earliest possible start.
+
+\section{Identifying the effective action}
+The block $U$ comes from a cost-one edge with saturated endpoints. There is exactly one offset $j$ at slack one, while all other $m_i$ equal $r$, including $m_0$ and $m_w$. Necessarily $1\le j<w$. The two changes in $m_i$ are minus one at the update of bit $j-1$, then plus one at bit $j$. All other bits agree, so this is precisely a hop from $j-1$ to $j$. Conversely each such hop gives exactly the specified window weights.
+
+For the term $RW$, a zero edge from $a$ to an unsaturated $b$ has changed exactly the last bit from one to zero. Thus $|b|=r-1$. A cost-one edge from $b$ to a saturated $c$ spends its only unit at offset zero because $m_0(b,c)=|b|=r-1$. Its first update therefore inserts a one at bit zero, and all other bits are unchanged. This is possible exactly for a wrap hop from $w-1$ to zero, and the intermediate $b$ is unique. This gives $U+RW=A$ as matrices, with no multiplicity from the arbitrary choice of a seam. Figure~\ref{fig:paths} illustrates both cases. In particular, identifying the highest nonzero forward difference requires more than checking $P^2=P$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=stealth,x=1.22cm]
+\node at (-.45,1.8) {$U$};
+\node[draw,rounded corners] (a) at (.9,1.8) {$1100$};
+\node[draw,rounded corners] (b) at (3.55,1.8) {$1000$};
+\node[draw,rounded corners] (c) at (6.2,1.8) {$1010$};
+\draw[->] (a) -- node[above, font=\small] {remove at $1$} (b);
+\draw[->] (b) -- node[above, font=\small] {insert at $2$} (c);
+\node[font=\small] at (3.55,1.27) {slack at offset $2$};
+\node at (-.45,.0) {$RW$};
+\node[draw,rounded corners] (d) at (.9,0) {$0101$};
+\node[draw,rounded corners] (e) at (3.55,0) {$0100$};
+\node[draw,rounded corners] (f) at (6.2,0) {$1100$};
+\draw[->] (d) -- node[above, font=\small] {remove at $3$} (e);
+\draw[->] (e) -- node[above, font=\small] {insert at $0$} (f);
+\draw[dashed,blue] (3.55,-.84) -- (3.55,-.31);
+\node[anchor=west,font=\small,blue] at (3.63,-.56) {block boundary};
+\end{tikzpicture}
+\caption{The strings are stored in fixed site order. Identity updates are omitted. At the top both updates occur within one transfer edge. At the bottom the first edge exits unsaturated at no cost; the next edge pays at offset zero and restores saturation. Counting only the top row would omit a legal directed hop.}
+\label{fig:paths}
+\end{figure}
+
+\section{Closed schedules and a one-deficit formula}
+For a closed directed walk, let $n_i$ be the number of hops across edge $i\to i+1$. Conservation at site $i$ gives $n_i=n_{i-1}$. At length $wD$, every edge is therefore used exactly $D$ times. For $D>0$, the trace is equivalently the number of words on the $w$ edge labels, each occurring $D$ times, with two conditions:
+\begin{enumerate}
+\item At every vertex, the subsequence of its two incident labels alternates between the incoming and outgoing labels.
+\item Exactly $r$ vertices have the outgoing label first in that subsequence.
+\end{enumerate}
+Necessity follows because the bit toggles on each incident event. Conversely, the first incident event fixes the initial bit of each vertex: it must be one for an outgoing hop and zero for an incoming hop. Alternation guarantees that both ends of each scheduled hop have the correct values when it is made. Each site then toggles $2D$ times and returns to its initial bit. This proves a bijection, not merely an upper bound. It involves no transition probabilities and has no unlabelled particle factor.
+
+\begin{corollary}[Deficit one]\label{cor:one}
+Let $\ew{n}{j}$ count permutations of $n$ symbols with $j$ ordinary descents. Then
+\[
+ \tr(A^w)=w\ew{w-1}{r-1},\qquad
+ [k^w]C_1(k)=\frac{\ew{w-1}{r-1}}{(w-1)!},
+\]
+where coefficient notation refers to the eventual polynomial.
+\end{corollary}
+\begin{proof}
+At $D=1$ every ordering of the edges satisfies alternation. Write $t_i$ for the time of edge $i$. The number of initially occupied sites equals the number of comparisons $t_{i-1}>t_i$, the cyclic descents of the permutation $(t_i)_i$. Rotate this indexed list to place its largest entry at the last index. Every orbit has $w$ lists. The comparison from this last entry to the first is a descent and the comparison into the last entry is not. The remaining line of $w-1$ entries has exactly $r-1$ ordinary descents, which proves the formula.
+\end{proof}
+
+For $1\le r<w$ the Eulerian number is positive, for example by reversing the first $r$ letters of the increasing permutation and leaving the rest in place. Repeating a length-$w$ closed schedule $D$ times proves positivity also at any $D>0$. Combined with \eqref{eq:leading} this proves exact degree in Theorem~\ref{thm:law}. At $D=0$, the cost is zero so all blocks equal the initial saturated block, also giving the stated binomial count directly.
+
+\paragraph{Example.} For $w=4$, $r=2$ and $D=1$, the counts from $k=5$ through $k=9$ are $700$, $1344$, $2352$, $3840$ and $5940$. The initial differences through order four are $700$, $644$, $364$, $116$ and $16$. Writing $h=k-5$, the polynomial on the proved range is
+\[
+ 700+644h+364\binom h2+116\binom h3+16\binom h4.
+\]
+The leading coefficient $16/24=2/3$ agrees with the four permutations of three elements with one descent, multiplied by four choices of the maximal entry's position before normalization. A check at $r=1$ is also available without transfer: for $m=k-D>0$, the forward circular distance between consecutive ones is at least $w$. Pointing to a one gives $kw$ choices for its site and $\binom{wD+m-1}{wD}$ compositions of the surplus distance. Dividing by $m$ gives $C_D(k)$, whose leading coefficient is $w/(wD)!$.
+
+\section{Spectral evaluation and related work}
+For completeness the leading coefficient can be evaluated with no matrix powers. Let $J$ act on $\mathbb C^w$ by sending $e_i$ to $e_{i+1}$ for $i<w-1$ and $e_{w-1}$ to $(-1)^{r-1}e_0$. On $\bigwedge^r\mathbb C^w$ define $dJ$ to be the sum of the actions of $J$ on the individual wedge slots. In the increasing wedge basis an occupied target gives zero. An internal hop has sign $+1$. A wrap hop picks up $(-1)^{r-1}$ from reordering, which cancels the sign built into $J$. Thus $dJ$ represents the directed adjacency, or its transpose under the opposite matrix convention. The eigenvalues of $J$ are the distinct roots of $\zeta^w=(-1)^{r-1}$. A wedge of distinct eigenvectors has $dJ$-eigenvalue the sum of its eigenvalues. It follows that the trace in Theorem~\ref{thm:law} equals
+\[
+ \sum_{\substack{S\subseteq\{\zeta:\,\zeta^w=(-1)^{r-1}\}\\|S|=r}}
+       \left(\sum_{\zeta\in S}\zeta\right)^{wD}.
+\]
+Although this expression can contain cancellations, the alternating schedule interpretation proves its positivity on the stated range. The spectrum itself is a specialization of the cyclic operator studied in the quantum Satake/Pieri setting \cite[Sec.~4.1]{satake}; the point here is that this operator evaluates a sliding-window coefficient, not a new diagonalization.
+
+Nguyen, Cai and Immink's window language \cite[Def.~2]{nguyen} already includes the underlying local bound on linear words; their information capacity is a normalized logarithmic count, not the fixed-deficit polynomial for labelled cyclic words. Kova\v cevi\'c and Vukobratovi\'c \cite[Thm.~1]{rll} count runlength-limited sequences at prescribed weights and run densities in an interior asymptotic regime. The spacing example above is a close special case, but arbitrary $r$ does not reduce to a one-particle spacing problem. Golinelli and Mallick \cite[Sec.~2.1]{tasep} use the same directed exclusion moves on a periodic lattice; their continuous-time Markov generator includes a state-dependent diagonal term and is not the matrix $A$ here. The transfer method, the hop graph, and the cyclic spectrum are all established tools. The result here is the passage from an extremal window deficit to a finite-degree counting law with that hop trace, including the seam contribution and the alternating-order interpretation. We make no claim of an exhaustive priority search.
+
+\section{What is machine checked}
+The original \texttt{robust\_iff} and \texttt{exact\_capacity} in \texttt{Proof.lean} concern full linear windows. The new model in \texttt{Words.lean} uses ordered blocks and a terminal copy of the initial block. For $k>0$ the row represented by a path of $k$ edges consists of its $k$ source blocks, not that terminal copy. \texttt{mem\_rows\_iff} gives the exact mass equation $\text{weight}+D=rk$, avoiding truncation at negative weight. \texttt{allowed\_robust\_iff} relates its width-$w$ windows to the original robust predicate when $r+e<w$. \texttt{count\_eq\_rows} identifies the coefficient recurrence with the length of the enumerator, and \texttt{rows\_nodup} checks that the enumerator counts each rooted block list once.
+
+\texttt{zero\_idempotent} checks the constant projection. \texttt{fixed\_deficit\_differences} checks the two difference equations for $w>0$ and $k>wD$, first with right-hand side $\tr((PQ)^L P)$. Its proof applies the abstract two-coefficient lemma \texttt{fixed\_degree} in \texttt{Transfer.lean}. \texttt{Defect.lean} classifies the unit-cost interior edge and the two-edge seam, including uniqueness of the intermediate block. Then \texttt{leading\_eq\_hopTrace} in \texttt{Exclusion.lean} checks the reduction of the projected trace to the hop trace. The combined statement \texttt{fixed\_deficit\_row\_differences}, for $w>1$ and $k>wD$, gives both differences for the duplicate-free enumerator with that hop trace.
+
+Positivity and exact degree, Newton interpolation, the Eulerian and spectral formulas, and the correspondence of a block list with a flattened indexed circle are mathematical arguments in this paper, not additional claims on the Lean kernel. Source and a finite replay are linked from the module README. The replay is a cross-check, not a substitute for the universal statements.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{nguyen} T. T. Nguyen, K. Cai, and K. A. S. Immink, \emph{Efficient design of subblock energy-constrained codes and sliding window-constrained codes}, IEEE Trans. Inf. Theory 67 (2021), 7914--7924. \href{https://arxiv.org/abs/2009.09558}{arXiv:2009.09558}.
+\bibitem{rll} M. Kova\v cevi\'c and D. Vukobratovi\'c, \emph{Asymptotic behavior and typicality properties of runlength-limited sequences}, IEEE Trans. Inf. Theory 68 (2022), 1638--1650. \href{https://arxiv.org/abs/2105.04617}{arXiv:2105.04617}.
+\bibitem{tasep} O. Golinelli and K. Mallick, \emph{Bethe Ansatz calculation of the spectral gap of the asymmetric exclusion process}, J. Phys. A 37 (2004), 3321--3331. \href{https://arxiv.org/abs/cond-mat/0312371}{arXiv:cond-mat/0312371}.
+\bibitem{satake} V. Golyshev and L. Manivel, \emph{Quantum cohomology and the Satake isomorphism}, \href{https://arxiv.org/abs/1106.3120}{arXiv:1106.3120} (2011).
+\end{thebibliography}
+\end{document}
