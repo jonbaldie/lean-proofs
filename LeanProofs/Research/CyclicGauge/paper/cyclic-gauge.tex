@@ -1,0 +1,426 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz,booktabs}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,allcolors=black]{hyperref}
+\definecolor{ink}{HTML}{15536B}
+\definecolor{warm}{HTML}{A04027}
+\definecolor{wash}{HTML}{EDF5F7}
+\hypersetup{linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={Winding-selected corrosion profiles for exact elastic compliance audits},
+  pdfauthor={Jonathan Baldie and OpenAI}}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Pcal}{\mathcal P}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Scal}{\mathcal S}
+\title{\bfseries Winding-selected corrosion profiles\\ for exact elastic compliance audits}
+\author{Jonathan Baldie and OpenAI}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a ring of inspection cells with unknown total loss, bounded loss
+in each cell, and integral lower and upper bounds on overlapping arc sums.
+We show that worst-case compliance of a coupled linear elastic model can
+be audited on a finite union of rational grids. The particular grids and
+total losses to test are selected by signed circuits of the inspection
+graph. A circuit's winding sets the denominator, and its signed bound sum
+sets the numerator of the total loss. The universal denominator cutoff is
+strictly less than the number of cells and can be reduced using the longest
+measured arc and the placement of its endpoints. A family requiring the
+universal cutoff is sharp at every ring size. A two-displacement example passes a binary-profile audit and
+fails the exact one. Lean 4 checks the rational theorem, including the
+coupled compliance reduction and the sharpness family.
+\end{abstract}
+
+\section{Inspection data and the safety question}
+
+Suppose a structural inspection covers a cyclic route: for example, a
+closed frame or a ring of panels around a tank. Index its $N\ge2$ cells by
+$0,\ldots,N-1$. Let $x_i\in[0,1]$ denote a normalized cell loss. The unit of
+loss and the cell boundaries are part of the model; nothing here infers a
+thickness field from ultrasonic data. A reported interval $[L,U]$ on a
+proper arc asserts that the sum of its cell losses lies between $L$ and
+$U$. We require $L,U\in\Z$. One can use outward integer bounds if the
+original confidence or error interval is not integral, but the theorem is
+then exact for the enlarged set, not for the original interval. Readings
+may overlap, cross the indexing seam, or cover different numbers of
+cells. Neither the total loss $T$ nor a probability distribution over
+loss is required input.
+
+Here the safety question is a static serviceability question: for a
+specified load and an elastic stiffness model, can any profile consistent
+with the inspection produce compliance above a stipulated limit? A bound
+on mean loss alone does not answer this question, and substituting maxima
+or minima in all cells ignores correlations imposed by overlapping
+readings. A binary audit also need not be conservative. Section
+\ref{sec:example} gives a fully coupled example in which all feasible
+binary profiles pass but a feasible half-loss profile fails.
+
+\paragraph{Relation to prior work.}
+Bartholdi, Orlin and Ratliff use the graph structure of circular-ones
+constraints for cyclic staffing \cite{staffing}. Fixing the total leaves
+a system of prefix differences, the network step underlying our slice
+construction. Gijswijt treats integer decomposition of nearly
+totally unimodular systems, including circular-ones systems
+\cite{gijswijt}. Bianchi, Nasini, Tolomei and Torres use weighted circular
+arcs, unit arcs, circuit length and winding in descriptions of circular
+covering integer hulls and circulant minors \cite{dominating,circuits}.
+We use that same circle-graph viewpoint: $dT=k$ is the ratio of two
+signed circuit sums, not a new notion of winding.
+The variational formula for positive definite linear compliance is the
+standard matrix-fractional formula \cite[Example 3.4]{boyd}. Inspection
+uncertainty and hull reliability are separate engineering subjects
+\cite{li,soares}. Our contribution is to connect the signed circuits of
+the \emph{continuous} two-sided inspection system, including the actual
+reading bounds, to an exact finite proof obligation for coupled elastic
+response. The result is not a description of a covering integer hull,
+and the finite grids are not asserted to be an efficient general-purpose
+optimization algorithm. The formal contribution is the chain from two-sided
+readings with unknown total, through the three denominator cutoffs and
+sharpness, to a coupled elastic certificate in Lean using only Std.
+
+\section{Signed arcs and the finite audit}
+
+Choose the seam just before cell $0$. Write $p_0=0$ and
+$p_i=\sum_{j<i}x_j$ for the prefix losses, with $T=\sum_jx_j$ a separate
+coordinate. An upper-bound arc $e$ is encoded by endpoints $u_e,v_e$,
+a signed seam coefficient $w_e\in\Z$, and an integral cap $b_e$:
+\begin{equation}
+  R_e(p,T)=p_{v_e}-p_{u_e}+w_e T\le b_e.\label{eq:reading}
+\end{equation}
+For an arc oriented in increasing cyclic index order, $w_e=0$ if it does
+not cross the seam and
+$w_e=1$ if it does. A lower bound $L$ on the same reading is represented
+by interchanging endpoints, replacing $w_e$ by $-w_e$, and using $-L$
+as the cap. Add the one-cell inequalities $0\le x_i\le1$ in this same
+format. The signed lift length of an edge is
+$s_e=v_e-u_e+Nw_e$, with $|s_e|<N$. The anchored feasible frames $(p,T)$
+are in bijection with the feasible cell profiles $\Pcal$: the cell losses
+are successive prefix differences, except that the last equals
+$T-p_{N-1}$. The one-cell inequalities therefore make the feasible set
+bounded.
+
+In the signed graph we may traverse an inequality edge forward or back.
+A backward traversal negates both $w_e$ and $b_e$; it does not assert a
+reverse inequality. For a simple closed walk $\gamma$ (its start-cuts
+are distinct), let $w(\gamma)$ and $b(\gamma)$ be the sums of these signed
+coefficients. Retain nonzero winding and normalize the orientation by
+setting
+\begin{equation}
+  d=|w(\gamma)|,\qquad k=\operatorname{sgn}(w(\gamma))\,b(\gamma).
+  \label{eq:dk}
+\end{equation}
+Let $\Scal$ be the set of pairs so obtained using the actual inspection
+and one-cell edges. Some pairs cannot occur at any feasible frame. We
+keep them as harmless candidates, not as claims of feasibility.
+Define $\Gcal\subseteq\Pcal$ as follows: for some $(d,k)\in\Scal$ with
+$1\le d<N$, every cell loss is a member of $\{0,1/d,\ldots,1\}$ and
+$\sum_i x_i=k/d$. Equivalently, $dT=k$ and all the anchored $dp_i$ are
+integers. If all edge lengths have $|s_e|\le M$, then $d\le M$ in this
+construction. If $M>0$ and some cut has no incident edge of absolute
+length $M$, then every retained denominator satisfies $d<M$. There is no
+requirement that all grids have a single denominator or that each
+denominator must divide $M$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.1, line cap=round,
+  cut/.style={circle,draw=ink,fill=white,inner sep=1.4pt,font=\small},
+  patharc/.style={ink,thick,shorten <=2.2mm,shorten >=2.25mm,-{Latex[length=2.1mm]}}]
+  \draw[ink!28,thick] (0,0) circle (1.45);
+  \draw[warm,densely dashed] (84:1.42) -- (84:1.83);
+  \node[font=\small,warm,above] at (84:1.83) {seam};
+  \coordinate (c0) at (90:1.45);
+  \coordinate (c1) at (210:1.45);
+  \coordinate (c2) at (330:1.45);
+  \draw[patharc] (c0) to[bend left=13] node[above right,font=\small] {$w=0$} (c2);
+  \draw[patharc,warm] (c2) to[bend left=13] node[below,font=\small] {$w=1$} (c1);
+  \draw[patharc,warm] (c1) to[bend left=13] (c0);
+  \node[warm,font=\small] at (-1.83,0.50) {$w=1$};
+  \node[cut] at (c0) {0};\node[cut] at (c1) {1};\node[cut] at (c2) {2};
+  \node[anchor=west,align=left,draw=ink!25,fill=wash,inner sep=8pt,font=\small]
+    at (2.1,0.2) {$p_2-p_0=1$\\$p_1-p_2+T=1$\\$p_0-p_1+T=1$\\[2pt] $\Longrightarrow\;2T=3$};
+\end{tikzpicture}
+\caption{The three two-cell upper readings, shown as chords between cuts.
+The positive route is $0\to1\to2\to0$ along the ring. The signed inspection
+cycle $0\to2\to1\to0$ winds twice. If its three caps of $1$ are tight,
+the prefix terms cancel and determine the total loss. An edge can cross
+the seam even when drawn as a chord far from it.}
+\label{fig:cycle}
+\end{figure}
+
+\begin{theorem}[Circuit-selected grid]\label{thm:grid}
+Let $J$ be a score on anchored frames with
+$J(x)\le\max\{J(x_-),J(x_+)\}$ whenever $x$ lies inside a feasible chord
+with endpoints $x_-,x_+$. For every
+$x\in\Pcal$ there is a $y\in\Gcal$ with $J(x)\le J(y)$. In particular,
+for any threshold $B$, the condition $J\le B$ on $\Pcal$ is equivalent to
+$J\le B$ on $\Gcal$. The same equivalence holds with the larger test set
+obtained by retaining all grids with $1\le d<N$ and dropping the tests
+on $k$.
+\end{theorem}
+
+The finite certificate requires the maximum over feasible candidates,
+not the maximum over all independent pointwise loss choices. A direct
+procedure is to enumerate the retained $d$, enumerate $N$ integers from
+$0$ to $d$, divide by $d$, and reject profiles that violate any reading or
+whose total fails the circuit test. One can also use just the universal
+cutoff or the span bound. No cycle enumeration is needed for those
+versions. Enumerating the polytope vertices is also exact; the grid is
+an alternative whose completeness can be checked from gauge spans or
+signed circuits, without relying on a vertex enumerator. Neither route
+is claimed to be faster in general. Naive grid enumeration is
+exponential in $N$. An inconsistent
+inspection has no feasible profile, so a threshold test is then
+vacuously true; in an audit, feasibility must be checked and reported
+before a pass is issued.
+
+\section{Proof of the finite audit}
+
+\paragraph{Saturating inequalities.}
+Let the active set at a feasible frame consist of the edges with
+$R_e=b_e$. Call the frame pinned if no nonzero anchored perturbation
+annuls every active $R_e$. These are exactly the vertices: a nonzero
+annihilating direction permits a short feasible chord, and any feasible
+chord through a point must preserve each inequality tight there.
+At a nonvertex let $v$ be such an annihilating perturbation. In both directions along its line, the cell box forces at
+least one increasing row: if every row were nonincreasing, each pair of
+cell bounds would force a zero cell change, which would force the
+anchored perturbation to be zero. The first bound hit in a direction is
+thus attained at the minimum of finitely many positive ratios
+$(b_e-R_e)/R_e(v)$ over increasing rows. All old tight rows remain tight,
+and at least one new row becomes tight at each endpoint. The chord
+hypothesis selects an endpoint that does not decrease the score.
+Iterating takes at most the number of initially slack rows. This argument
+works even for lower-dimensional feasible sets and does not use
+continuity or a generic position assumption.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.78cm,font=\small,
+  >=Latex,line cap=round]
+  \filldraw[fill=wash,draw=ink,thick] (-4,-0.45) -- (-1,2.25) -- (2.1,2.25)
+    -- (3.25,-0.45) -- (0.6,-1.2) -- cycle;
+  \draw[warm,->,thick] (0.18,0.7) -- (2.75,0.7);
+  \draw[warm,->,thick] (0.10,0.7) -- (-2.72,0.7);
+  \fill[ink] (0.14,0.7) circle (2.2pt) node[below=2pt] {$x$};
+  \fill[ink] (-2.72,0.7) circle (2.2pt) node[above left] {$x_-$};
+  \fill[ink] (2.76,0.7) circle (2.2pt) node[above right] {$x_+$};
+  \node[align=center,ink] at (0.50,1.64) {feasible slice\\preserving tight readings};
+\end{tikzpicture}
+\caption{Pivot in the affine space of the current tight readings.
+A new bound becomes tight at either end. The score at $x$ is no larger
+than at least one endpoint. The number of slack rows decreases even if
+many readings become tight simultaneously.}
+\label{fig:pivot}
+\end{figure}
+
+\paragraph{A pinned frame has nonzero winding.}
+Suppose every simple closed walk in its signed tight graph has zero
+winding. Erasing repeated vertices splits closed walks into simple ones,
+so every closed walk has zero winding. In each connected component choose
+one root and assign to a cut $i$ the integer $q_i$ obtained by summing
+signed seam coefficients on a path from $i$ to its root. Zero winding
+makes this assignment independent of the path. Along each active edge,
+$q_v-q_u+w_e=0$. Now perturb the total by $1$ and each prefix by
+$q_i-q_0$. This anchored direction annuls every tight row, and it is
+nonzero. It contradicts pinning. Thus some simple signed circuit is
+tight and has nonzero winding. Adding its signed equations gives
+$dT=k$ as in Figure \ref{fig:cycle}. Also $Nw(\gamma)$ is the sum of its
+signed lift lengths, since endpoint differences telescope. For a
+simple circuit with $\ell\le N$ edges this gives
+\[
+  N|w(\gamma)|<N\ell, \qquad
+  N|w(\gamma)|\le M\ell\quad\text{if }|s_e|\le M.
+\]
+These inequalities give the universal and span cutoffs. For the strict
+span refinement, a simple circuit either avoids the cut with no incident
+maximum-length edge and has at most $N-1$ edges, or it leaves that cut on
+an edge of length strictly below $M$. In both cases $N|w(\gamma)|<NM$.
+For example, a five-cell plan with span-three gauges $0\to3$ and
+$3\to1$ and otherwise only unit gauges can be audited using only
+denominators $1,2$: neither span-three gauge touches cut $2$. This is an
+upper cutoff; the actual circuit test can remove more candidates. The
+cutoff reduces the work of the calculation, but does not justify
+omitting measurements, which may enlarge the feasible set.
+
+\paragraph{One denominator for all cells.}
+For each tight edge, $d(p_v-p_u)=db_e-w_e k\in\Z$. The vector of
+fractional parts of the $dp_i$ therefore has equal coordinates at both
+ends of every tight edge. Its first coordinate is zero. Varying the
+prefixes by that vector and holding $T$ fixed annuls all tight readings.
+Pinning makes the entire vector zero, so every $dp_i$ is integral. The
+one-cell bounds restrict the resulting loss numerators to $0,\ldots,d$.
+The selected endpoint is in $\Gcal$, proving Theorem \ref{thm:grid}.
+
+\begin{proposition}[Sharpness at every ring size]\label{prop:sharp}
+For every $N\ge2$, there is an inspection with $N$ cells for which a
+feasible profile exists but no feasible profile lies on any grid
+$1\le d<N-1$.
+\end{proposition}
+\begin{proof}
+Measure the arc omitting each single cell and set both bounds to $1$.
+The equations $T-x_i=1$ give $x_i=T-1$ for all $i$. Summing over $i$
+gives $x_i=1/(N-1)$. This uniform profile is feasible and its coordinate
+denominator is exactly $N-1$. For $N=2$ the assertion about smaller
+positive denominators is empty.
+\end{proof}
+
+\section{A coupled elastic model}
+
+Let $V$ be a finite-dimensional displacement space with essential
+boundary conditions already applied. Let $f:V\to\R$ be a fixed load
+functional. Index the elastic energy terms by a finite set of modes
+$m$, each associated with an inspection cell $i(m)$. A mode amplitude
+$B_m u$ may depend on several displacement coordinates. In particular,
+shared coordinates in different modes couple different cells, even
+though the material multipliers are local. Use affine rigidity
+$k_m(x)=a_m-b_m x_{i(m)}$. For the elasticity interpretation assume that
+$B_m$ and $f$ are linear, $k_m$ is nonnegative on the feasible set, and
+the constrained stiffness problem has equilibrium where an actual
+compliance is required. For example, $0\le b_m<a_m$ makes each mode
+stiffness positive; positive definiteness on $V$ additionally requires
+the modes to control all nonzero admissible displacements.
+
+For a trial displacement $v$, set
+\begin{equation}
+  H_x(v)=2f(v)-\sum_m k_m(x)(B_m v)^2.\label{eq:work}
+\end{equation}
+If $u$ solves equilibrium, $f(v)=\sum_m k_m(x)B_m u\,B_m v$ for every
+$v$. Completing the square gives
+\begin{equation}
+  f(u)-H_x(v)=\sum_m k_m(x)(B_m v-B_m u)^2\ge0,\qquad
+  H_x(u)=f(u).\label{eq:gap}
+\end{equation}
+The compliance here is the load work at equilibrium, twice the stored
+elastic energy for a linear system. No force redistribution assumption is
+needed. In the positive definite matrix case it equals $f^\mathsf T
+K(x)^{-1}f$. A statically determinate beam model gives a separate
+specialization: with fixed moment weights $w_i\ge0$ and rigidities
+$a_i-b_i x_i>0$, the compliance $\sum_i w_i/(a_i-b_i x_i)$ also has no
+interior chord peak by convexity of the reciprocal.
+
+\begin{theorem}[Coupled compliance audit]\label{thm:coupled}
+Assume nonnegative mode rigidities and the existence of an equilibrium
+at every retained grid profile. The uniform trial-displacement bound
+$H_x(v)\le B$ for every admissible $x$ and every $v$ holds if and only if
+for each retained grid profile there is an equilibrium with load work at
+most $B$. If an equilibrium also exists at every admissible profile, the
+uniform bound is exactly the bound on actual compliance.
+\end{theorem}
+\begin{proof}
+For each fixed $v$, $H_x(v)$ is affine in the loss profile, including
+when several modes share degrees of freedom. Apply Theorem \ref{thm:grid}
+to this score, then quantify over $v$. Equation \eqref{eq:gap} converts
+the condition at each candidate to one equilibrium and its load work.
+There is no exchange of an infimum with a maximum and no assumption
+that the same grid profile dominates for all trial displacements.
+\end{proof}
+
+An equilibrium on each retained grid is an independently verifiable
+certificate. For a rational finite element model one can provide an
+exact rational displacement vector and check its residual against the
+assembled stiffness matrix and compare its load work to the limit. The
+theorem transfers that bound without solving at unknown true losses.
+It does not bound geometric nonlinearity, local instability, yielding,
+fatigue, or ultimate hull-girder strength. Its validity for an actual
+structure depends on conservative inspection bounds, appropriate force
+and support models, and the validity of affine rigidity over the adopted
+loss range. If a fitted affine model is used as a lower bound on the true
+elastic quadratic form for all admissible losses, \eqref{eq:work} shows
+why bounding the fitted model's trial score is conservative for the true
+trial score. Establishing that lower bound is outside this proof.
+
+\section{A binary audit that passes incorrectly}\label{sec:example}
+
+Use three cells and just the upper bounds $x_i+x_{i+1}\le1$ cyclically,
+besides the cell box. Let $u=(u_1,u_2)$, $f(u)=u_1+u_2$, and use modes
+$u_1$, $u_2$, and $(u_1+u_2)/2$ with rigidities $2-x_0$, $2-x_1$ and
+$2-x_2$. The off-diagonal of $K(x)$ is $(2-x_2)/4$, so the model is
+coupled. All individual rigidities are positive. Inverting the
+$2\times2$ matrix at the finite candidates gives Table \ref{tab:example}.
+The included script enumerates both denominator grids and checks
+$K(x)u=(1,1)^\mathsf T$ exactly. The gate $B=7/8$ would be accepted by a
+binary audit. The true worst compliance in this model is $8/9>7/8$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Audit & A maximizing admissible profile & Load work \\
+\midrule
+Binary only & $(1,0,0)$ & $6/7$ \\
+Complete ($d=1,2$) & $(1/2,1/2,1/2)$ & $8/9$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational values for the two-displacement example. The binary
+maximum is tied with $(0,1,0)$. The half-loss profile makes all three arc
+upper bounds tight and corresponds to the circuit in Figure \ref{fig:cycle}.}
+\label{tab:example}
+\end{table}
+
+\section{Formalization boundary}
+
+The Lean development uses the pinned Lean 4 toolchain with \texttt{Std}
+and exact rational arithmetic, including the arithmetic in the
+inequality and compliance proofs. The mathematical arguments above work
+over the reals as written; the machine-checked scalar and trial-score
+statements quantify over rational frames, and a rational finite-element
+instantiation uses rational displacements. The implementation represents a gauge by endpoints, an
+integer seam coefficient and cap, and proofs of the strict signed-length
+bound. It represents frames by a finite prefix function and total. The
+chord argument uses strong induction on the length of the filtered slack
+list. The winding proof erases loops in typed walks and handles a
+disconnected tight graph by choosing one root per component. The scalar
+and coupled compliance proofs are separate clients of the grid argument.
+The repository index maps the paper statements to the corresponding
+Lean declarations. The worked example is an independently replayable
+exact-arithmetic calculation, not a claim about field data or a
+machine-checked finite element model of a particular vessel.
+
+\begin{thebibliography}{9}
+\bibitem{staffing}
+J. J. Bartholdi III, J. B. Orlin, and H. D. Ratliff.
+Cyclic scheduling via integer programs with circular ones.
+\emph{Operations Research} 28 (1980), 1074--1085.
+\href{https://doi.org/10.1287/opre.28.5.1074}{doi:10.1287/opre.28.5.1074}.
+
+\bibitem{gijswijt}
+D. Gijswijt. Integer decomposition for polyhedra defined by nearly totally
+unimodular matrices. \emph{SIAM Journal on Discrete Mathematics}, 2005.
+\href{https://doi.org/10.1137/S089548010343569X}{doi:10.1137/S089548010343569X}.
+
+\bibitem{dominating}
+S. Bianchi, G. Nasini, P. Tolomei, and L. M. Torres.
+On dominating set polyhedra of circular interval graphs.
+\href{https://arxiv.org/abs/1712.07057}{arXiv:1712.07057}, 2018.
+
+\bibitem{circuits}
+S. Bianchi, G. Nasini, P. Tolomei, and L. M. Torres.
+Circuits and circulant minors.
+\href{https://arxiv.org/abs/1902.03115}{arXiv:1902.03115}, 2019.
+
+\bibitem{boyd}
+S. Boyd and L. Vandenberghe. \emph{Convex Optimization}.
+Cambridge University Press, 2004.
+\href{https://web.stanford.edu/~boyd/cvxbook/}{Stanford author page}.
+
+\bibitem{li}
+D. Li, S. Zhang, and W. Tang.
+Uncertainty and Bayesian updating considering inspection for ship
+structures subjected to corrosion deterioration. \emph{OMAE}, 2003.
+\href{https://doi.org/10.1115/OMAE2003-37450}{doi:10.1115/OMAE2003-37450}.
+
+\bibitem{soares}
+C. Guedes Soares and Y. Garbatov. Reliability of maintained ship hull
+girders subjected to corrosion and fatigue. \emph{Structural Safety}, 1998.
+\href{https://doi.org/10.1016/S0167-4730(98)00005-8}{doi:10.1016/S0167-4730(98)00005-8}.
+\end{thebibliography}
+\end{document}

@@ -12,6 +12,8 @@ import LeanProofs.Research.BoundedRunCompression.Vector
 import LeanProofs.Research.ButterflyRewiring.Proof
 import LeanProofs.Research.CausalFiniteInverse.Schedule
 import LeanProofs.Research.CoupledCycleCalibration.Intervals
+import LeanProofs.Research.CyclicGauge.Elastic
+import LeanProofs.Research.CyclicGauge.Sharp
 import LeanProofs.Research.DirectedCompletion.Proof
 import LeanProofs.Research.ExtremalConnectivity.Proof
 import LeanProofs.Research.FourIntervals.ConePath
