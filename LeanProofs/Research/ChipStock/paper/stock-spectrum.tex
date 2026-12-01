@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\res}[1]{[#1]_p}
+\title{Exact leaf budgets for prescribed crossings\\in chip-firing stars}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\date{}
+\hypersetup{pdftitle={Exact leaf budgets for prescribed crossings in chip-firing stars},pdfauthor={github.com/jonbaldie/lean-proofs}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix a positive integer $p$ and a set of residues modulo $p$. We ask how many leaves a directed chip-firing star needs so that its candidate drained leaf stock is at or above a threshold exactly on those residues. Every leaf has one incoming arc from the hub and $p$ parallel return arcs. For each positive leaf count $d$, we give an exact test on one initial residue. At each entrance to the target set, a rotation by $d$ modulo $p$ must wrap. If time zero is accepted, the initial residue must also be less than $d$, so the hub starts with nonnegative stock. A two-level lift constructs the leaves whenever the test passes. Feasibility is not monotone in $d$: for two opposite accepted residues at period $2m$ with $m\ge 2$, the feasible counts are exactly the positive even counts and the counts larger than $m$. Lean 4.36.0 checks the inverse criterion and this spectrum, as well as the connection to terminal words under arbitrary legal firing orders.
+\end{abstract}
+
+\section{The inverse problem}
+Consider a directed star with hub $v$ and $d\ge 1$ leaves. Each leaf receives one arc from $v$ and sends $p\ge 1$ arcs back to it. A vertex can fire when it holds at least its outdegree in chips. It sends one chip along each outgoing arc. A terminal word is any finite legal sequence of firings after which no vertex can fire. Each leaf $i$ begins with a reduced phase $0\le q_i<p$. The initial hub stock is a nonnegative integer $h$.
+
+Start with the leaves below threshold. After a legal hub firing, fire the leaves that can return chips. Each has just received one chip and can fire at most once. Figure~\ref{fig:star} shows the graph. At the checkpoint after $t$ hub firings and a full leaf drain, the candidate total leaf stock is
+\begin{equation}
+ S(t)=\sum_{i=1}^d \res{q_i+t},\qquad \res{x}\in\{0,\ldots,p-1\}.
+ \label{eq:stock}
+\end{equation}
+With initial total stock $d+K-1$ for some $K\in\N$ (including zero), conservation leaves $d+K-1-S(t)$ chips at the hub. It can fire again exactly when $S(t)<K$. The sequence \eqref{eq:stock} is arithmetic and defined for all $t\ge 0$. Checkpoints after the first crossing are not asserted to be reachable.
+
+The forward problem gives phases and asks where the star stops. We prescribe the entire set $A\subseteq\Z/p\Z$ of candidate crossings and ask which leaf counts can realize it. This distinguishes budgets even when all choices stop at the same first time. It also distinguishes synthesis with a designated origin from synthesis up to rotation. Every common-period leaf costs $p+1$ arcs, so minimizing $d$ minimizes the arc count in this class. Neither mixed periods nor replacement by simple digraph gadgets are allowed in this optimization.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, leaf/.style={draw,rounded corners,minimum width=15mm,minimum height=7mm}]
+\node[leaf,fill=blue!9] (h) at (0,1.45) {hub $v$};
+\node[leaf] (a) at (-3,0) {leaf $1$};
+\node[leaf] (b) at (0,0) {leaf $i$};
+\node[leaf] (c) at (3,0) {leaf $d$};
+\node at (-1.5,0) {$\cdots$}; \node at (1.5,0) {$\cdots$};
+\foreach \leaf in {a,b,c} {
+  \draw[->] (h) to[bend right=13] node[above left,scale=.83] {$1$} (\leaf);
+  \draw[->] (\leaf) to[bend right=13] node[below right,scale=.83] {$p$} (h);
+}
+\end{tikzpicture}
+\caption{Arc multiplicities. The hub needs $d$ chips to fire. A leaf needs $p$ and returns all $p$ together. Draining the leaves between hub firings advances every phase by one modulo $p$.}
+\label{fig:star}
+\end{figure}
+
+\section{Exact feasibility}
+Throughout, let $a_t=\ind\{\res t\in A\}$. We call $t\in\{0,\ldots,p-1\}$ an entrance edge if $a_t=0$ and $a_{t+1}=1$. This includes the edge $p-1\to0$. For a proposed residue $r$ define $x_t=\res{r+td}$.
+
+\begin{theorem}[Common-period inverse criterion]\label{thm:main}
+Let $p,d\ge 1$ and let $A\subseteq\Z/p\Z$. There are reduced phases $q_1,\ldots,q_d$, a nonnegative integer threshold $K$, and a nonnegative initial hub stock $h$ with
+\begin{equation}
+ h+S(0)=d+K-1,\qquad (S(t)\ge K)\ \Longleftrightarrow\ (a_t=1)\quad(t\ge 0)
+ \label{eq:realizes}
+\end{equation}
+if and only if some $r\in\{0,\ldots,p-1\}$ satisfies
+\begin{align}
+ a_0=1&\ \Longrightarrow\ r<d,\label{eq:origin}\\
+ a_t=0,\ a_{t+1}=1&\ \Longrightarrow\ x_t+d\ge p\qquad (0\le t<p).\label{eq:entrance}
+\end{align}
+In particular every positive budget $d\ge p$ works. The minimum positive budget is the least $d\in\{1,\ldots,p\}$ passing the test.
+\end{theorem}
+
+\begin{proof}
+\textit{Necessity.} Put $z_t=S(t)-K$. If $c_t$ leaves wrap on step $t\to t+1$, then
+\begin{equation}
+ z_{t+1}=z_t+d-pc_t.\label{eq:balance}
+\end{equation}
+In particular the stock excess grows by at most $d$ per step and its residue is $x_t$ with $r=\res{z_0}$. If $a_0=1$, then $0\le z_0=d-1-h$, so $r\le z_0<d$. At an entrance, $z_t<0\le z_{t+1}$. The largest negative representative of residue $x_t$ is $x_t-p$. Thus $0\le z_{t+1}\le x_t-p+d$. This proves \eqref{eq:entrance} even if the actual stock is far from the threshold. Figure~\ref{fig:lift} shows the limiting step.
+
+\textit{Sufficiency.} For a passing $r$, take the representatives closest to the threshold on their required sides. Write $b_t=1-a_t$ and set
+\begin{equation}
+ y_t=x_t-pb_t,\qquad c_t=\left\lfloor\frac{x_t+d}{p}\right\rfloor+b_{t+1}-b_t.
+ \label{eq:lift}
+\end{equation}
+The floor in \eqref{eq:lift} is nonnegative. The correction is negative only at an entrance, where \eqref{eq:entrance} makes the floor at least one. Hence every $c_t$ is a nonnegative integer. Since $x_{t+1}=\res{x_t+d}$, the lifted profile has $y_{t+1}=y_t+d-pc_t$. It is periodic modulo $p$ in time. Summing this equality over a period gives $\sum_{t=0}^{p-1}c_t=d$.
+
+Give exactly $c_t$ leaves phase $p-1-t$ for $0\le t<p$. They wrap on steps congruent to $t$ modulo $p$ and no others. Their stock $S$ has the same successive differences as $y$, so $S(t)-y_t=B:=S(0)-y_0$ for all $t$. Consequently $S(t)\ge B$ exactly at the accepted residues. Choose $K=\max(0,B)$. If $B<0$, all $S(t)$ are already nonnegative, so replacing $B$ by zero does not change any comparison. By \eqref{eq:origin}, $y_0<d$ when $a_0=1$; when $a_0=0$ we have $y_0<0$. In either case $S(0)-K\le y_0\le d-1$, and $h=d+K-1-S(0)$ is nonnegative. This proves \eqref{eq:realizes}.
+
+If $d\ge p$, the choice $r=0$ satisfies both tests, which also gives the bound on the minimum.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,x=1.55cm,y=.78cm]
+\draw[gray!65,->] (-.2,0)--(5.25,0) node[right] {$t$};
+\draw[thin,dashed,gray] (0,.83)--(5,.83) node[right,black] {$p$};
+\draw[thin,dashed,gray] (0,-.83)--(5,-.83) node[right,black] {$-p$};
+\node[anchor=east] at (-.15,0) {$0$};
+\coordinate (after) at (3.75,.07);
+\coordinate (before) at (1.15,-.1);
+\fill[blue!70!black] (1.15,.73) circle (2pt) node[above] {$x_t$};
+\draw[->,gray] (1.15,.67)--(1.15,-.04) node[midway,left] {$-p$};
+\fill[blue!70!black] (before) circle (2pt) node[below] {$y_t=x_t-p$};
+\fill[blue!70!black] (after) circle (2pt) node[above] {$y_{t+1}=x_{t+1}$};
+\draw[->,thick,blue!65!black] (1.43,-.08)--(3.63,.06);
+\node at (3.16,-.48) {increase at most $d$};
+\end{tikzpicture}
+\caption{A rejected residue is represented below zero. On an entrance edge, even the closest negative representative can reach a nonnegative value in one step only if $x_t+d\ge p$. The lift uses precisely these closest representatives. Heights are schematic.}
+\label{fig:lift}
+\end{figure}
+
+\begin{example}[Two accepted times modulo seven]\label{ex:seven}
+Let $p=7$ and $A=\{0,2\}$. The initial test requires $r<d$. The entrance at $t=1$ requires $\res{r+d}+d\ge 7$. If $d=1$ or $2$, then $r+d<7$ and $r+2d\le 3d-1\le 5$. So neither budget works. With $d=3$ and $r=1$, the entrances at $t=1,6$ both pass. The lift gives wrap slots $0,2,4$, hence phases $6,4,2$. The resulting data are
+\[
+\begin{array}{c|rrrrrrr}
+ t   &0&1&2&3&4&5&6\\\hline
+ x_t &1&4&0&3&6&2&5\\
+ y_t &1&-3&0&-4&-1&-5&-2\\
+ c_t &1&0&1&0&1&0&0\\
+ S(t)&12&8&11&7&10&6&9
+\end{array}
+\]
+Here $K=11$ and $h=1$. The minimum is three leaves, or 24 arcs. Because time zero is accepted, the star is initially terminal. The crossing at time two is a property of the candidate profile, not a second terminal time of this initial state.
+\end{example}
+
+\section{Budget gaps and a finite search}
+A budget is exact, not an upper bound on how many leaves may be used. The following family shows why one cannot decide the minimum by binary search on exact feasibility. See Figure~\ref{fig:spectrum} for the half-turn in this family.
+
+\begin{proposition}[An exact nonmonotone spectrum]\label{prop:spectrum}
+Let $m\ge 2$, $p=2m$, and $A=\{1,m+1\}$ modulo $2m$. For every positive $d$, \eqref{eq:realizes} is feasible if and only if $d$ is even or $d>m$.
+\end{proposition}
+\begin{proof}
+Time zero is rejected and the only entrance edges start at $0$ and $m$. For $d\ge 2m$, Theorem~\ref{thm:main} applies. Otherwise the entrance at $0$ requires $r\in[2m-d,2m-1]$. If $d$ is even, then $md\equiv0\pmod{2m}$ and the two entrance tests coincide. If $d$ is odd, $md\equiv m\pmod{2m}$. For $d\le m$, the required interval lies in the upper half of the circle, and the half-turn moves it entirely into the lower half. If $m<d<2m$, take $r=2m-d<m$. Its half-turn $r+m$ belongs to the required interval as well.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.59cm,y=.69cm,>=Latex]
+\foreach \col/\budget/\cut in {0/2/8,5.6/3/7,11.2/7/3} {
+\begin{scope}[shift={(\col,0)}]
+\node at (0,2.63) {$d=\budget$};
+\draw[gray!70] (0,0) circle (1.65);
+\foreach \j in {0,...,9} {
+  \pgfmathsetmacro{\ang}{90-36*\j}
+  \ifnum\j<\cut
+    \fill[gray!65] (\ang:1.65) circle (2pt);
+  \else
+    \fill[blue!68!black] (\ang:1.65) circle (3.2pt);
+  \fi
+  \node[scale=.79] at (\ang:2.08) {$\j$};
+}
+\pgfmathsetmacro{\angA}{90-36*\cut}
+\pgfmathtruncatemacro{\next}{mod(\cut+5,10)}
+\pgfmathsetmacro{\angB}{90-36*\next}
+\ifnum\budget=2
+ \node[scale=.81,align=center] at (0,0) {same\\point};
+\else
+ \draw[->,thick] (\angA:1.49)--(\angB:1.49);
+\fi
+\end{scope}
+}
+\end{tikzpicture}
+\caption{Period ten and entrances at $0$ and $5$. Blue points pass an entrance test. At $d=2$ the two entrance offsets coincide. At $d=3$ the half-turn takes every blue point out of the blue interval. At $d=7$ both offsets of the illustrated half-turn lie in the blue interval.}
+\label{fig:spectrum}
+\end{figure}
+
+For an explicit input table of length $p$, the criterion also has a circular-gap form. Assume $1\le d<p$. Put in $E$ all entrance edges, and also put $p-1$ in $E$ if $a_0=1$. This extra edge imposes \eqref{eq:origin}, since $\res{r+(p-1)d}+d\ge p$ is equivalent to $r<d$. The set $C_d=\{\res{td}:t\in E\}$ must translate into $d$ consecutive residues, namely $p-d,\ldots,p-1$. When $C_d\ne\varnothing$, this holds exactly when its largest clockwise gap between consecutive points is at least $p-d+1$. Indeed, cutting at a largest gap of size $g$ leaves a linear span of $p-g$ steps, or $p-g+1$ lattice positions. A singleton has gap $p$, and the empty set imposes no constraint. Marking $C_d$ on a length-$p$ array and scanning the cyclic gaps tests a budget in $O(p)$ word operations. Testing the budgets in order and using the lift at the first feasible one takes $O(p^2)$ word operations and $O(p)$ working space for an explicit input table. This is not a bound in the bit length of a succinct specification. The gap reformulation and operation count are mathematical consequences given here, not additional Lean claims.
+
+\section{What the dynamical and compilation theorems say}
+The dynamical theorem permits unequal periods $p_i>0$. Use $S(t)=\sum_i[(q_i+t)]_{p_i}$ and the same stock equation. If $T$ is the first threshold crossing, the hub-last construction reaches a stable checkpoint at $T$. Conversely, if a terminal word has $n$ hub firings and there is no crossing through $n$, the hub-last construction can legally fire the hub $n+1$ times. Least action bounds the count of any legal word at each vertex by that of a terminal word, a contradiction. Applying the same bound in both directions to two terminal words shows their hub counts agree. The profile repeats after $\operatorname{lcm}_i p_i$, so a terminal word exists exactly when the threshold is reached within that period. For a star produced by Theorem~\ref{thm:main}, this gives terminal hub count $\min\{t\ge0:a_t=1\}$, if the set is nonempty, and no terminal word otherwise. No fairness assumption is needed for the statement about finite terminal words.
+
+The original modular-constraint compiler solves a different synthesis problem. An unmodified bank with one leaf per phase has constant stock. If a particular residue $a$ is to be forbidden, advance by one the phase of the leaf that would wrap at $a$. The new bank reaches its cap at all residues except $a$, where it falls $p$ short. Independent banks for different forbidden congruences can be added since their deficits cannot cancel. For a nonempty compiled star, least action gives arbitrary-order terminal counts at the first time avoiding every forbidden congruence. In the special construction requiring residue $p_i-1$ at each of several pairwise coprime periods, every terminal word fires the hub exactly $\prod_i p_i-1$ times. This is an exact count for that construction, not a lower bound on its size or a priority claim about long chip-firing runs. In fact, discard the vacuous requirements with $p_i=1$. The same delay follows with one phase-zero leaf for each remaining $p_i>1$ and threshold $\sum_i(p_i-1)$. The compiler uses $p_i(p_i-1)$ leaves for each such $p_i$, while this alternative uses one. All these leaves first reach their maxima together at $\operatorname{lcm}_i p_i-1$.
+
+\section{Closest constructions and proof scope}
+Farrell and Levine~\cite[\S2.1, Lemma 2.1]{farrell} use the same sink-last schedule and least-action principle for directed graphs. The first-crossing formula here specializes those ideas to a star. It neither extends least action nor replaces their results on halting. Alon and Segev~\cite[\S1.1]{alon} study phase choices for sums of periodic inventories. Their discrete unit-rate, equal-period profiles have the same sawtooth shape after time reversal, but their objective is to minimize the peak of a fixed population. Our input is the set where a threshold must be crossed and the question is which populations can realize it.
+
+Holroyd, Levine and Winkler~\cite[Lemma 4.1]{gates} realize a given nondecreasing unary output with $p$-periodic increments by parallel primed topplers. Their synthesis assigns one phase for each required output increment. Here $\sum_{s<t}c_s$ is such an output, and the step assigning $c_s$ copies of phase $p-1-s$ is that mechanism. They start from the output function; in our inverse problem only the signs of the stock relative to a threshold are specified. The rotation and the extremal lift decide whether a compatible output function exists at a prescribed slope $d/p$, including the chip constraint at the origin.
+
+Kriebel~\cite[Lemma 2, \S3]{kriebel} gives a modular bank with exactly $p$ counters using a finite difference of the target indicator. For $d=p$ and $r=0$, our formula is $c_t=1+a_t-a_{t+1}$, identical after reindexing by phase. Kriebel uses the bank and a root-last checkpoint argument in a reduction on simple digraphs. This explains both the exact overlap at budget $p$ and why his construction is closer than peak minimization. The contribution here is the necessity and sufficiency test at \emph{every} positive common-period budget, including the nonnegative initial hub condition, and the resulting exact budget gaps. We do not infer an unrestricted minimum, a result for simple digraphs, or publication priority from this comparison.
+
+\paragraph{Lean artifact.}
+The pinned release is Lean 4.36.0. In \texttt{ChipStock/Inverse.lean}, \texttt{Realizes} quantifies over an actual \texttt{Star d}, natural hub and threshold stocks, a common return multiplicity, and all natural times. \texttt{realizes\_iff\_admissible} checks Theorem~\ref{thm:main}; \texttt{realizes\_of\_period\_le} checks its upper bound. \texttt{terminal\_pattern\_of\_admissible} supplies a star and characterizes its finite terminal words by their hub count. \texttt{ChipStock/Spectrum.lean} checks Proposition~\ref{prop:spectrum} and the minimum in Example~\ref{ex:seven}. \texttt{Dynamics/Proof.lean} checks the forward first-crossing and finite-period tests without the common-period restriction. \texttt{Star.lean} contains the unchanged modular compilation and product-minus-one theorems. The alternative one-leaf-per-period construction and the circular-gap algorithm above are explanations, not formal claims made about those files.
+
+\begin{thebibliography}{9}
+\bibitem{farrell} M. Farrell and L. Levine, \emph{CoEulerian graphs}, Proc. Amer. Math. Soc. 144 (2016), 2847--2860. \href{https://doi.org/10.1090/proc/12952}{DOI: 10.1090/proc/12952}.
+\bibitem{gates} A. E. Holroyd, L. Levine, and P. Winkler, \emph{Abelian logic gates}, 2018 revision. \href{https://arxiv.org/abs/1511.00422v2}{arXiv:1511.00422v2}.
+\bibitem{alon} N. Alon and D. Segev, \emph{New approximation guarantees for the inventory staggering problem}. \href{https://web.math.princeton.edu/~nalon/PDFS/staggering1.pdf}{Author manuscript}.
+\bibitem{kriebel} A. Kriebel, \emph{A modular-storage proof of NP-completeness for chip-firing halting on simple digraphs}, preprint, version 1.0, 2026. \href{https://zenodo.org/records/23431716}{Zenodo record 23431716}.
+\end{thebibliography}
+\end{document}

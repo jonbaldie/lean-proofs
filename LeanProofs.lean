@@ -59,3 +59,4 @@ import LeanProofs.Research.TwoOmissions.Proof
 import LeanProofs.Research.TwoOmissions.Equality
 import LeanProofs.Research.UniversalEraser.Exact
 import LeanProofs.Research.ChipStock.Star
+import LeanProofs.Research.ChipStock.Spectrum
