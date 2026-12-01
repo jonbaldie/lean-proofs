@@ -1,0 +1,504 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,footskip=50pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\usepackage[colorlinks=true,allcolors=black]{hyperref}
+\definecolor{ink}{HTML}{175363}
+\definecolor{wash}{HTML}{E9F2F4}
+\hypersetup{linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={Three-window data and the Floquet response of a periodic oscillator},
+  pdfauthor={Lean Proofs project}}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\qc}{\mathrm Q}
+\newcommand{\gc}{\mathrm E}
+\newcommand{\code}{\mathcal C_{k,n}}
+\newcommand{\jj}{\mathrm J}
+\newcommand{\cc}{\mathrm C}
+\newcommand{\rr}{\mathrm R}
+\title{\bfseries Three-window data and the Floquet response\\ of a periodic oscillator}
+\author{Lean Proofs project}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We realize Jan Simon's period-24 pair as two stiffness histories of a
+linear oscillator. Every joint count of three bounded windows agrees at
+every pair of lags. At resonance, one history returns every state and the
+other has an expanding mode; when pump depth exceeds the window bound,
+its per-cell growth rate has a positive lower bound independent of that
+bound. On this coded fiber, a single count of four marker samples selects
+the entire detuned trace polynomial. Its factorization gives the two
+edges of a stability band whose half-width shrinks as the inverse cube
+of the pump amplification.
+\end{abstract}
+
+\section{The observation problem}
+
+A restoring coefficient can vary periodically even in the absence of a
+direct forcing term. For example, changes in a vessel's immersion can vary
+its roll restoring moment in head seas \cite{france}. We study the linear
+oscillator
+\begin{equation}
+  \ddot\theta+\omega(t)^2\theta=0 ,
+  \label{eq:ode}
+\end{equation}
+with prescribed positive, piecewise-constant stiffness per unit inertia
+\(\omega(t)^2\). All cells have dwell \(\Delta=\pi/2\) in the chosen time units.
+The state at the end of one period is the period map applied to the initial
+state. Its eigenvalues are the Floquet multipliers. An identity map returns
+every state after one period. A real multiplier \(G>1\) gives a state that
+grows by \(G\) on each repetition. This distinction matters for any
+classification of the long-run linear response based on summaries of the
+input.
+
+For a periodic physical word \(p\) of \(L\) cells, let \(W_\ell(p,j)\) be the
+ordered list of the \(\ell\) cells beginning at \(j\), with indices modulo
+\(L\) and with \(W_0\) empty. For lengths \(\ell_0,\ell_1,\ell_2\), lags
+\(a,b\in\Z/L\Z\), and an arbitrary event \(E\) on ordered triples of such lists,
+define
+\begin{equation}
+ D_p((\ell_0,\ell_1,\ell_2),a,b;E)=
+ \#\{0\le j<L:
+ (W_{\ell_0}(p,j),\,W_{\ell_1}(p,j+a),\,W_{\ell_2}(p,j+b))\in E\}.
+ \label{eq:obs}
+\end{equation}
+Dividing by \(L\) gives the probability under a uniformly chosen starting
+cell. The data retain the full contents of each window and permit every
+separation, including zero, with lengths bounded by \(k\). A fiber consists
+of all inputs in the stated model with those same counts. The windows here
+are words of sampled physical stiffnesses at cell locations.
+
+\paragraph{Relation to earlier work.}
+\emph{RollSpectrum} supplies the alphabet, block guard and marker design
+\cite{rollspectrum}. Its two-window example admits a separating
+third-order observation, and its quiet map has order three in the
+displayed traversal. Here the ordered three-window law itself is common.
+Simon supplies the binary ambiguity and its classification
+\cite{simon}. The contribution is to compute both period maps on that
+known fiber, pull the classification through the physical code, and show
+that a single aligned marker count decides between the responses.
+
+\clearpage
+\section{The classification}
+
+Use the chronological cyclic words \(\qc\) and \(\gc\) on
+\(\Z/24\Z\), with site zero at the left.
+\begin{equation}
+  \qc=\mbox{\texttt{000101001000111010110111}},\qquad
+  \gc=\mbox{\texttt{010100110000101011001111}}.
+  \label{eq:seeds}
+\end{equation}
+The binary \(3\)-deck gives the counts of triples of ones at offsets
+\(0,a,b\) for every ordered pair \(a,b\); repeated offsets recover lower
+orders. Let \(\mathcal F\) consist of all binary words on \(\Z/24\Z\)
+with the same \(3\)-deck as \(\qc\). For this binary alphabet, this specifies
+counts of every three-bit pattern by inclusion--exclusion. The code,
+inherited from \emph{RollSpectrum} \cite{rollspectrum}, makes a physical word
+\(\code(w)\) by substituting equal-length blocks as follows.
+\begin{equation}
+  0\longmapsto \jj^{4k}\;\jj^{4n+1},
+  \qquad
+  1\longmapsto \jj^{4k}\;(\jj\cc)^n\,\rr\,(\cc\jj)^n .
+  \label{eq:code}
+\end{equation}
+Here \(\jj,\cc,\rr\) are cell labels, exponents repeat words in chronological
+order, \(d=4k+4n+1\) is the block length, and \(L=24d\) is the length of a
+declared period. For \(h\in\mathbb N\) (including zero), assign the labels
+frequencies \(4h+1,\ 4h+3,\ 4h+2/3\), respectively. Put
+\[
+  q=\frac{4h+3}{4h+1},\qquad r=\frac{4h+2/3}{4h+1},\qquad
+  x=\frac{q^{2n}}r,\qquad H=\frac{\sqrt3}{2}(x+x^{-1}).
+\]
+A dihedral class of a binary word consists of its cyclic shifts and
+reflections, which reindex its sites by \(i\mapsto a\pm i\).
+
+\begin{theorem}[Exact response on the observational fiber]
+\label{thm:main}
+For every \(\varepsilon>0\), \(h\) can be fixed so that the ratio of largest
+to smallest stiffness is at most \(1+\varepsilon\). For that alphabet, the
+following hold for every pair of integers \(k,n\ge0\).
+\begin{enumerate}
+\item All \(w\in\mathcal F\) have identical physical observations
+\eqref{eq:obs} on \(\code(w)\) for every \(\ell_i\le k\), every pair of lags
+and every joint event. If \(k\ge1\), these common observations characterize
+\(\mathcal F\) among all length-24 binary inputs to the same code.
+\item The fiber consists of the dihedral classes of \(\qc\) and \(\gc\).
+The count \(B\) of simultaneous \(\rr\) samples at physical offsets
+\(0,d,2d,3d\), over all starts in one period, is \(0\) on the first class and
+\(1\) on the second. For every input in the first class the period map is
+\(M=\Id\). For every input in the second, \(\det M=1\) and
+\[
+  \tr M=H^2-1,\qquad \tr M-2=\tfrac34(x-x^{-1})^2>0.
+\]
+\item On the second class the multipliers are \(G,G^{-1}\) with
+\(x<G<x^2\), including at \(n=0\). Some nonzero state \(v\) satisfies
+\(M^jv=G^jv\) for every integer \(j\ge0\). If \(k<n\), then
+\(q^L\le G^{96}\), so the growth rate on this mode is at least
+\(\log(q)/(96\Delta)\) per unit time.
+\end{enumerate}
+\end{theorem}
+
+Thus the same three-window data are consistent with exact return and with
+exponential growth. Within the specified code the single additional count
+decides which response occurs. At \(k=0\) the three windows are empty, so
+the classification in that case is restricted to the image of the binary
+deck fiber. The alphabet choice precedes \(k,n\), while the length of
+the coded records can increase with the window bound.
+
+\clearpage
+\section{From the binary deck to physical windows}
+\enlargethispage{2\baselineskip}
+
+\paragraph{The common deck.}
+The \(1\)-sets of \(\qc,\gc\) are Simon's P.5 example.
+His appendix prints \(\qc\) and
+\texttt{000010101100111101010011}, the left shift of \(\gc\) by eight
+sites. He also classifies the period-24 coincidences and reports his
+exhaustive search at smaller periods \cite[Example 3.15, p.~111 and
+Appendix p.~136]{simon}. For a direct check, write
+\(C_w(a)=\sum_{i=0}^{23} w_iw_{i+a}\). The common values are
+\begin{equation*}
+\begin{tabular}{@{}c*{13}{r}@{}}
+\hline
+\(a\)&0&1&2&3&4&5&6&7&8&9&10&11&12\\
+\(C_w(a)\)&12&5&6&5&6&7&6&5&6&7&6&7&0\\
+\hline
+\end{tabular}
+\end{equation*}
+The remaining lags follow from \(C_w(-a)=C_w(a)\). Both words have the
+antipodal property \(w_{i+12}=1-w_i\). On such a word, shifting the base
+by 12 exchanges the count of \(111\) with that of \(000\) at fixed
+lags \(a,b\). Expanding the latter as
+\(\sum_i(1-w_i)(1-w_{i+a})(1-w_{i+b})\) gives
+\begin{equation}
+  2\sum_i w_iw_{i+a}w_{i+b}
+     =C_w(a)+C_w(b)+C_w(b-a)-12.
+  \label{eq:triple}
+\end{equation}
+For any specified pattern, expanding the zero factors \(1-w_j\) expresses
+its count in terms of these same data. This argument includes coincident
+positions and is the antipodal case of Simon's result
+\cite[Corollary 3.4]{simon}.
+
+\paragraph{The common guard.}
+Fix the offset \(t\), \(0\le t<d\), of the first window start within its
+block. A window of length at most \(k\) can leave its starting block only
+by reading the common prefix \(\jj^{4k}\) of the following block.
+Consequently the window is determined by the starting bit, its offset and
+its length. For the other two windows, the offsets are \((t+a)\bmod d\)
+and \((t+b)\bmod d\), and the corresponding block lags are
+\(\lfloor(t+a)/d\rfloor\) and \(\lfloor(t+b)/d\rfloor\) modulo 24.
+At this fixed \(t\), the joint event in \eqref{eq:obs} therefore selects a
+set of three-bit patterns at those lags. Every pattern has a common count.
+Summing over \(t\) proves equality. This works when any two windows start
+in the same block, and when they overlap or cross the period boundary.
+If \(k=0\), the observation is immediate from the empty windows.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.8cm,font=\small]
+ \fill[wash] (0,0) rectangle (2,1);
+ \fill[wash] (6,0) rectangle (8,1);
+ \draw (0,0) rectangle (12,1) (2,0)--(2,1) (6,0)--(6,1)
+       (8,0)--(8,1);
+ \node at (1,.5) {guard};
+ \node at (4,.5) {payload of \(w_i\)};
+ \node at (7,.5) {guard};
+ \node at (10,.5) {payload of \(w_{i+1}\)};
+ \draw[->] (0,1.55)--(12,1.55) node[above left]{time};
+ \draw[ink,thick] (4.9,-.12)--(4.9,-.37)--(7.35,-.37)--(7.35,-.12);
+ \node[below,ink] at (6.125,-.40){window of length \(\le k\)};
+\end{tikzpicture}
+\caption{A window starting in block \(i\) can read fixed cells of block
+\(i+1\), so it depends only on \(w_i\). Widths are schematic.}
+\label{fig:guard}
+\end{figure}
+
+\paragraph{Reading the binary deck back.}
+The marker \(\rr\) occurs exactly once in a \(1\)-block, at offset
+\(m=4k+2n\) from the start, and never in a \(0\)-block. For any positive
+integer \(s\) and any aligned lags \(d a_0,\ldots,d a_{s-1}\) with
+\(a_0=0\), the exact count is
+\begin{equation}
+ \#\{0\le j<L:p_{j+d a_e}=\rr\ \text{for all }e\}
+   =\sum_{i=0}^{23}\prod_{e=0}^{s-1}w_{i+a_e},
+ \qquad p=\code(w).
+ \label{eq:marker}
+\end{equation}
+A counted \(j\) must be \(di+m\), and at that offset each sample tests one
+bit. The physical stiffness levels are distinct, so the marker event can
+be recognized directly from its stiffness. For \(k\ge1\), applying
+\eqref{eq:marker} to three single-cell windows recovers the whole binary
+\(3\)-deck, proving the converse in Theorem~\ref{thm:main}. At \(s=4\) and
+\(a_e=e\), the same formula identifies \(B\) with the coarse count of
+four consecutive ones. It is a count over a period and requires no common
+origin for the two records.
+
+\clearpage
+\section{Computing the two period maps}
+\enlargethispage{2\baselineskip}
+
+Use the column state \((\theta,\dot\theta/\omega_{\jj})^{\mathrm T}\), where
+\(\omega_{\jj}=4h+1\). On a cell of frequency \(\rho\omega_{\jj}\) and phase
+\(\phi=\rho\omega_{\jj}\Delta\) the exact solution of \eqref{eq:ode} applies
+\[
+ \begin{pmatrix}\cos\phi&\sin\phi/\rho\\
+                 -\rho\sin\phi&\cos\phi\end{pmatrix}.
+\]
+Its determinant is one by \(\cos^2\phi+\sin^2\phi=1\), hence the ordered
+product preserves determinant one. The three phases modulo \(2\pi\) are
+\(\pi/2,3\pi/2,\pi/3\). The corresponding matrices are
+\[
+ J=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\quad
+ C=\begin{pmatrix}0&-1/q\\q&0\end{pmatrix},\quad
+ R=\begin{pmatrix}1/2&\sqrt3/(2r)\\-\sqrt3\,r/2&1/2\end{pmatrix}.
+\]
+Stiffness contrast is \(q^2/r^2\), which tends to one as \(h\to\infty\).
+Since \(q>1\) and \(0<r<1\) for every finite \(h\), \(x>1\) even at \(n=0\).
+
+Set \(D=JC=\operatorname{diag}(q,q^{-1})\), so \(CJ=D^{-1}\).
+Time order matters. Reading \(\jj\cc\) applies \(CJ\) to a column state.
+The prefix acts by \(J^{4k}=\Id\), and the \(0\)-block acts by \(J\).
+The \(1\)-block acts by
+\[
+ V=D^n R D^{-n}
+   =\begin{pmatrix}1/2&\sqrt3\,x/2\\
+                     -\sqrt3\,x^{-1}/2&1/2\end{pmatrix}.
+\]
+The identities \(J^2=-\Id\) and \(V^3=-\Id\) follow from the cell phase and
+from conjugacy to \(R\), respectively.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=.8cm]
+ \foreach \p/\raw/\map in {0/{\((\jj\cc)^n\)}/{\(D^{-n}\)},
+  4.15/{\(\rr\)}/{\(R\)},8.3/{\((\cc\jj)^n\)}/{\(D^n\)}}{
+  \draw[fill=wash] (\p,0) rectangle ++(2.7,1.4);
+  \node at (\p+1.35,.98){\raw};
+  \node[ink] at (\p+1.35,.40){applies \map};
+ }
+ \draw[->,thick,ink] (2.8,.70)--(4.05,.70);
+ \draw[->,thick,ink] (6.95,.70)--(8.2,.70);
+\end{tikzpicture}
+\caption{Chronological order in the \(1\)-block after the guard.
+\(D^{-n}\) acts first and \(D^n\) last, giving \(D^nRD^{-n}\).
+The guard contributes the identity.}
+\label{fig:product}
+\end{figure}
+
+Reading each word of \eqref{eq:seeds} from right to left gives the
+unreduced products
+\begin{align*}
+ M_{\qc}&=V^3 J V^2 J V J V^3 J^3 V J^2 V J V J^3,\\
+ M_{\gc}&=V^4 J^2 V^2 J V J V J^4 V^2 J^2 V J V J .
+\end{align*}
+Replace every \(J^2\) and \(V^3\) by the central factor \(-\Id\), merging
+adjacent runs of the same letter after each deletion. The first line
+reduces successively to
+\[
+ J V^2 J V^3 J V J
+   =-J V^2 J^2 V J
+   =J V^3 J
+   =-J^2
+   =\Id .
+\]
+The second line reduces to \(-JVJVJVJ\). For the trace, put \(A=JV\). Then
+\(\tr A=-H\), \(\det A=1\) and \(\tr(AJ)=\tr(VJ^2)=-1\).
+Cayley--Hamilton gives \(A^3=((\tr A)^2-1)A-(\tr A)\Id\). Since
+\(\tr J=0\), this yields
+\[
+ \tr M_{\gc}=-\tr(A^3J)=H^2-1 .
+\]
+Using \(H^2=\tfrac34(x+x^{-1})^2\) gives the trace gap in the theorem.
+
+Write \(T=\tr M_{\gc}\) and \(y=x+x^{-1}>2\). The two trace comparisons
+have explicit positive differences given by
+\[
+ T-y=\tfrac14(y-2)(3y+2),\qquad
+ (x^2+x^{-2})-T=\tfrac14(y-2)(y+2).
+\]
+Unimodularity gives characteristic polynomial \(z^2-Tz+1\).
+As \(T>2\), its roots are positive and reciprocal, and the larger root
+\(G=(T+\sqrt{T^2-4})/2\) has a nonzero real eigenvector. The function
+\(z+z^{-1}\) is strictly increasing for \(z\ge1\), so \(x<G<x^2\).
+After \(j\) periods the state on the expanding eigenline scales by
+\(G^j\). If \(k<n\), then \(L=24(4k+4n+1)\le192n-72\).
+Since \(G>x>q^{2n}\), it follows that \(q^L\le G^{96}\).
+
+\clearpage
+\section{Inverse classification within the code}
+
+\paragraph{Exhausting all candidates.}
+A binary competitor with the target deck has weight 12 and lag-12 pair
+count zero. It therefore occupies exactly one site in each opposite pair
+and is an antipodal extension of its first 12 bits. By \eqref{eq:triple},
+matching the pair table for an antipodal competitor is sufficient to match
+the entire ordered triple law. Simon's P.5 classification gives the two
+dihedral classes. The following short certificate also verifies the
+fiber directly. All accesses in the sums and orbit expressions are
+cyclic, and \(b_i(u)\) denotes bit \(i\) in the nonnegative integer \(u\),
+least significant first.
+\[
+\begin{array}{@{}l@{}}
+ S\gets\varnothing\\
+ \text{For }u=0,\ldots,2^{12}-1:\\
+ \qquad w\gets (b_i(u))_{i=0}^{11}\ \mathbin{\Vert}\
+             (1-b_i(u))_{i=0}^{11}\\
+ \qquad \text{If }(C_w(1),\ldots,C_w(5))=(5,6,5,6,7),\
+             \text{insert }w\text{ in }S.\\
+ O(v)\gets\{(v_{a+\sigma i})_{i=0}^{23}:\
+               0\le a<24,\ \sigma\in\{-1,1\}\}.\\
+ S=O(\qc)\cup O(\gc),\qquad
+ |O(\qc)|=|O(\gc)|=48,\qquad O(\qc)\cap O(\gc)=\varnothing .
+\end{array}
+\]
+The successive lag tests leave \(1584,720,288,144,96\) candidates.
+Every displayed orbit member has the full pair table because rotations
+preserve it and reflection changes \(a\) to \(-a\). Thus even the five
+tests, once antipodality is established, suffice for this fiber. The
+observation convention keeps ordered lags. Reflection can change an
+ordered triple law in general; its invariance here follows from
+\eqref{eq:triple}. Translation-only reconstruction and reconstruction up
+to reflection are distinct questions \cite{keleti,mandereau}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.46cm,y=.67cm,font=\small]
+ \foreach \bits/\y/\lab in {%
+ {0,0,0,1,0,1,0,0,1,0,0,0,1,1,1,0,1,0,1,1,0,1,1,1}/1/\qc,%
+ {0,1,0,1,0,0,1,1,0,0,0,0,1,0,1,0,1,1,0,0,1,1,1,1}/0/\gc}{
+   \node[left] at (-.6,\y) {\(\lab\)};
+   \foreach \b [count=\i from 0] in \bits {
+     \ifnum\b=1
+       \fill[ink] (\i-.46,\y-.43) rectangle (\i+.46,\y+.43);
+       \node[white] at (\i,\y){1};
+     \else
+       \draw[black!60] (\i-.46,\y-.43) rectangle (\i+.46,\y+.43);
+       \node at (\i,\y){0};
+     \fi
+   }
+ }
+ \draw[ink,thick] (19.54,-.57)--(19.54,-.77)--(23.46,-.77)--(23.46,-.57);
+ \node[below,ink] at (21.5,-.81){unique quartet};
+\end{tikzpicture}
+\caption{The two period-24 representatives, read cyclically from left to
+right. Only \(\gc\) has four consecutive ones, beginning at site 20.
+The marked quartet gives one physical start where all four marker
+samples succeed.}
+\label{fig:quad}
+\end{figure}
+
+\paragraph{Transporting the response.}
+A cyclic shift of the blocks changes a product \(YX\) to \(XY\), where
+\(X\) and \(Y\) are the maps of the two segments. These products are
+conjugate since \(X\) is invertible. To reverse the order of the blocks,
+use \(S_0=\operatorname{diag}(1,-1)\). Each of \(J,V\) has equal diagonal
+entries and determinant one, so \(S_0J^{-1}S_0=J\) and
+\(S_0V^{-1}S_0=V\). Reversing the block order thus sends \(M\) to
+\(S_0M^{-1}S_0\). This is a statement about re-encoding a reversed binary
+word. It follows that identity is preserved, as are determinant and trace
+since \(\tr M^{-1}=\tr M\) for a unimodular \(2\times2\) matrix. The expanding
+state can change with the ordering even though \(G\) is the same.
+The quartet count is invariant under shifts and reflections because
+reflecting four consecutive sites produces another consecutive quartet.
+It is \(0\) for \(\qc\) and \(1\) for \(\gc\) by Figure~\ref{fig:quad}.
+Together with \eqref{eq:marker} this proves that \(B\) identifies the
+response throughout the fiber.
+
+\clearpage
+\input{detuning.tex}
+
+\section{Finite-period damping and scope}
+
+The same calculation gives an exact finite-period test for the family
+\begin{equation}
+ \ddot\theta+2\gamma\dot\theta+(\omega(t)^2+\gamma^2)\theta=0,\qquad
+ \gamma\ge0 .
+ \label{eq:damped}
+\end{equation}
+Here the stiffness includes the uniform shift \(\gamma^2\).
+Substituting \(e^{\gamma t}\theta\) into the undamped model relates the two
+states by a constant shear and a time-dependent scalar. Therefore with
+\(a=e^{-\gamma\Delta}\), the damped period map is similar to \(a^L M\).
+At resonance the quiet map is \(a^L\Id\), and on the other class the expanding-mode
+multiplier becomes \(a^L G\). By monotonicity of \(z+z^{-1}\) on
+\([1,\infty)\), the exact test is
+\[
+   a^LG>1\quad\Longleftrightarrow\quad
+   \tr M>a^{-L}+a^L=2\cosh(\gamma L\Delta).
+\]
+Equality gives a unit multiplier. The stiffness shift relabels the three
+levels bijectively, so the observation laws still agree and the marker
+count is preserved.
+This test is at the given \(k,n,h,\gamma\) and uses the gain of the actual
+period, including the guard duration.
+
+\paragraph{Verification and physical interpretation.}
+The accompanying Lean development concerns finite cyclic counts, guarded
+substitution and ordered matrix products, with the ordered-field and
+square-root hypotheses for the gain. The differential-equation solution,
+the exponential change of variables and the conversion of gain to rate
+are given here over the reals. The model prescribes quantized effective
+stiffness and uses a fixed dwell. The classification applies to the stated
+code and period, with the physical converse for \(k\ge1\). The weak
+contrast refers to relative stiffness and is obtained by increasing the
+baseline frequency at fixed dwell. The lower bound on growth depends on
+the chosen alphabet. Identity describes the return at period boundaries
+and allows intra-period motion. Application to a particular vessel would
+require a model mapping the encounter conditions to its restoring
+coefficient.
+
+\paragraph{What is new.}
+Fricke trace polynomials for words in two unimodular generators are classical;
+we use their elementary four-coordinate recurrence, not a new theory of
+characters. Fourth-order correlations are known to separate homometric
+structures in coherent diffraction (Ravy), and to affect perturbative
+localization rates (Tessieri). Here a single specified quartet identifies the
+exact response polynomial on the entire coded fiber, and the factorizations
+give the two edges of its stability band. The cubic law is specific to this
+family, not a universal width for parametric resonance.
+
+\begin{thebibliography}{9}
+\bibitem{ravy} S. Ravy, ``Homometry in the light of coherent beams,''
+\href{https://arxiv.org/abs/1303.3792}{arXiv:1303.3792}.
+\bibitem{tessieri} L. Tessieri, ``Delocalisation phenomena in one-dimensional
+models with long-range correlated disorder: a perturbative approach,''
+\href{https://arxiv.org/abs/cond-mat/0206383}{arXiv:cond-mat/0206383}.
+\bibitem{france}
+W.~N. France et al.,
+\emph{An investigation of head-sea parametric rolling and its influence on
+container lashing systems}.
+Marine Technology \textbf{40} (2003), 1--19.
+\href{https://doi.org/10.5957/mt1.2003.40.1.1}{DOI}.
+
+\bibitem{simon}
+J. Simon,
+\emph{Reconstructing Colourings of Finite Groups}.
+Doctoral dissertation, RWTH Aachen University, 2017.
+\href{https://publications.rwth-aachen.de/record/698365/files/698365.pdf}{Dissertation}.
+
+\bibitem{rollspectrum}
+Lean Proofs project,
+\emph{Two-window observations do not determine parametric roll stability}.
+\href{https://github.com/jonbaldie/lean-proofs/blob/9f2579b06ab399281d76ccd4ee4f6fe5f4ca6fc8/LeanProofs/Research/RollSpectrum/paper/roll-spectrum.tex}{Fixed manuscript source},
+revision \texttt{9f2579b0}.
+\href{https://github.com/jonbaldie/lean-proofs/tree/2c8286226d13ef51a9705e97d3879418e903ec62/LeanProofs/Research/RollSpectrum}{Fixed Lean source},
+revision \texttt{2c828622}.
+
+\bibitem{keleti}
+T. Keleti and M.~N. Kolountzakis,
+\emph{On the determination of sets by their triple correlation in finite
+cyclic groups}.
+\href{https://arxiv.org/abs/math/0603415}{arXiv:math/0603415}, 2006.
+
+\bibitem{mandereau}
+J. Mandereau, D. Ghisi, E. Amiot, M. Andreatta and C. Agon,
+\emph{Discrete phase retrieval in musical structures}.
+Journal of Mathematics and Music \textbf{5} (2011), 99--116.
+\href{https://doi.org/10.1080/17459737.2011.608820}{DOI}.
+\end{thebibliography}
+\end{document}

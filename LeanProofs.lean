@@ -26,6 +26,10 @@ import LeanProofs.Research.RollSpectrum.ThirdOrder
 import LeanProofs.Research.RollSpectrum.PhysicalSpectrum
 import LeanProofs.Research.RollSpectrum.RobustBand
 import LeanProofs.Research.RollSpectrum.Transient
+import LeanProofs.Research.RollThree.Proof
+import LeanProofs.Research.RollThree.Readout
+import LeanProofs.Research.RollThree.Detuned
+import LeanProofs.Research.RollThree.cusp
 import LeanProofs.Research.GaussianMidpoint.Normalization
 import LeanProofs.Research.GaussianMidpoint.Quadratic
 import LeanProofs.Research.GaussianMidpoint.TwoFold

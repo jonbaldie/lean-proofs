@@ -8,6 +8,7 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 
 | Result | Kind | Lean source |
 | --- | --- | --- |
+| [What does a fourth stiffness reading reveal that every three-window count misses?](LeanProofs/Research/RollThree/README.md) | One aligned quartet selects the full response law on a known observation fiber, including a cubically narrowing stability band | [Illustrated paper (PDF)](LeanProofs/Research/RollThree/paper/roll-three.pdf), [inverse theorem](LeanProofs/Research/RollThree/Readout.lean), [sharp detuning scale](LeanProofs/Research/RollThree/cusp.lean) |
 | [Can two indistinguishable stiffness records drive opposite ship-roll behavior?](LeanProofs/Research/RollSpectrum/README.md) | Paired finite-window statistics miss exponential instability in a linear roll model, even at arbitrarily weak stiffness contrast | [Illustrated paper (PDF)](LeanProofs/Research/RollSpectrum/paper/roll-spectrum.pdf), [growth rate](LeanProofs/Research/RollSpectrum/NormalizedRate.lean), [damping threshold](LeanProofs/Research/RollSpectrum/GuardDamping.lean) |
 | [How long must a universal erasing word be?](LeanProofs/Research/UniversalEraser/README.md) | Exact minimum at every order and classification at odd orders at least five | [Exact.lean](LeanProofs/Research/UniversalEraser/Exact.lean) |
 | [How many edges must a butterfly-preserving swap change?](LeanProofs/Research/ButterflyRewiring/README.md) | Exact connectivity cutoffs, component counts, and sharp family | [Proof.lean](LeanProofs/Research/ButterflyRewiring/Proof.lean) |

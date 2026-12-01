@@ -1,0 +1,406 @@
+\section{Sharp cubic collapse under detuning}
+\label{sec:rollthree-detuning}
+
+The exact return at resonance raises a question about tolerance. How much
+can the marker frequency change before the two records with the same
+three-window data both admit exponential growth? The answer depends on
+the mixed trace of the two block transfers. If its magnitude is \(s\),
+the trace band about resonance has half-width asymptotic to \(s^{-3}\).
+The two edges and the trace profile on that scale follow from exact
+polynomials for the two records.
+
+\subsection{The two trace polynomials}
+
+Use the chronological binary representatives
+\begin{equation}
+ u=\mbox{\texttt{000101001000111010110111}},\qquad
+ v=\mbox{\texttt{010100110000101011001111}}.
+ \label{eq:rollthree-detuning-seeds}
+\end{equation}
+These represent the P.5 ambiguity in Jan Simon's
+\href{https://publications.rwth-aachen.de/record/698365/files/698365.pdf\#page=136}{\emph{Reconstructing Colourings of Finite Groups}}
+(2017, Appendix, p.~136). The second word in
+\eqref{eq:rollthree-detuning-seeds} is a cyclic shift of the corresponding
+word in the appendix. The result here is the exact detuned Floquet
+response on this known observational fiber.
+
+Let \(A,B\in\mathrm{SL}_2(\mathbb R)\) be the transfers of bits
+\(0,1\), with \(\operatorname{tr}A=0\). For a chronological word
+\(w=w_0\cdots w_{m-1}\) set
+\(M_w=L_{w_{m-1}}\cdots L_{w_0}\), where \(L_0=A\) and \(L_1=B\).
+Write \(y=\operatorname{tr}B\), \(z=\operatorname{tr}(AB)\),
+\(Q=\operatorname{tr}M_u\), and \(T=\operatorname{tr}M_v\).
+For every such pair \(A,B\), the trace formulas are
+\begin{align}
+ Q(y,z)&=2-\bigl[yz(y^2-1)(z^2-1)\bigr]^2,\label{eq:rollthree-detuning-Q}\\
+ T(y,z)-Q(y,z)&=y^2(y^2+z^2-4)
+                  \bigl[1+(y^2-1)(z^2-1)\bigr]^2.
+ \label{eq:rollthree-detuning-gap}
+\end{align}
+At \(y=1\), the recurrence below also gives \(M_u=I\), and
+\eqref{eq:rollthree-detuning-gap} gives \(T=z^2-1\).
+
+\paragraph{Matrix recurrence.}
+Cayley--Hamilton gives \(A^2=-I\), \(B^2=yB-I\), and
+\[
+ BA=zI+yA-AB.
+\]
+For the last identity, expand Cayley--Hamilton for \(A+B\) using
+\(\det(A+B)=\det A+\det B+\operatorname{tr}A\operatorname{tr}B
+-\operatorname{tr}(AB)\). In particular \((AB)A=zA-yI+B\) and
+\((AB)B=yAB-A\). Thus in the ordered spanning list \((I,A,B,AB)\)
+the coefficient vector of \(iI+aA+bB+dAB\) updates under right
+multiplication as follows:
+\begin{equation}
+\begin{aligned}
+ (i,a,b,d)\xrightarrow{\,A\,}&(-a+zb-yd,\ i+yb+zd,\ d,\ -b),\\
+ (i,a,b,d)\xrightarrow{\,B\,}&(-b,\ -d,\ i+yb,\ a+yd).
+\end{aligned}
+\label{eq:rollthree-detuning-recurrence}
+\end{equation}
+The update holds even when the spanning list is linearly dependent.
+Starting at \((1,0,0,0)\), read each seed from right to left and take
+\(2i+yb+zd\) after the last update. The Python certificate uses
+integer arithmetic. In each asserted polynomial difference the degree
+in \(y\) is at most \(25\) and the sum of absolute coefficients is
+at most \(8\cdot3^{24}+150\). Indeed each step increases the maximum
+coefficient sum of the four coordinates by a factor of at most \(3\).
+Taking a trace costs a factor of at most \(4\), and the two target
+polynomials have coefficient sums at most \(18\) and \(150\),
+respectively. The substitution \(y=N,\ z=N^{26}\) uses distinct powers
+of \(N\) for distinct monomials. If the resulting integer vanishes, the
+coefficient of the least power with a nonzero coefficient would be
+divisible by \(N\). Taking \(N=10^{16}\) rules this out. The same
+argument applies to the last check, where \(y=1\).
+
+\begin{verbatim}
+N = 10**16
+y, z = N, N**26
+u = "000101001000111010110111"
+v = "010100110000101011001111"
+
+def coords(word, Y):
+    i, a, b, d = 1, 0, 0, 0
+    for bit in reversed(word):
+        if bit == "0":
+            i, a, b, d = -a+z*b-Y*d, i+Y*b+z*d, d, -b
+        else:
+            i, a, b, d = -b, -d, i+Y*b, a+Y*d
+    return i, a, b, d
+
+def trace(word):
+    i, a, b, d = coords(word, y)
+    return 2*i + y*b + z*d
+
+p = (y*y-1)*(z*z-1)
+assert trace(u) == 2-(y*z*p)**2
+assert trace(v)-trace(u) == y*y*(y*y+z*z-4)*(1+p)**2
+assert coords(u, 1) == (1, 0, 0, 0)
+\end{verbatim}
+
+\paragraph{What the quartet determines.}
+The binary \(3\)-deck counts triples of ones at every pair of cyclic
+lags, including repeated indices. Its fiber here is the union of the
+rotations and reflections of \(u,v\). To check this, use the common
+weight \(12\) and the zero pair count at lag \(12\). These force
+\(w_{i+12}=1-w_i\). If
+\(C_w(a)=\sum_i w_iw_{i+a}\), then on antipodal words
+\[
+ 2\sum_i w_iw_{i+a}w_{i+b}
+   =C_w(a)+C_w(b)+C_w(b-a)-12 .
+\]
+Indeed the translation by 12 equates the counts of \(111\) and \(000\)
+at those offsets, and expanding \(000\) gives the formula. To reproduce
+the fiber check, run through all \(4096\) binary first halves, append
+their bitwise complements and keep exactly those whose pair counts at
+lags \(0,\ldots,12\) are given by
+\[
+ (12,5,6,5,6,7,6,5,6,7,6,7,0).
+\]
+The survivors are the \(48\) distinct words
+\((u_{a+\sigma i})_{i=0}^{23}\) and the \(48\) distinct
+\((v_{a+\sigma i})_{i=0}^{23}\), for \(0\le a<24\) and
+\(\sigma=\pm1\). Lags \(13,\ldots,23\) follow from
+\(C_w(-a)=C_w(a)\). The cyclic count
+\(\sum_i w_iw_{i+1}w_{i+2}w_{i+3}\) is \(0\) on the first class and
+\(1\) on the second. In \(v\) only the start at site \(20\) contributes,
+with sites numbered from \(0\).
+
+Rotating a word cyclically permutes its matrix factors and preserves the
+trace. For reflection, reversing \(w\) gives
+\(M_{w^{\mathrm{rev}}}(A,B)=M_w(A^\top,B^\top)^\top\).
+The transposed pair has the same \(y,z\) and still has
+\(\operatorname{tr}A^\top=0\). By
+\eqref{eq:rollthree-detuning-recurrence}, every word's trace depends only
+on \(y,z\) on this slice. Consequently the quartet determines which
+entire trace function, \(Q(y,z)\) or \(T(y,z)\), applies to the record,
+for every pair of determinant-one core matrices with
+\(\operatorname{tr}A=0\). Since the period matrix has determinant one,
+the quartet and \((y,z)\) determine its Floquet characteristic polynomial
+\(\lambda^2-Q\lambda+1\) or \(\lambda^2-T\lambda+1\). The trace
+polynomial determines the multiplier pair, with a separate matrix test
+for the Jordan structure when the trace is \(\pm2\).
+
+\subsection{Exact edges and the rescaled trace}
+
+For a real determinant-one period map, both Floquet multipliers have
+modulus one precisely when the trace lies in \([-2,2]\). Strictly
+inside this interval the two multipliers are distinct and the powers
+of the matrix are bounded. A trace of magnitude greater than \(2\)
+gives an exponentially growing mode. We call the closed interval
+condition \emph{spectral stability}. At a repeated unit-modulus
+multiplier, boundedness of the powers additionally requires that the
+matrix be \(I\) or \(-I\).
+
+Put \(s=|z|\), \(g(y)=y(y^2-1)\) and \(H(s)=s(s^2-1)\).
+When \(s>1\), \eqref{eq:rollthree-detuning-Q} gives the exact test
+\[
+   |Q|\le2\quad\Longleftrightarrow\quad |H(s)g(y)|\le2 .
+\]
+For every \(s\ge3\), the stable set in \([3/4,5/4]\) is the
+interval \([y_-(s),y_+(s)]\) with endpoints uniquely specified by
+\begin{equation}
+     g(y_\pm(s))=\pm\frac{2}{H(s)} .
+     \label{eq:rollthree-detuning-edges}
+\end{equation}
+Indeed \(g'(y)=3y^2-1\ge11/16\) there, and the end values
+\(-21/64\) and \(45/64\) bracket both target values. The two endpoints
+have \(Q=-2\), and \(Q=2\) at \(y=1\). The trace is strictly between
+these values at every other interior point. By the mean-value theorem,
+\(y_\pm(s)-1=O(H(s)^{-1})\). Substitution into
+\(g(1+e)=2e+3e^2+e^3\) now gives
+\begin{equation}
+  y_\pm(s)=1\pm H(s)^{-1}+O(H(s)^{-2})
+          =1\pm s^{-3}+O(s^{-5}) .
+  \label{eq:rollthree-detuning-edge-rate}
+\end{equation}
+Thus the full local spectral-stability band has width
+\(2s^{-3}(1+O(s^{-2}))\). Both edges occur for actual matrix pairs.
+For example for \(s\ge3\) take
+\(A=\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)\)
+and \(B=\left(\begin{smallmatrix}0&-\beta^{-1}\\\beta&y\end{smallmatrix}\right)\),
+where \(\beta=(s+\sqrt{s^2-4})/2\). Then \(\det B=1\),
+\(\operatorname{tr}B=y\) and \(z=\beta+\beta^{-1}=s\).
+
+More generally let \(y=1+c_s/s^3\), with \(c_s\to c\in\mathbb R\)
+as \(s\to\infty\), and put \(P=(y^2-1)(z^2-1)\). Then
+\begin{align}
+ H(s)g(y)&=(1-s^{-2})c_s(1+c_s/s^3)(2+c_s/s^3),\\
+ P&=O(s^{-1}),\\
+ \frac{T}{s^2}&=\frac{Q}{s^2}+y^2\left(1+\frac{y^2-4}{s^2}\right)(1+P)^2 .
+\end{align}
+In particular,
+\begin{equation}
+       Q\longrightarrow 2-4c^2,\qquad
+       \frac{T}{z^2}\longrightarrow 1 .
+       \label{eq:rollthree-detuning-limits}
+\end{equation}
+These estimates are uniform for bounded \(c_s\) when the first trace
+is compared with \(2-4c_s^2\). In particular \(T>2\) eventually
+throughout the band. For \(|c|<1\) the first record is spectrally stable
+eventually, including the identity at resonance. For \(|c|>1\) it
+has \(Q<-2\) eventually, so both records admit exponential growth.
+For fixed \(c_s=c\) the first correction is
+\(Q=2-4c^2+8c^2s^{-2}+O(s^{-3})\), by expanding the first line above.
+In particular the exact rays \(y=1\pm s^{-3}\) are eventually
+elliptic. The paths \(y=y_+(s)\pm s^{-4}\) both have \(c_s\to1\) and
+lie on opposite sides of the band. The lower edge has the corresponding
+pair of paths with \(c_s\to-1\). Figure~\ref{fig:rollthree-detuning-band}
+shows the exact edges and the convergence of the rescaled profiles.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\normalsize,
+  declare function={
+    rdedge(\w,\sign)=100*(2/sqrt(3)*cos(acos(\sign*3*sqrt(3)/(\w*(\w*\w-1)))/3)-1);
+    rdtrace(\c,\s)=2-((1-1/(\s*\s))*\c*(1+\c/(\s*\s*\s))*(2+\c/(\s*\s*\s)))^2;
+  }]
+\colorlet{rollThreeBandBlue}{blue!54!black}
+\colorlet{rollThreeBandGold}{orange!72!black}
+\begin{scope}[yshift=-.14cm,x=.86cm,y=.47cm]
+  \node[anchor=west,font=\bfseries] at (-.65,5.9)
+    {(a) Exact band edges};
+  \node[anchor=west] at (-.65,4.9) {$100(y-1)$};
+  \foreach \r in {-4,-2,0,2,4}{
+    \draw[black!13] (0,\r)--(5,\r);
+    \node[left,inner sep=2pt] at (0,\r) {$\r$};
+  }
+  \path[fill=rollThreeBandBlue!13]
+    plot[domain=3:8,samples=61,variable=\s] ({\s-3},{rdedge(\s,1)})
+    -- plot[domain=8:3,samples=61,variable=\s] ({\s-3},{rdedge(\s,-1)})
+    -- cycle;
+  \foreach \sign in {-1,1}{
+    \draw[rollThreeBandBlue,thick]
+      plot[domain=3:8,samples=61,variable=\s] ({\s-3},{rdedge(\s,\sign)});
+  }
+  \draw[black!50,densely dashed] (0,0)--(5,0);
+  \draw[->,black!65] (0,-5.1)--(5.3,-5.1) node[right] {$s$};
+  \draw[black!65] (0,-5.1)--(0,4.7);
+  \foreach \s in {3,4,5,6,7,8}{
+    \draw[black!65] ({\s-3},-5.1)--++(0,-.14)
+      node[below,inner sep=2pt] {$\s$};
+  }
+\end{scope}
+\begin{scope}[shift={(7.60cm,-.06cm)},x=1.65cm,y=.54cm]
+  \node[anchor=west,font=\bfseries] at (-1.69,4.95)
+    {(b) Rescaled trace profiles};
+  \node[anchor=west] at (-1.69,4.1) {$Q(1+c/s^3,z)$};
+  \fill[rollThreeBandBlue!10] (-1.32,-2) rectangle (1.32,2);
+  \foreach \r in {-4,-2,0,2}{
+    \draw[black!16] (-1.32,\r)--(1.32,\r);
+    \node[left,inner sep=2pt] at (-1.32,\r) {$\r$};
+  }
+  \foreach \c in {-1,1}{
+    \draw[black!37,densely dotted] (\c,-4.6)--(\c,2.5);
+  }
+  \draw[rollThreeBandGold,thick]
+    plot[domain=-1.29:1.29,samples=65,variable=\c] (\c,{rdtrace(\c,3)});
+  \draw[rollThreeBandBlue,thick]
+    plot[domain=-1.29:1.29,samples=65,variable=\c] (\c,{rdtrace(\c,5)});
+  \draw[black!78,densely dashed,thick]
+    plot[domain=-1.29:1.29,samples=65,variable=\c] (\c,{2-4*\c*\c});
+  \draw[->,black!65] (-1.32,-4.6)--(1.48,-4.6) node[right] {$c$};
+  \draw[black!65] (-1.32,-4.6)--(-1.32,2.5);
+  \foreach \c in {-1,0,1}{
+    \draw[black!65] (\c,-4.6)--++(0,-.10) node[below,inner sep=2pt] {$\c$};
+  }
+  \draw[rollThreeBandGold,thick] (-1.31,3.03)--(-1.13,3.03)
+    node[right,black,inner sep=2pt] {$s=3$};
+  \draw[rollThreeBandBlue,thick] (-.43,3.03)--(-.25,3.03)
+    node[right,black,inner sep=2pt] {$s=5$};
+  \draw[black!78,densely dashed,thick] (.45,3.03)--(.63,3.03)
+    node[right,black,inner sep=2pt] {$s\to\infty$};
+\end{scope}
+\end{tikzpicture}
+\caption{The collapsing spectral-stability band of the first record.
+(a) The shaded interval has exact endpoints
+\(y_\pm=\frac{2}{\sqrt3}\cos\bigl(\frac13
+\arccos(\pm3\sqrt3/H(s))\bigr)\), from the triple-angle identity
+and \eqref{eq:rollthree-detuning-edges}. The dashed line marks \(y=1\).
+(b) Substitution of \(y=1+c/s^3\) in
+\eqref{eq:rollthree-detuning-Q} gives the solid curves. The dashed
+parabola crosses the lower edge of the shaded trace strip \([-2,2]\)
+at \(c=\pm1\).}
+\label{fig:rollthree-detuning-band}
+\end{figure}
+
+\paragraph{A finite example.}
+In the displayed realization take \(s=z=4\), so
+\(\beta=2+\sqrt3\). Substitution in
+\eqref{eq:rollthree-detuning-Q}--\eqref{eq:rollthree-detuning-gap} gives
+\[
+\begin{array}{c|r|r|r}
+ y& s^3(y-1)&Q&T\\ \hline
+ 1     &0    & 2       &15\\
+ 81/80 &0.80 &-0.336   &24.996\\
+ 51/50 &1.28 &-4.113   &30.880
+\end{array}
+\]
+The traces are rounded to three decimals where needed. The first
+record has identity, elliptic and hyperbolic period maps, respectively.
+The second has an expanding mode at all three parameter values.
+
+\subsection{Frequency detuning of the guarded oscillator}
+
+Keep the dwell \(\Delta=\pi/2\) and frequencies
+\(\omega_J=4h+1\), \(\omega_C=4h+3\) fixed, with \(h\ge0\)
+an integer. Vary only \(\omega_R=4h+2/3+\delta\), and write
+\begin{gather*}
+ q=\frac{\omega_C}{\omega_J}>1,\qquad
+ r_\delta=\frac{\omega_R}{\omega_J}
+          =r_0+\frac{\delta}{\omega_J},\\
+ \phi=\pi/3+\Delta\delta\pmod{2\pi},\qquad t=q^{2n}.
+\end{gather*}
+In coordinates \((\theta,\dot\theta/\omega_J)\) the transfers of
+the \(J,C\) cells are
+\(J=\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)\)
+and \(C=\left(\begin{smallmatrix}0&-q^{-1}\\q&0\end{smallmatrix}\right)\).
+The guarded substitution sends \(0\) to \(J^{4k}J^{4n+1}\) and
+\(1\) to \(J^{4k}(JC)^nR(CJ)^n\), where the strings give
+chronological cell order. The guard is the identity in the transfer
+product. The two pump products on either side of the marker are
+reciprocal diagonal matrices because \(JC=\operatorname{diag}(q,q^{-1})\)
+and \(CJ=(JC)^{-1}\) in matrix multiplication. The resulting core
+transfers are
+\begin{equation}
+\begin{gathered}
+ A=J,\qquad
+ B=\begin{pmatrix}
+ \cos\phi & (t/r_\delta)\sin\phi\\
+ -(r_\delta/t)\sin\phi & \cos\phi
+ \end{pmatrix},\\
+ y=2\cos\phi,\quad
+ z=-\sin\phi\,(t/r_\delta+r_\delta/t).
+\end{gathered}
+ \label{eq:rollthree-detuning-physical}
+\end{equation}
+For \(\delta\) near zero, \(\sin\phi>0\) and \(r_\delta>0\),
+so the rightmost expression with positive sign equals \(|z|\).
+
+The common prefix \(J^{4k}\) ensures that each window of at most
+\(4k\) cells is determined by its starting offset and bit. If a window
+crosses a block boundary, its remaining cells lie in the common prefix.
+For fixed starting offset and fixed lags between the three windows,
+only three bits at fixed block lags enter the triple event. Their joint
+counts come from the \(3\)-deck by inclusion--exclusion. Summing over
+starting offsets proves equality of the three-window records at the
+same detuning, with arbitrary lags and joint predicates. The physical
+alphabet remains distinct near resonance. The marker is at fixed
+offset \(4k+2n\) in each block for bit \(1\). With \(\ell=4k+4n+1\),
+one-cell marker samples at offsets \(0,a\ell,b\ell\) recover the
+binary \(3\)-deck whenever the window bound is at least one.
+Counting simultaneous markers at offsets \(0,\ell,2\ell,3\ell\)
+gives the binary quartet count.
+
+For \(n\to\infty\) with \(h\) fixed and \(\delta=D/t^3\) for
+fixed real \(D\), ordinary real differentiation and continuity in
+\eqref{eq:rollthree-detuning-physical} give
+\[
+ t^3(y-1)\longrightarrow -\sqrt3\,\Delta D,\qquad
+ \frac{|z|}{t}\longrightarrow \frac{\sqrt3}{2r_0},\qquad
+ |z|^3(y-1)\longrightarrow -\frac{9\Delta}{8r_0^3}D .
+\]
+The same limits hold whenever \(t^3\delta\to D\).
+Thus the critical magnitude of the normalized frequency detuning is
+\begin{equation}
+ D_* = \frac{8r_0^3}{9\Delta}.
+ \label{eq:rollthree-detuning-critical}
+\end{equation}
+Eventually \(Q\) is spectrally stable for \(|D|<D_*\), and
+\(Q<-2\) for \(|D|>D_*\). In both cases \(T>2\) eventually.
+
+There are also actual frequency endpoints. To see this, set
+\(\rho=t^{-1}\) and
+\(b(\delta,\rho)=\sin\phi\,(r_\delta^{-1}+r_\delta\rho^2)\).
+The quantity \(t^{-3}H(|z|)g(y)\) equals
+\[
+ (b(\delta,\rho)^3-\rho^2 b(\delta,\rho))\,g(y(\delta)).
+\]
+This is smooth near \((0,0)\) and its \(\delta\)-derivative there is
+\(-9\Delta/(4r_0^3)\). It is therefore strictly decreasing in a
+fixed neighborhood of \(\delta=0\) for all sufficiently large \(t\).
+For any \(0<\eta<D_*\), the four test detunings
+\(\pm(D_*\pm\eta)t^{-3}\) lie eventually on their respective sides
+of the two trace edges by the strict limit test. By continuity and
+monotonicity the local stable interval has unique endpoints
+\(\delta_-(t),\delta_+(t)\), with
+\[
+  t^3\delta_-(t)\longrightarrow-D_*,\qquad
+  t^3\delta_+(t)\longrightarrow D_* .
+\]
+This gives the physical width \((2D_*+o(1))q^{-6n}\).
+At \(|D|=D_*\), the limit alone places the path at a rescaled edge.
+Approaching either exact endpoint from its two sides by \(t^{-4}\)
+produces that same normalized limit with different classifications.
+
+\paragraph{Verification.}
+The Lean development checks finite window counts, the word-level trace
+identities and the matrix algebra with phase entries supplied as
+scalars. It also checks the fixed-\(c\) scalar limits and their first
+quiet-trace correction over an arbitrary linearly ordered field.
+The frequency normalization is checked over an Archimedean ordered
+field with a positive square root of \(3\) and a convergent phase-slope
+hypothesis. Evaluating the phase with sine and cosine supplies that
+hypothesis by real differentiation. The existence and asymptotics of
+the moving endpoints follow from the real-variable arguments above.
