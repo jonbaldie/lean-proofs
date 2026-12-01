@@ -44,7 +44,8 @@ import LeanProofs.Research.MarginReversal.Proof
 import LeanProofs.Research.NetworkLeastAction.Proof
 import LeanProofs.Research.PellCubic.Proof
 import LeanProofs.Research.PrimitiveCRT.Proof
-import LeanProofs.Research.ProtectedEraser.Proof
+import LeanProofs.Research.ProtectedEraser.Extremes
+import LeanProofs.Research.ProtectedEraser.Inflation
 import LeanProofs.Research.RestrictedOverlap.Counterexamples
 import LeanProofs.Research.RestrictedOverlap.Proof
 import LeanProofs.Research.RobustWindowCapacity.Proof

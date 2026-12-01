@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\word}[1]{\texttt{#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\file}[1]{\texttt{#1.lean}}
+\tikzset{kept/.style={draw,rounded corners=2pt,minimum width=6mm,minimum height=6mm,inner sep=1pt},
+ gap/.style={draw,dashed,rounded corners=2pt,inner sep=4pt},flow/.style={-{Stealth[length=2mm]}}}
+\title{Minimum budgets for protected erasing forks\\\large Exact extremal costs and run inflation}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Delete adjacent equal pairs or consecutive sandwiches from a word over three letters. We ask how short an initially adjacent-distinct source can be if one reduction must reach a prescribed target and another must erase the source. For target length $n\ge3$, the largest of these per-target minima is $4n-3$, attained exactly by constant targets. Excluding constant targets changes the sharp bound to $4n-6$. We determine the minimum for every target using at most two letters. We also prove a local transport theorem: duplicating any target occurrence costs at most four extra source letters. Since the gap lower bound grows by exactly four, duplication preserves every target that attains that bound, including infinite families using all three letters. Lean 4.36.0 checks the bounds, the finite seed certificates, and the transport theorem.
+\end{abstract}
+
+\section{Problem and statements}
+A short source can have two incompatible reduction histories. One history retains specified information and the other destroys everything. The problem is to pay only for the redundancy those histories need. Adjacent equal letters would make deletion cheap, so we prohibit them in the initial source. The restriction does not apply after a deletion; equal letters created at a new seam may be deleted immediately.
+
+Let $\Sigma=\{A,B,C\}$. Write $s\to^*t$ if $t$ is reachable from $s$ by zero or more deletions in arbitrary contexts of $xx$ or $xyx$, with $x\ne y$ in the second rule. A word is \emph{protected} if it has no equal neighbors. An \emph{erasing fork} for $t$ is a protected $s$ with $s\to^*t$ and $s\to^*\eps$. The two reductions are independent. Define
+\begin{align*}
+ F(t)&=\min\{|s|:s\text{ is an erasing fork for }t\},\\
+ r(t)&=\#\{i:1\le i<|t|,\ t_i=t_{i+1}\},\qquad L(t)=|t|+3r(t).
+\end{align*}
+The minimum exists. The original construction encodes each letter $x$ by the six-letter block $yxyxyx$. Choose $y$ different from both $x$ and the preceding block's final letter when there is one. Each block separately reduces to $x$ and to $\eps$. The cost is $6|t|$; sharpness for such independent blocks does not imply global sharpness.
+
+\begin{theorem}[Extremal budgets]\label{thm:extreme}
+For $n\ge3$,
+\[
+ \max_{|t|=n}F(t)=4n-3,\qquad
+ F(t)=4n-3\ \Longleftrightarrow\ t\text{ is constant}\quad (|t|=n),\qquad
+ \max_{\substack{|t|=n\\t\ \mathrm{nonconstant}}}F(t)=4n-6.
+\]
+The last maximum is attained by $x^{n-1}y$ for any distinct letters $x,y$. At lengths zero, one and two, the costs are respectively $0,6,5$ for every target of that length.
+\end{theorem}
+
+\begin{theorem}[Exact two-letter law]\label{thm:binary}
+If $t$ uses at most two letters, then $F(t)=L(t)$ except in the following cases: a singleton has cost $6$; two distinct letters have cost $5$; and a length-four alternating target has cost $7$.
+\end{theorem}
+
+\begin{theorem}[Run inflation]\label{thm:inflate}
+For arbitrary $p,q\in\Sigma^*$ and $x\in\Sigma$,
+\[
+ F(pxxq)\le F(pxq)+4,
+ \qquad L(pxxq)=L(pxq)+4.
+\]
+Consequently the defect $F(t)-L(t)$ cannot increase when a letter occurrence is duplicated. Any sequence of such repetitions applied to a target with $F=L$ produces another target with $F=L$. In particular each expansion of an adjacent-distinct, erasable skeleton of length $k$ into $k$ nonempty runs has cost $4n-3k$, where $n$ is its expanded length.
+\end{theorem}
+
+\section{The lower bound is a gap charge}\label{sec:gaps}
+Mark the original positions of the target letters in a reduction $s\to^*t$. No move crosses a mark: the marked letter remains present and a deletion acts on consecutive letters. Thus the moves inside each intervening or end gap reduce that gap to $\eps$ in isolation. Conversely, if $s=g_0t_1g_1\cdots t_ng_n$ and every $g_i$ erases, erase the gaps in their surrounding contexts to reach $t$. This is the iterated-insertion decomposition read backwards \cite{ehr}.
+
+For equal consecutive target letters, the gap cannot be empty because the source is protected. It inherits protection as a contiguous factor, so its first move cannot be a pair deletion. Its length is therefore at least three. The charged gaps are disjoint. This gives $|s|\ge |t|+3r(t)$ using only the reduction to $t$, even without an erasure history for $s$. Figure~\ref{fig:gaps} shows a witness that spends exactly one such charge.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[kept] (a1) {$A$};
+\node[gap,right=of a1] (g) {$B\ A\ B$};
+\node[kept,right=of g] (a2) {$A$};
+\node[kept,right=of a2] (b) {$B$};
+\node[below=7mm of g] (note) {one charged gap};
+\draw[flow] (note) -- (g);
+\node[right=11mm of b] {$\longrightarrow\quad \word{AAB}$};
+\end{tikzpicture}
+\caption{The protected source \word{ABABAB} retains the boxed letters. The equal survivors force a nonempty gap, here the erasable sandwich \word{BAB}. The second and third survivors differ, so their gap can be empty. The whole source erases by deleting its first and last sandwiches.}\label{fig:gaps}
+\end{figure}
+
+\section{A sharp construction on two letters}\label{sec:binary}
+Assume the nonempty target uses $x,y$ with $x\ne y$ and begins with $x$. Use an alternating source starting at $x$. Select its first letter; for a changed target letter advance one position, and for a repeat advance four. The skipped three letters in a repeated transition form $yxy$ or $xyx$, so the gap characterization gives the keep reduction. The source ends at the last survivor and has length $L(t)$.
+
+An alternating word of odd length at least three erases. At length three delete the sandwich; at length five delete the middle sandwich, then the remaining pair: $xyxyx\to xx\to\eps$. For an odd word four letters longer than an erasable odd word, erase the interior obtained by stripping two letters from each end. The four letters left have the form $xyyx$ or $yxxy$ and erase as two pairs. At even length at least six, delete the first sandwich and use the odd case on the rest. This proves that the construction is optimal whenever its length is not $1,2$ or $4$.
+
+A protected source of length $1$, $2$ or $4$ cannot erase. In the first two cases there is no initial move, and in the third any first move leaves one letter. If $L(t)=2$ or $4$, then $|t|=L(t)$; this follows from the definition of $r$ since a singleton has no repeat. A source of length $L(t)$ is impossible, and a proper protected reduction to $t$ loses at least three letters. To attain the resulting lower bound, prepend the alternating sandwich beginning with the opposite phase, then delete that sandwich in the keep history. The new length is $5$ or $7$, which erases by the odd case.
+
+For a singleton the lower bound $6$ needs both histories. At any positive length below six, the first step loses three letters. A length-three source cannot leave one letter; a length-four source cannot erase; at length five the remainder of length two cannot reach a singleton. Lengths one and two cannot erase, and length zero cannot reach the target. The six-letter block attains the bound. The empty target has the empty source. These arguments prove Theorem~\ref{thm:binary}, including the small lengths in Theorem~\ref{thm:extreme}.
+
+\section{Boundary-compatible blocks and extremal costs}\label{sec:extreme}
+An optimal small witness may not concatenate with another witness: its first letter must avoid the preceding source letter. Instead, construct a block with a choice of alternating phase. For a distinct pair $xy$ use $xyxyx$ or $yxyxy$. Remove the last or the first sandwich, respectively, to retain $xy$. Either phase costs five. For a repeated pair $xx$, pick $y\ne x$ and use eight alternating letters. In phase $xyxyxyxy$, retain positions $1,5$; in phase $yxyxyxyx$, retain positions $4,8$. The two discarded triples in either phase erase. Every block also erases in full by the alternating-word argument. Reversing words gives the corresponding construction for a block on the left.
+
+Let $P(x,y)$ be $5$ for distinct letters and $8$ otherwise. This yields a more informative bound than a uniform budget of eight per pair. If a target consists of a contiguous seed $u$ with aligned pairs on both sides, then
+\[
+ F(t)\le F(u)+\sum_{(x,y)\text{ outside the seed}}P(x,y).
+\]
+Here the sum is over the chosen pair partition, not all adjacent positions. To add a block on the right, choose its phase after inspecting the existing source's final letter. On the left, first reverse the source. In each history the blocks can reduce one at a time in context. Figure~\ref{fig:pair} illustrates why the price for a changed pair does not depend on the boundary.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\node[anchor=east] at (0,0) {preceding letter $\ne x$:};
+\node[kept] at (.55,0) {$x$}; \node[kept] at (1.25,0) {$y$};
+\node[gap] at (2.42,0) {$x\ y\ x$};
+\node[anchor=east] at (0,-.85) {preceding letter $=x$:};
+\node[gap] at (.95,-.85) {$y\ x\ y$};
+\node[kept] at (2.15,-.85) {$x$}; \node[kept] at (2.85,-.85) {$y$};
+\end{tikzpicture}
+\caption{Both phases retain the ordered pair $xy$, with $x\ne y$. The dashed triple is removed on the keep branch. Choosing the phase avoids the letter already at the source boundary.}\label{fig:pair}
+\end{figure}
+
+For every nonconstant target of length three there is a seed of cost at most six. For length four the bound is ten. Table~\ref{tab:seeds} gives the certificates up to alphabet permutation. None of the upper-bound arguments requires that individual seeds be shortest.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{ll@{\qquad}ll@{\qquad}ll}
+\toprule
+Target & Source & Target & Source & Target & Source\\
+\midrule
+\word{AAB} & \word{ABABAB} & \word{AAAA}$^\dagger$ & -- & \word{ABBA} & \word{ABABABA}\\
+\word{ABA} & \word{ABA} & \word{AAAB} & \word{ABABABABAB} & \word{ABBB} & \word{ABABABABAB}\\
+\word{ABB} & \word{ABABAB} & \word{AABA} & \word{ABABABA} & \word{ABBC} & \word{ABACACABC}\\
+\word{ABC} & \word{ABACAC} & \word{AABB} & \word{ABABABABAB} & \word{ABCA} & \word{ABCBCBA}\\
+ & & \word{AABC} & \word{ABACABABC} & \word{ABCB} & \word{ABABABACB}\\
+ & & \word{ABAA} & \word{ABABABA} & \word{ABCC} & \word{ABCACACAC}\\
+ & & \word{ABAB} & \word{ABABABA} & & \\
+ & & \word{ABAC} & \word{ABACABA} & & \\
+\bottomrule
+\end{tabular}
+\caption{Seed sources, with letters named in first-occurrence order. The constant case marked $\dagger$ is excluded. Lean checks protection, the length cap, and both reductions for each nonconstant seed and all of its relabelings.}\label{tab:seeds}
+\end{table}
+
+For a nonconstant target of length $n\ge5$, remove its first pair if the remaining suffix is nonconstant. Otherwise the suffix is constant and has at least three letters. Removing the last pair leaves both initial letters and at least one letter from that constant suffix. The remaining word must still be nonconstant; if it were constant, the removed pair would share that letter and the original word would also be constant. In either case reattach the removed pair for at most eight extra letters. Strong induction gives $F(t)\le 4n-6$. The two-letter law gives $F(x^n)=4n-3$ and $F(x^{n-1}y)=4n-6$ for $x\ne y$ and $n\ge3$, proving the extrema and the equality classification for the larger one.
+
+\section{Run inflation transports both histories}\label{sec:inflate}
+Fix a fork for $pxq$ and mark the survivor realizing the displayed occurrence of $x$. Replace that source occurrence by $xyxyx$, leaving the choice of $y\ne x$ open. The source is still protected: the replacement alternates internally and has the old letter at both ends. In the keep history, treat its outer letters as two consecutive survivors with an erasable $yxy$ gap. All old gaps survive unchanged, so the new source reaches $pxxq$ for either choice of $y$.
+
+For erasure, replay the original erasing history up to the step that deletes the marked occurrence. Each earlier deletion avoids the occurrence and hence is wholly to its left or right; the same deletion remains available in the stretched word. At the marked step, use the following local simulations.
+\begin{itemize}
+\item If the original step deletes $xx$, choose either $y\ne x$. The enlarged block is $xyxyxx$ or its reverse. Delete its third through fifth letters, leaving $xyx$, and delete that sandwich. In the reversed case reverse these deletions as well.
+\item If the original step deletes a sandwich, choose $y$ to be the other letter of that sandwich. Whether the marked occurrence is in the middle or at an end, the enlarged block is alternating of length seven. It erases in isolation.
+\end{itemize}
+After the enlarged block erases, the current word is exactly the original word just after the marked deletion. Replay the rest without modification. Choose the helper letter using the erase branch. The keep branch works for any helper. The stretched occurrence is a survivor in one reduction and part of a redex in the other. Figure~\ref{fig:inflate} shows the two roles.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm]
+\node[kept] (old) {$x$};
+\node[right=19mm of old] (new) {$x\ \underbrace{y\,x\,y}_{\text{new keep gap}}\ x$};
+\draw[flow] (old) -- node[above]{stretch} (new);
+\node[above right=4mm and 18mm of new] (keep) {keep: $x\,x$};
+\node[below right=4mm and 18mm of new] (erase) {erase: $\eps$ from the enlarged redex};
+\draw[flow] (new.east) -- (keep.west);
+\draw[flow] (new.east) -- (erase.west);
+\end{tikzpicture}
+\caption{The old occurrence becomes two marked endpoints on the keep branch. On the erase branch it is removed together with the other letters of the original redex. The surrounding context is the same after that local simulation.}\label{fig:inflate}
+\end{figure}
+
+The stretch uses four additional source letters. Duplicating a target occurrence adds one letter and exactly one equal adjacency; it leaves the adjacencies at the ends of that run unchanged. The lower bound therefore also grows by four, proving Theorem~\ref{thm:inflate}. An adjacent-distinct erasable skeleton of length $k$ is its own optimal source. In a run expansion of length $n$ the number of equal adjacencies is $n-k$, giving the stated formula.
+
+\paragraph{Worked ternary example.}
+The source \word{ABACAC} erases by deleting \word{ABA} and then \word{CAC}; it reaches itself in zero moves. Duplicate its first \word{A} to obtain target \word{AABACAC}. Stretch the first occurrence with helper \word{B}, yielding source \word{ABABABACAC}. The keep branch deletes the intervening \word{BAB}, at positions two through four. The erase branch removes the initial seven-letter block \word{ABABABA}: delete its middle \word{ABA}, then \word{BB}, then \word{AA}. Delete the remaining \word{CAC}. The source length is ten and the lower bound is $7+3=10$. Iterating gives exact costs for arbitrary run lengths on this six-letter skeleton, even though the target uses all three letters.
+
+\section{Relation to prior work and checkable scope}
+Ehrenfeucht, Haussler, and Rozenberg study unitary semi-Thue systems, which insert words from a fixed finite set. Page~4 of their technical report gives the decomposition into independent internal and end gaps; page~5 defines the language generated from a given axiom \cite{ehr}. With insertion set $I=\{xx:x\in\Sigma\}\cup\{xyx:x,y\in\Sigma,\ x\ne y\}$, reversing that decomposition gives Section~\ref{sec:gaps}. If $U_I(v)$ is the language obtained by iterated insertion from $v$ and $P$ is the language of adjacent-distinct words, our witnesses form $U_I(t)\cap U_I(\eps)\cap P$. The contribution here is not the decomposition but the minimum-length analysis of this intersection, including transport under run inflation. Day, Kosche, Manea, and Schmid define language-valued gaps and study matching and analysis on a supplied source word \cite[Sections 2--3]{day}. Our internal gaps fit that framework; unique sentinel letters can turn the two end gaps into internal ones. Their matching bounds for length and regular constraints are not bounds for choosing a shortest protected source that is itself erasable. We make no regularity assumption about the erasable-gap language.
+
+The companion universal-source theorem on the same alphabet has a different order of quantifiers \cite{universal}. It chooses one protected source that erases and reaches \emph{every} target up to a given length. This paper lets the source depend on the target. The universal problem has optimum $5n+4$ at positive odd orders and $5n+5$ at even orders $n\ge4$, with order two costing $13$. Those bounds do not imply the two maxima in Theorem~\ref{thm:extreme}. The companion development also already contains the constant-target lower bound, which only needs the keep branch. Here we prove its attainability and characterize the targets at the unrestricted worst cost. We do not give a general formula for arbitrary three-letter targets or claim publication priority.
+
+Lean 4.36.0 checks the results under \texttt{LeanProofs.Research.ProtectedEraser}. The main statements can be read directly against the definitions in \file{Minimum}: \verb|Fork| packages initial protection and the two independent reduction histories; \verb|Fits| quantifies over a source of length at most the stated budget; \verb|Optimal| adds a matching lower bound for every source. In \file{Extremes}, \verb|worst_budget_iff| and \verb|worst_nonconstant_budget_iff| quantify over targets of exact length $n\ge3$ and return the sharp budget inequalities; \verb|maximal_target_iff| characterizes equality for the larger maximum. \verb|binary_optimal| in \file{Binary} assumes membership in a palette of two distinct letters. It puts no palette restriction on sources in the lower bound. \file{Inflation} proves \verb|Fits.duplicate| for an arbitrary marked occurrence. The \texttt{RunInflation} theorems \verb|preserves_tightness| and \verb|erasable_skeleton_optimal| cover arbitrarily many repetitions and the resulting exact costs for protected erasable skeletons. The finite seed check in \file{Seeds} uses kernel reduction against the sound and complete reachability test from the companion development. There is no external search oracle in the theorems.
+
+\begin{thebibliography}{9}
+\bibitem{ehr} A.~Ehrenfeucht, D.~Haussler, and G.~Rozenberg.
+On regularity of context-free languages.
+\emph{Theoretical Computer Science} 27(3), 311--332, 1983.
+\href{https://doi.org/10.1016/0304-3975(82)90124-4}{Journal article};
+Technical report CU-CS-235-82, University of Colorado at Boulder, 1982, printed pp.~4--5.
+\bibitem{day} J.~D. Day, M.~Kosche, F.~Manea, and M.~L. Schmid.
+Subsequences with gap constraints: Complexity bounds for matching and analysis problems.
+\emph{ISAAC}, 2022, article 64.
+\href{https://doi.org/10.4230/LIPIcs.ISAAC.2022.64}{DOI}; \href{https://arxiv.org/abs/2206.13896}{full version}.
+\bibitem{universal} Lean Proofs.
+\href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/UniversalEraser}{How long must a universal erasing word be?}
+\end{thebibliography}
+\end{document}

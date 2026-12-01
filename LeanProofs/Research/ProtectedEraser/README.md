@@ -1,4 +1,19 @@
-# Protected eraser forks
+# How short can a protected erasing fork be?
+
+[Illustrated paper (PDF)](paper/protected-eraser.pdf) · [LaTeX source](paper/protected-eraser.tex)
+
+The source must have no equal neighbors and must reduce both to the chosen target and to the empty word. The two reductions need not agree. Write $F(t)$ for the minimum source length, and $r(t)$ for the number of equal adjacent pairs in the target.
+
+| Result | Exact scope | Lean |
+| --- | --- | --- |
+| Worst target of length $n\ge3$ | $4n-3$, attained only by constant targets | [`worst_budget_iff`, `maximal_target_iff`](Extremes.lean) |
+| Worst nonconstant target of length $n\ge3$ | $4n-6$, attained by $A^{n-1}B$ | [`worst_nonconstant_budget_iff`](Extremes.lean) |
+| Targets using at most two letters | $F(t)=|t|+3r(t)$ except for singletons (6), distinct pairs (5), and alternating length-four targets (7) | [`binary_optimal`](Binary.lean) |
+| Run inflation on any target | Duplicating one occurrence adds at most four to $F$, and adds exactly four to the gap lower bound. Thus expansions of a protected, erasable skeleton of length $k$ have exact cost $4n-3k$ at expanded length $n$. | [`Fits.duplicate`, `RunInflation.erasable_skeleton_optimal`](Inflation.lean) |
+
+All targets at lengths zero, one, and two have costs 0, 6, and 5, respectively. The minimum is for one prescribed target at a time; the [universal-source problem](../UniversalEraser/README.md) requires the same source for all targets. No formula for arbitrary three-letter targets is claimed.
+
+### Original construction and local optimality
 
 The alphabet and reduction rules come from `EraserFork`. A step deletes either two adjacent equal letters or a sandwich `XYX` with `X ≠ Y`. `AdjFrom none source` says that no adjacent letters of the source are equal.
 
@@ -12,4 +27,14 @@ The alphabet and reduction rules come from `EraserFork`. A step deletes either t
 
 For example, the target `AB` can use `BABABA` for `A` and `CBCBCB` for `B`. Their concatenation has length twelve and has no adjacent equal letters, including at the `A` to `C` boundary. Each block independently erases or retains its target letter.
 
-Run `lake build LeanProofs.Research.ProtectedEraser.Proof` from the repository root to check the proofs.
+### Reproduce
+
+From the repository root, with the pinned Lean 4.36.0 toolchain:
+
+```sh
+lake build LeanProofs.Research.ProtectedEraser.Extremes LeanProofs.Research.ProtectedEraser.Inflation
+lake env lean LeanProofs/Research/ProtectedEraser/Audit.lean
+mkdir -p .lake/paper-qa
+SOURCE_DATE_EPOCH=0 tectonic --keep-logs --outdir .lake/paper-qa \
+  LeanProofs/Research/ProtectedEraser/paper/protected-eraser.tex
+```
