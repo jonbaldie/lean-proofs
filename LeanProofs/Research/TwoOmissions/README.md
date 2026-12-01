@@ -1,5 +1,7 @@
 # Exact reaching thresholds for two omitted states
 
+[Illustrated paper (PDF)](paper/two-omissions.pdf) · [LaTeX source](paper/two-omissions.tex)
+
 A binary deterministic automaton is *completely reachable* if every nonempty subset of its states is the image of the full state set under some word. Let $F_2(n)$ be the largest shortest-word length over all such automata on $n$ states and all targets omitting exactly two states.
 
 For every $n\ge 3$, [`exactTwoOmissionThreshold`](Proof.lean) proves
@@ -27,7 +29,7 @@ The theorem takes two arbitrary transition functions on `Fin n`. Its upper bound
 
 Ferens and Szykuła give $5n/2$ for targets of size $n-2$ in Table 1. Their theorem applies to general alphabets. They discuss the gap to the binary lower bound immediately after the table. Their Example 2.4 also identifies the Černý family as attaining $n(n-|S|)$ in the worst case for each target size. [Theorem 5.7 and Table 1](https://arxiv.org/html/2208.05956#S6) and [Example 2.4](https://arxiv.org/html/2208.05956#S2.SS2)
 
-Zhu gives an eight-state example requiring 17 letters. For even $n\ge10$, Example 14 and Lemmas 15–17 give a completely reachable family with a target requiring at least $5n/2-3$. The witness here uses the same four decisive input values and a different assignment of the remaining transitions. It works uniformly from $n=8$. The matching upper for every completely reachable binary automaton and the equality test are the contributions relative to these bounds. Historical priority remains open to independent review. [Zhu, Section 4](https://arxiv.org/html/2402.19089#S4)
+Zhu gives an eight-state example requiring 17 letters. For even $n\ge10$, Example 14 and Lemmas 15–17 give a completely reachable family with a target requiring at least $5n/2-3$. The witness here shares the listed decisive transitions with Zhu's family, including $a(0)=n-3$, and uses the same last-singular-letter lower-bound argument. Its transition-table completion and certificate of complete reachability differ and work uniformly from $n=8$. The matching upper for every completely reachable binary automaton and the equality test are the contributions relative to these bounds. Historical priority remains open to independent review. [Zhu, Section 4](https://arxiv.org/html/2402.19089#S4)
 
 Casas and Volkov give the defect-one and cycle coordinates in Section 2, including Lemma 1. Their subsequent standardization can replace a letter by a word. The length-preserving reduction here uses only the cycle coordinates and, when needed, a swap of letter names. Don's Proposition 15 already gives the $2n$ upper when the distance from the excluded state to the duplicated state is coprime to $n$. [Casas and Volkov's revised Theorem 1](https://arxiv.org/html/2311.00077v2#S1) covers standardized automata whose orbit subgroup is full. The odd-order theorem here does not require a full orbit subgroup or coprime distance. [Casas and Volkov, Section 2](https://arxiv.org/pdf/2205.09404#page=3) and [Don, Proposition 15](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v23i3p12/pdf/)
 

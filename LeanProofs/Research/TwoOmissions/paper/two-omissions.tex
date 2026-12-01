@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz,hyperref}
+\definecolor{routeblue}{RGB}{24,76,123}
+\hypersetup{colorlinks=true,linkcolor=routeblue,citecolor=routeblue,urlcolor=routeblue,
+  pdfauthor={github.com/jonbaldie/lean-proofs},
+  pdftitle={Exact reaching thresholds for two omitted states}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\dist}{\ell}
+\newcommand{\gap}{d}
+\title{Exact reaching thresholds for two omitted states\\in binary completely reachable automata}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A deterministic automaton is completely reachable if every nonempty subset occurs as the image of its full state set under a word. For binary completely reachable automata on \(n\ge3\) states, we determine the worst shortest-word length for images of size \(n-2\). The value is \(2n\) at odd orders and \(\max\{2n,5n/2-3\}\) at even orders. Two orientations of the omitted pair give short words except when the pair and the singular letter's excluded and duplicated states are antipodal. In that case four distinct input labels bound the length of the necessary prefix. At even orders \(n\ge8\), an exact equality test reduces to two sums and two transition entries once the relevant fibers are known. Lean~4 checks the universal upper bound, attainment, and the equality criterion.
+\end{abstract}
+
+\section{The reaching threshold}
+
+A word applies the same sequence of transitions regardless of the initial state. If the initial state is unknown, the image of the full state set is exactly the set of possibilities after that word. Synchronization asks when this image can be made a singleton. Complete reachability asks for every nonempty set of possibilities. Here we measure the cost of ruling out precisely two states while preserving every other state as a possibility.
+
+Let \(Q\) have \(n\) elements and let \(a,b\colon Q\to Q\) be the two transition maps of a deterministic finite automaton \(A\). Read words from left to right and write \(Qw\) for their images. For distinct \(u,v\in Q\), set
+\[
+ \dist_A(u,v)=\min\bigl\{|w|: Qw=Q\setminus\{u,v\}\bigr\}.
+\]
+Let \(F_2(n)\) be the maximum of these minima over all completely reachable binary automata on \(n\) states and all distinct \(u,v\). We take \(n\ge3\) so each target is nonempty.
+
+\begin{theorem}[Exact threshold]\label{thm:threshold}
+For every \(n\ge3\),
+\[
+ F_2(n)=
+ \begin{cases}
+   2n,& n\ \text{odd},\\
+   \max\{2n,5n/2-3\},& n\ \text{even}.
+ \end{cases}
+\]
+In particular, every completely reachable binary automaton of order \(n\) reaches every image of size \(n-2\) within this length. At each order, some such automaton has an image of size \(n-2\) whose shortest reaching word has exactly this length.
+\end{theorem}
+
+The value \(2n\) is the two-omission instance of the bound proposed in Don's conjecture \cite{don}. It holds at every odd order and at even orders four and six. Zhu showed that the bound fails at order eight and gave an even-order family attaining the lower bound \(5n/2-3\) for \(n\ge10\) \cite[\S4]{zhu}. The general upper bound of Ferens and Szyku{\l}a is \(5n/2\) for two omissions \cite[Theorem 5.7 and Table 1]{ferens}. Theorem~\ref{thm:threshold} gives a matching binary upper bound. Its proof identifies when a target can require more than two letters per state. Theorem~\ref{thm:equality} characterizes equality at every even order where the larger branch applies.
+
+\section{Cycle coordinates and the last singular letter}\label{sec:coordinates}
+
+A letter of rank \(r\) has \(r\) distinct outputs. At least one letter has rank \(n-1\), since reaching an image of that size requires a first singular letter and image size cannot subsequently increase. If both letters were singular, the last letter could produce at most one singleton omission per choice of letter. Indeed, a rank-\((n-1)\) letter always excludes the same state, and a lower-rank letter excludes more than one state. Since \(n\ge3\) and all singleton omissions occur, one letter is a permutation. Name it \(b\), name the singular letter \(a\), and let \(e\) be the state excluded by \(a\).
+
+After the last \(a\) of a word that omits one state, the omitted set is \(\{e\}\), and the remaining letters are powers of \(b\). Consequently the orbit of \(e\) under \(b\) is the whole state set. Label \(b^i(e)\) by \(i\) for \(0\le i<n\). In these coordinates \(b(i)=i+1\bmod n\), and \(a\) has one empty fiber at \(0\) and one two-element fiber \(\{p,q\}\) at a nonzero output \(t\). Each other output has a singleton fiber. The rank and cycle structure are standard \cite[\S2, Lemma 1]{casas}. Swapping letter names and relabeling states preserve length exactly.
+
+Write \(H(w)=Q\setminus Qw\) for the \emph{holes} after a word. Appending \(b\) shifts every hole by one. Appending \(a\) makes an output a hole if every element of its fiber was a hole before the step. Thus \(0\) is always a hole after \(a\), an output other than \(0,t\) is a hole exactly when its unique input was missing, and \(t\) is a hole exactly when both \(p,q\) were missing. In particular, the only predecessor hole set for \(\{0,t\}\) under \(a\) is \(\{p,q\}\).
+
+Every word with a nonempty hole set can be written \(wa b^j\) using its last \(a\). Its final hole set contains \(j\bmod n\), the translate of the mandatory hole \(0\). The following observations generalize the last-letter, two-orientation and minimum-label argument used by Zhu for his lower-bound family \cite[Lemmas 16--17]{zhu}:
+\begin{enumerate}
+ \item If \(H\ne\varnothing\) is the final hole set, the word has length at least \(1+\min H\), where the minimum uses the labels \(0,\ldots,n-1\).
+ \item If the final holes are \(\{u,v\}\), the last \(a\) creates \(\{0,\gap(u,v)\}\) with \(j\ge u\), or \(\{0,\gap(v,u)\}\) with \(j\ge v\). Here \(\gap(i,j)\) is the least nonnegative residue of \(j-i\) modulo \(n\).
+\end{enumerate}
+
+\section{Why only the antipodal case costs more}
+
+Suppose \(u\ne v\) and \(\gap(u,v)\ne t\). Take the unique \(x\) with \(a(x)=\gap(u,v)\). The word \(ab^x ab^u\) has length \(2+x+u\le 2n\). Its successive hole sets are shown in Figure~\ref{fig:ordinary}. Swapping \(u,v\) gives a second orientation. The two oriented distances add to \(n\), so both routes fail to apply exactly when \(n=2m\), \(t=m\), and the target holes are antipodal. This proves the odd-order upper bound and all nonexceptional cases at even order.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, hole/.style={draw=routeblue,rounded corners,
+  minimum width=16mm,minimum height=8mm,fill=routeblue!5},x=1cm]
+\node[hole] (start) at (0,0) {$\varnothing$};
+\node[hole] (zero) at (2.15,0) {$\{0\}$};
+\node[hole] (first) at (4.3,0) {$\{x\}$};
+\node[hole,minimum width=27mm] (gap) at (7.05,0) {$\{0,\gap(u,v)\}$};
+\node[hole] (target) at (10,0) {$\{u,v\}$};
+\draw[->,thick] (start) -- node[above] {$a$} (zero);
+\draw[->,thick] (zero) -- node[above] {$b^x$} (first);
+\draw[->,thick] (first) -- node[above] {$a$} (gap);
+\draw[->,thick] (gap) -- node[above] {$b^u$} (target);
+\end{tikzpicture}
+\caption{Direct route to an oriented pair of holes. The second application of \(a\) omits \(a(x)=\gap(u,v)\) because \(x\) is its only input.}
+\label{fig:ordinary}
+\end{figure}
+
+Now take \(n=2m\), \(t=m\), and holes \(\{u,u+m\}\) with \(0\le u<m\). By the last-letter description, the final \(a\) must create \(\{0,m\}\) and the hole set just before it must be \(\{p,q\}\). Conversely, from those two holes, \(ab^u\) reaches the requested pair. The final rotation costs at least \(u\) in either orientation. We obtain the exact relation
+\begin{equation}\label{eq:suffix}
+ \dist_A(u,u+m)=\dist_A(p,q)+1+u .
+\end{equation}
+In particular, \(p,q\) cannot be antipodal. Complete reachability supplies a shortest word for \(\{p,q\}\), and if they were antipodal, its prefix before the last \(a\) would reach \(\{p,q\}\) strictly sooner. Figure~\ref{fig:exception} shows the predecessor sets for this last step.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, hole/.style={draw=routeblue,rounded corners,
+  minimum width=23mm,minimum height=8mm,fill=routeblue!5}]
+\node[hole] (first) at (0,0) {$\{p,q\}$};
+\node[hole] (mid) at (4,0) {$\{0,m\}$};
+\node[hole] (last) at (9,0) {$\{u,u+m\}$};
+\draw[->,thick] (first) -- node[above] {$a$} (mid);
+\draw[->,thick] (mid) -- node[above] {$b^u$} (last);
+\node[align=center,text=routeblue] at (2,-.95) {Both inputs of \(m\)\\must be holes};
+\node[align=center,text=routeblue] at (6.5,-.95) {Either endpoint can be the\\translate of \(0\)};
+\end{tikzpicture}
+\caption{Forced predecessor of an antipodal pair when \(t=m\). The displayed suffix uses the shorter rotation. Every word for the target has a prefix for \(\{p,q\}\) before this last singular step.}
+\label{fig:exception}
+\end{figure}
+
+For the general upper bound, the key extra step is to compare the two direct routes using four distinct labels. Since \(p,q\) are nonantipodal, their oriented distances are distinct and neither is \(m\). Let \(x,y\) be their respective unique preimages, so \(a(x)=\gap(p,q)\) and \(a(y)=\gap(q,p)\). The labels \(p,q,x,y\) are distinct. The first two map to \(m\), and the latter two map to distinct outputs other than \(m\). Hence their ordinary integer sum is at most
+\[
+ (n-1)+(n-2)+(n-3)+(n-4)=4n-10.
+\]
+The smaller of \(p+x\) and \(q+y\) is at most \(2n-5\), so the direct route reaches \(\{p,q\}\) in at most \(2n-3\) letters. Equation~\eqref{eq:suffix} gives the upper bound \(2n-3+m=5m-3\). Together with the \(2n\) bound for the nonexceptional pairs, this proves the upper half of Theorem~\ref{thm:threshold}.
+
+\section{Automata attaining the bound}
+
+\subsection{A reachability certificate for the witnesses}
+
+Suppose a word induces a map \(f\) with image \(Q\setminus\{0\}\) and with two inputs over \(1\). Conjugating by powers of \(b\) gives a word map with exclusion \(i\) and duplicate \(i+1\bmod n\) for every \(i\). The inverse rotations can be written as nonnegative powers because \(b^n\) is the identity. For a nonempty proper target \(S\), choose \(i\notin S\) with \(i+1\in S\). Such a boundary occurs on the cycle. For the translated map \(g\), the preimage \(g^{-1}(S)\) has size \(|S|+1\) and maps onto \(S\). Induction downward from \(Q\) proves complete reachability. This is the directed-cycle case of the defect-one reachability criterion \cite{bondar,don}.
+
+\subsection{The \v{C}ern\'y witness}
+
+Use the \v{C}ern\'y automaton in coordinates with \(a(0)=1\) and \(a(i)=i\) for \(i\ne0\). Its letter \(a\) gives the certificate above. The pair \(\{n-2,n-1\}\) is reached by \(ab^{n-1}ab^{n-1}\). Here is a lower-bound invariant that applies to arbitrary words. After \(k\) letters, a hole \(j\) requires \(k\ge1+j\), and adjacent holes \(i,j=i+1\bmod n\) require \(k\ge n+1+j\). Both assertions hold by induction. A rotation increases the endpoint label by at most one. Under \(a\), a nonzero hole must already have been a hole, and the pair \((0,1)\) must already have been missing both states because \(a^{-1}(1)=\{0,1\}\). The only additional way an adjacent pair can appear is when the second endpoint is \(0\). Then the preceding image must have had hole \(n-1\), which by the first invariant costs at least \(n\) letters. The pair with second endpoint \(n-1\) therefore costs \(2n\). This witness attains the threshold at odd orders and at orders four and six, in agreement with the all-target-size worst-case result for the \v{C}ern\'y family in \cite[Example 2.4]{ferens}.
+
+\subsection{The even-order witness}\label{sec:even}
+
+For \(n=2m\) and \(m\ge4\), define \(a\) by the following entries and take \(a(i)=i+1\) at every remaining input:
+\[
+\begin{array}{c|rrrrrr}
+ i & 0 & m-1 & n-4 & n-3 & n-2 & n-1\\ \hline
+ a(i) & n-3 & n-2 & n-1 & 1 & m & m
+\end{array}
+\]
+These six inputs are distinct even at \(n=8\). The default values give each of \(1,\ldots,n\) once before replacement. The replacements remove \(n\), retain every output in \(1,\ldots,n-1\), and duplicate \(m\). This gives \(p=n-2\), \(q=n-1\), \(t=m\).
+
+The word \(f=a(b^{n-1}a)^2\) supplies the reachability certificate. After the first \(a\) the sole hole is \(0\). Each \(b^{n-1}\) moves it to \(q=n-1\), and the next \(a\) restores the sole hole \(0\) because \(p\) is still present. Thus \(f\) has rank \(n-1\). Both \(p\) and \(q\) pass through \(m\) at the first \(a\) and then through \(m-1,n-2,n-3,1\). This duplicates \(1\).
+
+Following Zhu's predecessor argument \cite[Lemmas 16--17]{zhu}, consider the last \(a\) of any word for \(\{p,q\}\). It creates either \(\{0,1\}\) followed by at least \(n-2\) rotations or \(\{0,n-1\}\) followed by at least \(n-1\) rotations. In the first case the predecessor holes contain \(n-3\), the unique input of \(1\). In the second they contain \(n-4\), the unique input of \(n-1\). Any additional predecessor hole must be one of \(p,q\), since the other singleton fibers would make extra outputs missing. By the minimum-label bound of Section~\ref{sec:coordinates}, the prefix before the last \(a\) costs at least \(n-2\) or \(n-3\), respectively. The total is at least \(2n-3\) in both cases. The direct route in the first orientation attains \(2n-3\). By \eqref{eq:suffix}, reaching \(\{m-1,n-1\}\) adds exactly \(m\) letters and costs \(5m-3\).
+
+\subsection{Worked example at eight states}
+
+For \(m=4\), the singular transition row in input order \(0,\ldots,7\) is
+\[
+ (5,2,3,6,7,1,4,4).
+\]
+The target image is \(\{0,1,2,4,5,6\}\), with holes \(\{3,7\}\). The two orientations for reaching the fiber \(\{6,7\}\) cost \(6+1+6=13\) or \(5+1+7=13\) at minimum. The first begins by reaching hole \(5\) in six letters. The final \(a\) makes holes \(\{0,4\}\), and three rotations give \(\{3,7\}\). Figure~\ref{fig:eight} traces the resulting 17-letter word. For complete reachability, the word \(ab^7ab^7a\) has image \(\{1,\ldots,7\}\) and sends both \(6\) and \(7\) to \(1\), as in the general construction.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, hole/.style={draw=routeblue,rounded corners,
+  minimum width=14mm,minimum height=8mm,fill=routeblue!5},x=1cm]
+\node[hole] (s0) at (0,0) {$\varnothing$};
+\node[hole] (s1) at (2.15,0) {$\{5\}$};
+\node[hole] (s2) at (4.3,0) {$\{0,1\}$};
+\node[hole] (s3) at (6.45,0) {$\{6,7\}$};
+\node[hole] (s4) at (8.6,0) {$\{0,4\}$};
+\node[hole] (s5) at (10.75,0) {$\{3,7\}$};
+\draw[->,thick] (s0) -- node[above] {$ab^5$} (s1);
+\draw[->,thick] (s1) -- node[above] {$a$} (s2);
+\draw[->,thick] (s2) -- node[above] {$b^6$} (s3);
+\draw[->,thick] (s3) -- node[above] {$a$} (s4);
+\draw[->,thick] (s4) -- node[above] {$b^3$} (s5);
+\foreach \x/\k in {0/0,2.15/6,4.3/7,6.45/13,8.6/14,10.75/17}
+  \node[below,text=routeblue] at (\x,-.42) {\(\k\)};
+\end{tikzpicture}
+\caption{The eight-state witness. The labels below the hole sets count letters read. The first 13 letters remove both inputs of \(4\). Removing output \(4\) then takes one singular step, and the final three rotations place the antipodal holes.}
+\label{fig:eight}
+\end{figure}
+
+\clearpage
+\section{Which pairs attain the even-order maximum?}
+
+\begin{theorem}[Equality criterion]\label{thm:equality}
+Let \(A\) be completely reachable in the cycle coordinates above, with \(n=2m\ge8\). For \(0\le u<v<n\), one has \(\dist_A(u,v)=5m-3\) if and only if all of the following hold.
+\begin{enumerate}
+ \item \(u=m-1\), \(v=n-1\), and \(t=m\).
+ \item The preimages \(x,y\) with \(a(x)=\gap(p,q)\) and \(a(y)=\gap(q,p)\) satisfy \(p+x=q+y=2n-5\).
+ \item For each \(r\in\{x,y\}\) and \(s\in\{p,q\}\), both shortcut conditions are false:
+ \[
+   r-s\ge2\ \text{ and }\ a(0)=r-s,\qquad
+   r-s=3\ \text{ and }\ a(1)=3.
+ \]
+\end{enumerate}
+The sums and differences in the test are over the ordinary integer labels. Under condition 1, complete reachability ensures the preimages in condition 2 exist and are unique.
+\end{theorem}
+
+Since \(5m-3>2n\) for \(m\ge4\), attaining this length forces the antipodal case. Equation~\eqref{eq:suffix} and the bound \(\dist_A(p,q)\le 2n-3\) then force \(u=m-1\) and \(\dist_A(p,q)=2n-3\). Both direct routes for \(\{p,q\}\) must cost at least \(2n-3\). The four-label sum bound forces \(p+x=q+y=2n-5\), and equality in that sum bound puts \(p,q,x,y\) at the four largest labels.
+
+Under these conditions, consider any route for \(\{p,q\}\) shorter than \(2n-3\). Its last \(a\) creates \(\{0,a(r)\}\) with \(r=x\) or \(r=y\). In the first case it needs at least \(p\) rotations after that letter, and in the second at least \(q\). The sum equalities leave at most \(r\) letters for the prefix. Just before the last \(a\), the only possible hole sets are \(\{r\}\), \(\{r,p\}\), and \(\{r,q\}\). This follows from the singleton fiber at \(a(r)\) and the requirement that at least one of \(p,q\) remain present. The singleton \(\{r\}\) costs at least \(r+1\). Thus a shorter route exists exactly when a pair \(\{r,s\}\) with \(s\in\{p,q\}\) can be reached in at most \(r\) letters. Any such prefix extends by the corresponding \(a\) and rotation to a shorter route for \(\{p,q\}\).
+
+For a prefix reaching \(\{r,s\}\) within \(r\) letters, its own last \(a\) must send hole \(0\) to \(s\) under the trailing rotation. Sending it to \(r\) costs at least \(1+r\). It follows that \(s<r\), and immediately after that \(a\) the holes are \(\{0,r-s\}\). The earlier part of the prefix has at most \(r-s-1\le2\) letters because \(r,s\) are among the four largest labels. Its hole set must be nonempty. A word of at most two letters with holes either ends in \(a\) and omits \(0\), or is \(ab\) and omits \(1\).
+
+In the first case \(a(0)\) has a singleton fiber because \(p,q\ge n-4\). It must equal \(r-s\), and the prefix budget requires \(r-s\ge2\). In the second case there are two earlier letters, so \(r-s=3\) and \(a(1)=3\). Conversely, in the first case \(aab^s\) reaches \(\{r,s\}\) within budget. In the second case \(abab^s\) does so, because \(1\) also lies outside the duplicate fiber. These are exactly the two tests. With both shortcuts absent for all four pairs, the direct bound for \(\{p,q\}\) is attained, and \eqref{eq:suffix} gives equality for the target. In the worked example \(x=5,y=4\) and \(p=6,q=7\), so every \(r-s\) is negative and both shortcuts are absent.
+
+\clearpage
+\section{Relation to prior work and Lean scope}
+
+Bounding the maximum group-orbit size by \(n\) in Ferens and Szyku{\l}a's Theorem~5.7 gives \(2n(n-|S|)-nH_{n-|S|}\), where \(H_k=\sum_{i=1}^k1/i\) \cite{ferens}. At \(|S|=n-2\) it gives \(5n/2\), and their discussion after Table~1 identifies Zhu's lower bound as nearly tight. Theorem~\ref{thm:threshold} removes three letters from that bound at every even order \(n\ge8\) over a binary alphabet. At odd orders it gives \(2n\) without any condition on the duplicate output. Don's Proposition~15 already gives \(n(n-|S|)\) when the excluded-to-duplicate distance is coprime to \(n\) \cite{don}. The revised Theorem~1 of Casas and Volkov covers standardized automata with full orbit subgroup \cite{casasdon}. Their standardization may replace a letter by a word. The cycle coordinates used here keep each letter a single letter, so the bound measures length in the original alphabet.
+
+Zhu gives an eight-state example requiring 17 letters and an infinite family for even \(n\ge10\) with a target requiring \(5n/2-3\) letters \cite[Example 14 and Lemmas 15--17]{zhu}. The witness in Section~\ref{sec:even} shares \(a(0)=n-3\), \(a(n-4)=n-1\), \(a(n-3)=1\), and \(a(n-2)=a(n-1)=m\) with Zhu's family. It uses a different completion of the transition table and a three-application reachability certificate valid from eight states onward. The forced predecessor, the two orientations and the minimum-label bound in the lower proof are Zhu's mechanism. The new results are the unrestricted binary upper bound for two omissions, using the four-label argument, and the necessary-and-sufficient equality test at even orders.
+
+The \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/TwoOmissions}{\texttt{TwoOmissions} module} uses Lean 4.36.0. In \texttt{Proof.lean}, \texttt{exactTwoOmissionThreshold} assumes \(3\le n\) and arbitrary binary transitions on \texttt{Fin n}. Given complete reachability, it supplies a reaching word within the bound. At every such order it also gives a completely reachable automaton, distinct target holes, and a word of the exact length, and proves no shorter word has that image.
+
+\texttt{Equality.lean} proves \texttt{extremalPair\_iff} for normalized, completely reachable automata on \texttt{Fin (2*m)} with \(4\le m\) and sorted distinct hole labels. It uses the inductive relation \texttt{Reach} to express attainment and the universal lower bound. \texttt{Normalization.lean} connects binary transitions to cycle coordinates and \texttt{Reach} to words, preserving length. Figure~\ref{fig:eight} specializes the witness and length proof.
+
+\begin{thebibliography}{9}
+\bibitem{bondar}
+E.~Bondar and M.~V.~Volkov.
+Completely reachable automata.
+\emph{Descriptional Complexity of Formal Systems}, LNCS 9777, 1--17, 2016.
+\href{https://arxiv.org/abs/1607.00554}{arXiv:1607.00554}.
+
+\bibitem{casas}
+D.~Casas and M.~V.~Volkov.
+Binary completely reachable automata.
+\href{https://arxiv.org/abs/2205.09404}{arXiv:2205.09404}, 2022.
+
+\bibitem{casasdon}
+D.~Casas and M.~V.~Volkov.
+Don's conjecture for binary completely reachable automata: an approach and its limitations.
+\href{https://arxiv.org/abs/2311.00077v2}{arXiv:2311.00077v2}, 2024.
+
+\bibitem{don}
+H.~Don.
+The \v{C}ern\'y conjecture and 1-contracting automata.
+\emph{Electronic Journal of Combinatorics} 23(3), P3.12, 2016.
+\href{https://arxiv.org/abs/1507.06070}{arXiv:1507.06070}.
+
+\bibitem{ferens}
+R.~Ferens and M.~Szyku{\l}a.
+Recognizing completely reachable automata in quadratic time.
+\emph{ACM Transactions on Algorithms} 22(2), 2026.
+\href{https://doi.org/10.1145/3798283}{doi:10.1145/3798283}.
+\href{https://arxiv.org/html/2208.05956}{Open manuscript}.
+
+\bibitem{zhu}
+Y.~Zhu.
+Around Don's conjecture for binary completely reachable automata.
+\emph{Developments in Language Theory}, LNCS 14791, 282--295, 2024.
+\href{https://doi.org/10.1007/978-3-031-66159-4_20}{Publisher}.
+\href{https://arxiv.org/html/2402.19089}{Open manuscript}.
+\end{thebibliography}
+\end{document}
