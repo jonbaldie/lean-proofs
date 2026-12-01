@@ -7,6 +7,8 @@ has `F ≤ 0`. Thus the positive region splits into at least four connected comp
 All four sign pairs occur even when every width and gap must be strictly positive.
 Whether each sign pair consists of just one component is the remaining formal question.
 
+[Illustrated paper (PDF)](paper/four-intervals.pdf) · [LaTeX source](paper/four-intervals.tex)
+
 ## Walkthrough
 
 1. **Put the first endpoint at zero.** The eight endpoints are zero and the seven successive partial sums of the parameters. Translation shifts the sumset without changing its length and preserves the difference set. All seven parameters may vanish independently. The assertions concern the space of ordered interval presentations, with a presentation and its reversal kept distinct.

@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\R}{\mathbb R}
+\title{Four intervals with more sums than differences\\Two walls separate the positive region}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Miller and Peterson showed that four intervals are necessary and sufficient for a real interval union to have a longer sumset than difference set. They asked whether the region of such unions is connected. At four intervals the answer is no. The excess is nonpositive whenever the two outer gaps agree or the two inner widths agree. The four possible strict sign pairs all occur, so the positive region has at least four connected components, even when all gaps and widths must be positive. Lean 4 checks finite interval lengths over ordered fields, the cone subdivisions proving the wall inequalities, and the separation and witness arguments. The real Lebesgue-measure interpretation is given separately. The exact number of components remains open.
+\end{abstract}
+
+\section{The first nonempty case}
+For $A\subset\R$, write $A+A=\{s+t:s,t\in A\}$ and $A-A=\{s-t:s,t\in A\}$. Miller and Peterson \cite{mp} call $A$ MSTD, or sum-dominant, when its sumset has strictly greater Lebesgue measure than its difference set. We rule out even a connected subset of sum-dominant presentations containing examples on opposite sides of either wall.
+
+Translate the leftmost endpoint to zero and parametrize four ordered closed intervals by their widths $w,x,y,z$ and the intervening gaps $a,b,c$. Thus the eight endpoints are zero and the successive partial sums of $p=(w,a,x,b,y,c,z)\in\R^7_{\ge0}$. Define
+\[
+F(p)=\len(A+A)-\len(A-A),\qquad D=\{p\in\R_{\ge0}^7:F(p)>0\}.
+\]
+The positive region is homogeneous under positive scaling. We keep ordered presentations distinct, including reflections and different presentations with coincident endpoints. Define $D^+=D\cap\R_{>0}^7$.
+
+\begin{theorem}[Two walls and four components]
+The finite interval-length calculation (1) over any ordered field gives $F(p)\le0$ for every nonnegative $p$ with $a=c$ or $x=y$. Over the reals this $F$ is the Lebesgue length difference above. Each of the four sign pairs
+\[
+(\operatorname{sgn}(a-c),\operatorname{sgn}(x-y))\in\{-,+\}^2
+\]
+is realized by a point of $D^+$. No connected subset of $D$ can meet two different sign pairs. In particular $D$ and $D^+$ each have at least four connected components.
+\end{theorem}
+The walls need not be symmetry loci of $A$. On the first wall, for instance, the four widths and the central gap are still free. The inequalities give an obstruction to deforming examples that cannot be detected from one example or from a finite sampling of the parameter space.
+
+For positive widths, passing from open intervals to their closures changes each pairwise sum and difference only at its endpoints. Thus lengths and sign separation are unchanged, even when adjacent open intervals share an endpoint. The nonnegative-width theorem separately allows singleton closed intervals.
+
+\section{Compute the excess by measuring holes}
+Let $I_i=[\ell_i,r_i]$, ordered from left to right, and let $T=r_4$. The sumset is the union of $[\ell_i+\ell_j,r_i+r_j]$ for $i\le j$. The nonnegative difference set is the union of $[\max(0,\ell_j-r_i),r_j-\ell_i]$ for $i\le j$. Indeed, the difference of two intervals is an interval with those endpoints before truncation, and reversing the order of two points negates the difference. These formulas still apply to singleton intervals and coincident endpoints. The ambient spans are $[0,2T]$ and $[0,T]$. Since $A-A$ is symmetric, the span contributions to $F$ cancel.
+
+In each family sort the starts as $s_1\le\cdots\le s_{10}$ and sort the ends independently as $t_1\le\cdots\le t_{10}$. Set $t_0=0$. The open holes of positive length are exactly the intervals $(t_{j-1},s_j)$ for which $t_{j-1}<s_j$. To see this, at a point away from endpoints the number of active intervals is the number of preceding starts minus the number of preceding ends. If that count is zero after exactly $j-1$ starts, then the point lies after the $(j-1)$st end and before the $j$th start. Conversely the counts agree in any such gap. Interval endpoints do not affect the length calculation. Writing $H_S,H_D$ for the respective sums of $\max(0,s_j-t_{j-1})$, we get
+\[
+F=2H_D-H_S.\tag{1}
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.29cm,y=.78cm,font=\small]
+\foreach \y/\rightend in {2.1/18,1/36,0/18} {\draw[gray!45] (0,\y)--(\rightend,\y);}
+\node[anchor=east] at (-.5,2.1) {$A$};
+\node[anchor=east] at (-.5,1) {$A+A$};
+\node[anchor=east] at (-.5,0) {$(A-A)\cap[0,18]$};
+\foreach \a/\b in {0/3,5/7,11/12,15/18} {\draw[blue!65!black,line width=2.4pt] (\a,2.1)--(\b,2.1);}
+\foreach \a/\b in {0/25,26/36} {\draw[blue!65!black,line width=2.4pt] (\a,1)--(\b,1);}
+\foreach \a/\b in {0/7,8/18} {\draw[blue!65!black,line width=2.4pt] (\a,0)--(\b,0);}
+\foreach \x/\y/\lab in {0/2.1/0,18/2.1/18,0/1/0,25/1/25,36/1/36,0/0/0,7/0/7,18/0/18} {
+  \draw (\x,\y-.08)--(\x,\y+.08); \node[below] at (\x,\y-.10) {$\lab$};}
+\draw (26,.92)--(26,1.08) node[above] {$26$};
+\draw (8,-.08)--(8,.08) node[above] {$8$};
+\end{tikzpicture}
+\caption{The witness $(3,2,2,4,1,3,3)$ leaves one unit hole in each of the last two rows. The nonnegative difference hole occurs again on the negative side, so the excess is $2\cdot1-1=1$.}
+\end{figure}
+
+\section{Certify the two wall inequalities}
+An equality removes one free coordinate. Each wall is initially the set of nonnegative combinations of six coordinate rays in seven dimensions, with the coordinate for the tied parameter repeated. Rather than enumerate every order of endpoints, the certificate builds a binary subdivision. At each leaf a calculation gives an upper bound for (1) throughout the leaf cone.
+
+For generators $g_1,\ldots,g_6$, put $p=\sum_i t_i g_i$, with $t_i\ge0$. Bound each intermediate value in (1) by two integer rows, evaluated at $t=(t_1,\ldots,t_6)$. The input coordinates have identical lower and upper rows. Addition adds the rows. In subtraction the upper row for the subtrahend enters the lower bound, and its lower row enters the upper bound. For a maximum the coordinatewise maximum of two upper rows bounds both expressions at every $t\ge0$. Either lower row is a lower bound for the maximum. For a minimum the coordinatewise minimum of lower rows gives a lower bound, and either upper row gives an upper bound. The implemented minimum takes the upper row with the smaller coefficient sum. The maximum takes the lower row with the larger coefficient sum. Both keep the first operand on ties. These rules let the bounds run through the same insertion sort and gap scan as the scalars. If the resulting upper row has no positive entry, it proves $F\le0$.
+
+To split a cone, choose two distinct generators $u,v$ and positive integers $h,k$. Insert $g=hu+kv$. Replace $u$ by $g$ in one child and $v$ by $g$ in the other, leaving the other four generators alone. For any old coefficients $s,t\ge0$,
+\[
+ su+tv=
+ \begin{cases}
+ (s/h)g+(t-ks/h)v,&s/h\le t/k,\\
+ (s-ht/k)u+(t/k)g,&s/h>t/k.
+ \end{cases}
+\]
+All new coefficients are nonnegative. The children cover the parent, including shared faces and the origin. The recursion visits 1,802 leaves at maximum depth 24 for the outer-gap wall, and 6,477 at maximum depth 42 for the inner-width wall. At the outer-gap root the upper row is $(0,8,0,6,0,0)$, so the unsplit cone fails the test: bounding comparisons independently has lost information about which endpoint orders can occur together. For example, write $e_i$ for the standard rays in the six free coordinates $(w,a,x,b,y,z)$. In the saved tree \texttt{walls/gaps.tree}, take left, right, left, right, where left replaces $u$ and right replaces $v$. At this depth-four leaf the generators, in order, are
+\[
+ e_1,\quad e_1+e_2+e_4,\quad e_3,\quad e_1+e_4+e_6,\quad e_5,\quad e_6.
+\]
+Repeating the $a$ coordinate as $c$, the row calculation now returns $(0,0,0,0,0,0)$, which certifies this whole cone.
+
+The generator tries pairs of rays on opposite sides of a changing endpoint comparison. It chooses primitive positive $h,k$ so that $hu+kv$ lies on that comparison's equality hyperplane. A heuristic favors cuts that remove more changing comparisons and, near the root, tighten the upper bounds. The maximum individual multiplier in the saved outer-gap tree is 2; in \texttt{walls/widths.tree} it is 156. The generator only proposes cuts: Lean checks the signs and coverage at each split and the upper row at every leaf.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.9,font=\small]
+\fill[blue!14] (0,0)--(3.7,0)--(3,1.55)--cycle;
+\fill[orange!22] (0,0)--(3,1.55)--(1.6,2.45)--cycle;
+\draw[->,thick] (0,0)--(4,0) node[right] {$u$};
+\draw[->,thick] (0,0)--(1.75,2.67) node[above] {$v$};
+\draw[->,thick] (0,0)--(3.25,1.68) node[right] {$hu+kv$};
+\node at (2.60,.43) {keep $u$};
+\node at (1.65,1.33) {keep $v$};
+\end{tikzpicture}
+\caption{One subdivision, shown in the cone spanned by the two changed rays. The other four coefficients are unchanged. The split is valid without assuming that the full list of rays is linearly independent.}
+\end{figure}
+
+\section{Turn the walls into a component bound}
+Within $D$, the continuous linear forms $a-c$ and $x-y$ never vanish. If a connected subset met both signs of either form, its intersections with the two open half-spaces would be disjoint nonempty relatively open sets covering it. This contradicts connectedness. Thus each component lies in a single sign pair. Reflection reverses the widths and gaps, preserving $F$ and changing both signs. This supplies two further witnesses from the two original ones.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrrcc@{}}
+\toprule
+$\ (w,a,x,b,y,c,z)$ & $\len(A+A)$ & $\len(A-A)$ & $\operatorname{sgn}(a-c)$ & $\operatorname{sgn}(x-y)$\\
+\midrule
+$(3,2,2,4,1,3,3)$ & 35 & 34 & $-$ & $+$\\
+$(3,3,1,4,2,2,3)$ & 35 & 34 & $+$ & $-$\\
+$(1,2,2,5,9,9,1)$ & 49 & 48 & $-$ & $-$\\
+$(1,9,9,5,2,2,1)$ & 49 & 48 & $+$ & $+$\\
+\bottomrule
+\end{tabular}
+\caption{Strictly positive witnesses. All four have excess one. No connected subset of either positive region contains two different rows.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.43cm,y=.26cm,font=\small]
+\draw[->,thick] (-8,0)--(8,0) node[right] {$a-c$};
+\draw[->,thick] (0,-9)--(0,9) node[above] {$x-y$};
+\foreach \x/\y/\where in {-1/1/above left,1/-1/below right,-7/-7/above right,7/7/below left}{
+\fill[blue!65!black] (\x,\y) circle[radius=2pt] node[\where] {$({\x},{\y})$};}
+\end{tikzpicture}
+\caption{The image of the four witnesses under $p\mapsto(a-c,x-y)$. Neither axis meets the image of the positive region. The diagram shows separation, not the extent or connectivity of the image inside any quadrant.}
+\end{figure}
+
+\section{Relation to earlier work and scope of the result}
+Miller and Peterson \cite{mp} use cones determined by comparisons of endpoint forms. Writing $\mathcal I_n$ for the collections of $n$ disjoint open intervals (with the endpoint convention discussed above), their Theorem~1.2 reads:
+\begin{quote}
+For $n\le3$, there does not exist $A\in\mathcal I_n$ such that $A$ is MSTD. For all $n\ge4$, there do exist MSTD $A\in\mathcal I_n$.
+\end{quote}
+Their Question~6.4 asks:
+\begin{quote}
+Do the set of MSTD points in $\mathcal I_n$ form a connection region? If so, what is the degree of connectivity of this region (is it $2n$-connected?)? If not, how many connected components does it contain? Does the number of connected components change as $n$ increases?
+\end{quote}
+The new part is the global exclusion on two entire coordinate walls, not the existence of a positive example or the use of piecewise-linear length. Greenwood, Kariv, and Williams \cite{gkw} use related endpoint ordering to enumerate monochromatic three-term arithmetic progressions.
+
+Miller and Peterson's free simplex uses ordered endpoints $a_1\le b_1\le\cdots\le a_4\le b_4$. The map to $(a_1,p)$ takes successive differences; its inverse uses partial sums. Both maps are continuous. Thus the positive part is a product $\R\times D$. For their simplex model $0\le a_1\le\cdots\le b_4\le1$, the fibres over $p$ are $[0,1-T]$, where $T$ is the sum of the coordinates of $p$ and $T\le1$. Each fibre contracts to $a_1=0$ while preserving positivity. Taking differences identifies that section with $D\cap\{T\le1\}$. Let $S=D\cap\{T=1\}$. Because $F$ is positively homogeneous and zero at the origin, the map $p\mapsto(p/T,T)$ identifies $D$ with $S\times(0,\infty)$ and the truncated region with $S\times(0,1]$. Products with these connected intervals, and the preceding retraction, give bijections on components. The free cube is exactly the nonnegative parameter space of $p$, and the restricted simplex and restricted unit cube are both identified with the span-one slice. All these ordered models retain reflections; we do not classify a quotient by reflection.
+
+We conjecture exactly four components. An external endpoint-order enumeration records 24,699 primitive rays, of which 16 have positive excess. Lean checks a positive path from each of these 16 rays to its sector witness. What is missing is a certified generator cover: every positive point must be represented by generators of a cone on which $F$ is linear, and every positive generator must be on the recorded list. Theorem~1 uses neither the enumeration nor the conditional upper-bound argument. For $n\ge5$, Theorem~1.2 guarantees nonemptiness, but the four-interval certificates do not prove analogous wall exclusions or a component count.
+
+\paragraph{Formal artifact.} \texttt{IntervalSets.lean} checks set membership and the span-minus-gaps identity. \texttt{EndpointGaps.lean} identifies the gap scan with the open holes. \texttt{Length.lean} proves lower and upper row propagation. \texttt{GapWall.lean} and \texttt{WidthWall.lean} certify the terminal tests, and \texttt{WallSound.lean} proves soundness of the recursive subdivision. The two wall inequalities and their immediate consequence appear in \texttt{Proof.lean}:
+\begin{quote}\small
+\texttt{equal\_outer\_gaps\_nonpositive}\\
+\texttt{equal\_inner\_widths\_nonpositive}\\
+\texttt{positive\_off\_walls}
+\end{quote}
+\texttt{Segments.lean} contains and checks the links. \texttt{Paths.lean} uses them to prove witness positivity via \texttt{Segments.}\allowbreak\texttt{positive\_link}. In \texttt{Connected.lean}, connectedness uses open covers in the finite product order topology. The two component theorems are:
+\begin{quote}\small
+\texttt{four\_distinct\_nonnegative\_components}\\
+\texttt{four\_distinct\_strict\_components}
+\end{quote} The checked formulation uses ordered fields and finite interval lengths, not a Lean development of real Lebesgue measure. Over the reals that length agrees with Lebesgue measure by finite additivity and the length of an interval. Run \texttt{lake build} from the repository root to check the artifact with the pinned Lean toolchain.
+
+\begin{thebibliography}{9}
+\bibitem{mp} S. J. Miller and C. Peterson. A geometric perspective on the MSTD question. \emph{Discrete \& Computational Geometry} 62 (2019), 832--855. \href{https://doi.org/10.1007/s00454-019-00109-7}{doi:10.1007/s00454-019-00109-7}. \href{https://arxiv.org/abs/1709.00606}{Preprint with Question 6.4}.
+\bibitem{gkw} T. Greenwood, J. Kariv, and N. Williams. From discrete to continuous: Monochromatic 3-term arithmetic progressions. \emph{Mathematics of Computation}, 2024. \href{https://doi.org/10.1090/mcom/3970}{doi:10.1090/mcom/3970}.
+\end{thebibliography}
+\end{document}
