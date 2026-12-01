@@ -1,5 +1,7 @@
 # The cubic moment gap near square triangular numbers
 
+[Illustrated research paper (PDF)](paper/pell-cubic.pdf) · [LaTeX source](paper/pell-cubic.tex)
+
 Pick two sets of integers from the same row. They must have the same number of entries, the same total, and the same sum of squares. How different can their sums of cubes be? Allowing fractional choices makes the problem easier. This result measures exactly what is lost by requiring whole choices in the families below.
 
 Choose an integer weight $u_x$ from $\{-1,0,1\}$ at each site $x=-m,\ldots,m$. Impose $\sum_x u_x=\sum_x x u_x=\sum_x x^2u_x=0$. How large can $\sum_x x^3u_x$ be? Equivalently, choose two disjoint subsets of the grid with equal cardinality, sum, and sum of squares. Maximize the difference of their sums of cubes.

@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\sgn}{\operatorname{sgn}}
+\definecolor{innerband}{RGB}{28,92,145}
+\definecolor{outerband}{RGB}{143,62,38}
+\title{The cubic moment gap near square triangular numbers}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs},
+  pdftitle={The cubic moment gap near square triangular numbers}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Among two disjoint subsets of a symmetric integer interval with equal cardinality, sum, and sum of squares, how large can the difference of the sums of cubes be? Write the interval as $[-m,m]$ and suppose $m(m+1)/2=r^2+d$ with $1\le r\le m$, $d\ne0$, and $r>144|d|^2$. We give the exact loss relative to the relaxation that allows fractional weights. For $h=|d|$, the loss is $2h(r^2-h^2)$ when $d<0$ and $2h(r-h)(2r-h)$ when $d>0$. The maximizing ternary word is unique and odd. A dual residual localizes every competitive edit, and integer moment equations determine which roots can carry those edits. Lean checks the formulas and unrestricted uniqueness. For each nonzero defect, it also checks that a nonnegative seed with $r\le m$ gives arbitrarily large instances.
+\end{abstract}
+
+\section{The extremal problem}
+
+Suppose two sets agree on their first two power sums and have the same number of elements. The first statistic that can distinguish them is the sum of cubes. The Prouhet--Tarry--Escott problem asks for sets with matching power sums. Here we fix the allowed interval, leave the common cardinality free, and ask how far apart the cubic sums can be. The interval and the use of sets matter. Repeated entries would change the feasible class.
+
+Let $I_m=\{-m,\ldots,m\}$. A word $u=(u_x)_{x\in I_m}$ records membership with $u_x=1$ for the first set, $u_x=-1$ for the second, and $u_x=0$ for neither. Define
+\[
+ M_j(u)=\sum_{x\in I_m}x^j u_x,\qquad j=0,1,2,3,
+\]
+with $x^0=1$ also at $x=0$. Call a word feasible if $M_0=M_1=M_2=0$ and each entry belongs to the allowed alphabet. We compare $\{-1,0,1\}$ with the interval $[-1,1]$ in a linearly ordered field. The same two maxima measure the largest possible absolute discrepancy because the map $u\mapsto-u$ preserves the constraints.
+
+\begin{theorem}[Exact cubic moment gap]\label{thm:gap}
+Let $m,r,h$ be positive integers with $r\le m$ and $r>144h^2$. Suppose $T_m=m(m+1)/2=r^2+d$ for $d\in\{-h,h\}$. Put $q(x)=x(x^2-r^2)$, $s_x=\sgn q(x)$, and $B=\sum_{x\in I_m}|q(x)|=r^4-r^2+2d(r^2+d)$.
+Over any linearly ordered field, the maximum of $M_3$ among feasible $[-1,1]$ words is $B$. The maximum among feasible ternary words is $B-G$, where
+\[
+ G=\begin{cases}
+       2h(r^2-h^2), & d=-h,\\
+       2h(r-h)(2r-h), & d=h .
+    \end{cases}
+\]
+Exactly one ternary word on $I_m$ attains $B-G$. For $d=-h$, obtain it from $s$ by setting $u_{-h}=u_h=0$. For $d=h$, set $u_{-(r-h)}=u_{r-h}=0$, $u_{-r}=1$, and $u_r=-1$. Keep the sign word at every other site.
+\end{theorem}
+
+For fixed $h$, the gaps have leading terms $2hr^2$ and $4hr^2$ on the negative and positive branches, respectively. The difference in the leading terms comes from the slopes of the residual at its roots. The proof must also determine why near-optimal words pay for edits at different roots on the two branches.
+
+\section{The relaxed optimum and the candidate words}
+
+For a feasible word, $M_3(u)=\sum_x q(x)u_x$ since $M_1(u)=0$. The box constraint gives
+\begin{equation}\label{eq:dual}
+ M_3(u)\le \sum_{x\in I_m}|q(x)|=B.
+\end{equation}
+This is the discrete least-absolute-deviation certificate obtained by fitting $x^3$ with $r^2x$. Minimizing $\sum_x|x^3-p(x)|$ over quadratic polynomials $p$ gives the dual linear program in its absolute-value form. Domich, Lawrence, and Shier's sign conditions give the corresponding optimality criterion for a discrete polynomial fit \cite[\S2]{domich}.
+
+Write $T_j=j(j+1)/2$, with $T_0=0$. The odd sign word $s$ has $M_0(s)=M_2(s)=0$. On the positive sites it is $-1$ below $r$, zero at $r$, and $1$ above $r$. Thus
+\[
+ M_1(s)=2(T_m-T_r-T_{r-1})=2d.
+\]
+Summing $|q|$ in the same ranges and using $\sum_{j=1}^{n}j^3=T_n^2$ gives
+\[
+ B=2(T_m^2-T_r^2-T_{r-1}^2)-2r^2d=r^4-r^2+2d(r^2+d).
+\]
+At the roots one can change $s$ without losing any of the bound in \eqref{eq:dual}. Set $u_r=-d/r$, $u_{-r}=d/r$, and keep $u_0=0$. The two changes contribute $-2d$ to the first moment and preserve oddness. They lie in $[-1,1]$ as soon as $|d|\le r$. This proves attainment over each ordered field in the theorem.
+
+For the integer candidates in Figure~\ref{fig:repairs}, oddness again gives the zeroth and second moments. The central erasures add $2h$ to $M_1(s)$. The outer erasures add $2(r-h)$, and the root assignments contribute $-2r$. The net first-moment change on the positive branch is $-2h$. Each nonroot erasure pays $|q(x)|$. Their paired costs are $2|q(h)|$ and $2|q(r-h)|$, respectively, exactly the displayed values of $G$. The losses satisfy $G\le2hr^2$ on the negative branch and $G\le4hr^2$ on the positive branch.
+
+\begin{figure}[bp]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \y in {0,-1.65} {
+  \draw[gray!70] (-4.45,\y)--(4.45,\y);
+  \foreach \x/\where in {-3.7/{-r},0/{0},3.7/{r}} {
+    \draw[gray!75] (\x,\y-.08)--(\x,\y+.08);
+    \node[below] at (\x,\y-.10) {$\where$};
+  }
+}
+\node[anchor=east] at (-4.55,0) {$d=-h$};
+\node[anchor=east] at (-4.55,-1.65) {$d=h$};
+\foreach \x/\where/\edit in {-1.18/{-h}/{+1\to0},1.18/{h}/{-1\to0}} {
+  \fill[innerband] (\x,0) circle (2.4pt);
+  \node[below] at (\x,-.10) {$\where$};
+  \node[above,innerband] at (\x,.10) {$\edit$};
+}
+\foreach \x/\where/\edit in {-2.17/{-(r-h)}/{+1\to0},2.17/{r-h}/{-1\to0}} {
+  \fill[outerband] (\x,-1.65) circle (2.4pt);
+  \node[below] at (\x,-1.75) {$\where$};
+  \node[above,outerband] at (\x,-1.55) {$\edit$};
+}
+\foreach \x/\edit in {-3.7/{0\to+1},3.7/{0\to-1}} {
+  \draw[outerband,thick,fill=white] (\x,-1.65) circle (2.4pt);
+  \node[above,outerband] at (\x,-1.55) {$\edit$};
+}
+\end{tikzpicture}
+\caption{Changes from the sign word $s$ to the integer maximizer. Filled circles mark erasures at nonroots, which have positive cost. Open circles mark zero-cost root assignments. The positions near each root are spread out for legibility.}
+\label{fig:repairs}
+\end{figure}
+
+\section{Localizing arbitrary ternary words}
+
+Let $u$ be a feasible ternary word with $M_3(u)\ge B-G$. Decompose each nonzero difference $u_x-s_x$ into unit edits $(x,e)$ with $e\in\{-1,1\}$ of the same sign as the difference. Reversing a nonzero sign takes two edits. Every edit satisfies $e q(x)\le 0$. All sums below are over these edits with multiplicity. The loss is
+\begin{equation}\label{eq:cost}
+ L=B-M_3(u)=\sum -e q(x)=\sum |q(x)|\le G.
+\end{equation}
+
+Write $x=ar+b$, with $ar$ the nearest of $-r,0,r$, and ties assigned to zero. In the central region $|x|\le r/2$, we have $b=x$ and $r^2-x^2\ge3r^2/4$. In either outer region, put $y=|x|$. Then $|q(x)|=y(y+r)|y-r|$ and $y(y+r)\ge3r^2/4$. In all cases
+\[
+ |q(x)|\ge\tfrac34 r^2|b| .
+\]
+It follows from \eqref{eq:cost} that, with $K=6h$,
+\begin{equation}\label{eq:budget}
+ \sum |b|\le K,\qquad \sum b^2\le K^2.
+\end{equation}
+Figure~\ref{fig:roots} shows the regions. Root edits have $b=0$, so this estimate leaves their signs free.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=3.1cm,y=1.1cm,font=\small]
+\fill[outerband!12] (-1.40,-1.32) rectangle (-.5,1.32);
+\fill[innerband!11] (-.5,-1.32) rectangle (.5,1.32);
+\fill[outerband!12] (.5,-1.32) rectangle (1.40,1.32);
+\draw[densely dashed,gray] (-.5,-1.32)--(-.5,1.32) (.5,-1.32)--(.5,1.32);
+\draw[->] (-1.48,0)--(1.51,0) node[right] {$x/r$};
+\draw[->] (0,-1.32)--(0,1.60) node[above] {$q(x)/r^3$};
+\draw[very thick,black!85,samples=100,domain=-1.40:1.40]
+  plot (\x,{\x*(\x*\x-1)});
+\node[below] at (-1,-.1) {$-1$};
+\node[below left] at (0,-.04) {$0$};
+\node[below right] at (1,-.08) {$1$};
+\foreach \x in {-1,0,1} {\fill (\x,0) circle (1.7pt);}
+\node[outerband] at (-.95,-1.59) {$a=-1$};
+\node[innerband] at (0,-1.59) {$a=0$};
+\node[outerband] at (.95,-1.59) {$a=1$};
+\end{tikzpicture}
+\caption{The normalized residual and its nearest-root regions. Inside the central region the sign of a nonroot edit agrees with the sign of its offset $b$. In the outer regions the signs are opposite. The absolute residual controls the distance to the nearest root.}
+\label{fig:roots}
+\end{figure}
+
+The first and second moments of $u-s$ give
+\begin{align*}
+ r\sum ae+\sum be&=-2d,\\
+ r\left(r\sum a^2e+2\sum abe\right)+\sum b^2e&=0 .
+\end{align*}
+In the first equation $|\sum be+2d|\le K+2h<r$. In the second $|\sum b^2e|\le K^2<r$. An integer multiple of $r$ with absolute value less than $r$ is zero. Apply this first to each equation as written, then to the second equation divided by $r$, using $|2\sum abe|\le2K<r$. We get
+\begin{equation}\label{eq:separated}
+ \sum ae=\sum a^2e=\sum abe=\sum b^2e=0,
+ \qquad \sum be=-2d .
+\end{equation}
+These identities apply to every competitive ternary word. With arbitrary real edits the small multiples of $r$ can be nonzero.
+
+\section{The sign of the defect selects the region}
+
+Set $C=\sum_{a=0}|b|$ and $U=\sum_{a\ne0}|b|$. When $b\ne0$, the sign rule in Figure~\ref{fig:roots} gives $be=|b|$ at the centre and $be=-|b|$ in the outer regions. At $b=0$ the identities are automatic. Hence $C-U=-2d$. Since $a^3=a$,
+\[
+ q(ar+b)=(3a^2-1)r^2b+3arb^2+b^3 .
+\]
+The leading loss is $r^2(C+2U)$. The remaining terms have total absolute value at most $(3r+K)K^2$, by \eqref{eq:budget}. The hypothesis implies $K<r$ and $4K^2<r$, so
+\begin{equation}\label{eq:rounding}
+ |L-r^2(C+2U)|<r^2 .
+\end{equation}
+The integer coefficient $C+2U$ therefore determines which region can contribute a positive distance. For $d=-h$ it equals $2h+3U$. If $U>0$, then $U\ge1$, and \eqref{eq:rounding} gives $L>2hr^2$, above the candidate's loss. For $d=h$ the coefficient is $4h+3C$. Positive $C$ gives $C\ge1$ and $L>4hr^2$, again above the candidate's loss. Thus $U=0$ on the negative branch and $C=0$ on the positive branch. Zero-cost edits at the roots are still possible at this point.
+
+\section{Concentration and equality}
+
+\paragraph{Negative defect.}
+Every nonroot edit is central and $C=2h$. Here $b=x$ and $e=\sgn b$. The equation $\sum b^2e=0$ makes the sum of squared distances equal on the two sides of zero. One side has total distance at most $h$, so its squared sum is at most $h^2$. The same bound holds on the other side. Every nonzero distance $t=|b|$ is therefore at most $h$. The loss is
+\[
+ L=2hr^2-\sum t^3\ge 2hr^2-h^2\sum t=2h(r^2-h^2).
+\]
+Equality requires $t=h$ for each nonroot edit. The common squared sum then requires one edit at each of $-h,h$.
+
+\paragraph{Positive defect.}
+Every nonroot edit is outer and $U=2h$. The equation $\sum abe=0$, together with $be=-|b|$, makes the total distance $h$ in each outer region. A nonroot edit with distance $t=|b|$ costs $2r^2t+3rt^2+t^3$ if it lies farther from zero than its root. If it lies closer to zero, it costs $2r^2t-3rt^2+t^3$. Thus an edit saves at most $f(t)=3rt^2-t^3$ from $2r^2t$, with equality only when it lies inward. For positive $v,w$ with $v+w\le h$,
+\[
+ f(v+w)-f(v)-f(w)=3vw(2r-v-w)>0.
+\]
+Combining the distances within each region shows that its total saving is at most $f(h)$. Equality requires a single inward edit. Thus $L\ge4hr^2-2f(h)=2h(r-h)(2r-h)$, with the nonroot edits at $-(r-h)$ and $r-h$ when equality holds.
+
+\paragraph{Uniqueness on the grid.}
+In either branch the lower bound on $L$ equals $G$. Any word with $L\le G$ thus has $L=G$, and its changes from $s$ are supported on $\{0,\pm r,\pm k\}$, with $k=h$ or $k=r-h$ according to the defect. To verify the remaining coefficients, subtract the candidate word and call the difference $v$. Its moments against $1,x,x^2,a,a^2$ are zero, by feasibility and \eqref{eq:separated}. The last two identities make the sum of $v$ in each outer region zero.
+
+When $k=h$, both $\pm k$ are central, so the two outer coefficients $v_{\pm r}$ vanish. The first and second moments then give $k(v_k-v_{-k})=0$ and $k^2(v_k+v_{-k})=0$. When $k=r-h$, each outer region holds two sites and $v_{\pm k}=-v_{\pm r}$. Now the first and second moments give $(r-k)(v_r-v_{-r})=0$ and $(r^2-k^2)(v_r+v_{-r})=0$. The coefficients at $\pm r$ and $\pm k$ vanish in either case. The zeroth moment gives $v_0=0$. This proves Theorem~\ref{thm:gap}.
+
+\section{Pell families and an exact example}
+
+Write $X=2m+1$ and $Y=r$. The defect equation is $X^2-8Y^2=1+8d$. Multiplication of $X+Y\sqrt8$ by $3+\sqrt8$, a unit of norm one, preserves the defect and sends $(m,r)$ to
+\[
+ (3m+4r+1,\ 2m+3r+1).
+\]
+Starting from a nonnegative seed with $r\le m$, this operation keeps $r\le m$ and increases $r$ strictly. Growing a generalized Pell orbit by a unit is classical. Both seeds below appear in Barbeau's treatment of near square triangular numbers \cite[Chapter~2, Exercise~1.2]{barbeau}. The orbit supplies arbitrarily large instances of Theorem~\ref{thm:gap} for each seeded nonzero defect.
+
+For example, the seed $(m,r)=(4,3)$ has $d=1$. Three steps give $(25,18)$, $(148,105)$, and $(865,612)$. At the last pair $T_{865}=374{,}545=612^2+1$ and $612>144$. The relaxed word makes its first-moment correction at $\pm612$, with weights $1/612$ at $-612$ and $-1/612$ at $612$. The ternary word erases the two weights at $\pm611$ and sets the weights at $-612,612$ to $1,-1$. The erasures contribute $2\cdot611$ to the first moment and the root assignments contribute $-2\cdot612$. The correction is $-2$, as required. The unique integer maximum is
+\[
+ B-G=140{,}283{,}582{,}482-1{,}494{,}506
+     =140{,}282{,}087{,}976.
+\]
+The negative seed $(2,2)$ has $d=-1$. Three steps give $(527,373)$, where the deletions are at $\pm1$ and the gap is $278{,}256$.
+
+\section{What the relaxation and symmetry already explain}
+
+\paragraph{Odd words.}
+Assume $u_{-i}=-u_i$ and put $n_i=1+u_i$ at $i=1,\ldots,m$. Then $\sum_i i n_i=T_m$, with $n_i\in\{0,1,2\}$. Maximizing $M_3$ amounts to maximizing the sum of cubed parts in a partition of $T_m$ with at most two copies of each part in $[1,m]$. Take two copies of each part $m,m-1,\ldots,r+1$. The total still to be assigned is $2T_r-T_m=r-d$. For $d=-h$ append $r,h$. For $d=h$ append $r-h$. In each case every sorted prefix before the last part uses the largest parts allowed by the cap, and every prefix from the last part onward already totals $T_m$. With zero padding, this partition majorizes every competitor. Strict convexity of the cube on nonnegative inputs gives uniqueness \cite[Theorem~1a]{mirsky}. This proves the same formulas within the odd class for $0<h<r$.
+
+Signed reflection $u_x\mapsto-u_{-x}$ preserves feasibility and the cubic objective. Averaging with that reflection can produce half-integer entries, so symmetry of the relaxation gives no reduction of the integer problem. The second moment is essential. For $d=-h$, erase $s_{2h}=-1$ and assign $-1$ to $u_0$. This word balances the zeroth and first moments and pays $2h(r^2-4h^2)$, which is $6h^3$ less than the optimum feasible loss. Its second moment is $4h^2$. The unrestricted argument rules out all competitive asymmetric repairs that also balance the second moment.
+
+\paragraph{Integer hull and duality.}
+Let $A u=(M_0(u),M_1(u),M_2(u))$ and $c u=M_3(u)$. For the set of ternary words $D=\{-1,0,1\}^{I_m}$, the attainable pairs $(Au,cu)$ have convex hull equal to the image of the real box $[-1,1]^{I_m}$ under the same linear map. Taking the upper boundary of that hull at $Au=0$ therefore returns $B$. For fixed multipliers, the Lagrangian maximizes an affine expression at each coordinate. This gives the same value on $\{-1,0,1\}$ as on $[-1,1]$. The residual in \eqref{eq:dual} attains the resulting dual minimum.
+
+In fact every equality word in the box agrees with $s$ off the roots. The three root weights are forced by the three moment equations, whose coefficient matrix is a Vandermonde matrix on $-r,0,r$. The relaxed optimizer is unique and fractional for $0<|d|<r$, so the integer optimum is strictly below $B$. The continuous slice has a strictly larger support value than its integer hull in direction $c$. General proximity bounds, such as the dimension-and-subdeterminant bound of Cook, Gerards, Schrijver, and Tardos \cite[Theorem~1]{cook}, bound the distance to an integer optimum. Here the residual supplies a bound on \emph{every} competitive word, and the separated moment equations determine the exposed integer maximizer.
+
+There is also an obstruction to using the usual integral-convex set hypothesis \cite[\S2.2]{murota}. On $I_4$, listed in increasing site order, consider the feasible words
+\[
+ (0,-1,1,1,0,-1,-1,1,0),\qquad
+ (-1,1,1,-1,1,-1,-1,1,0).
+\]
+Their midpoint is in the convex hull of feasible words. In its open unit neighborhood all integer coordinates are fixed except those at $-4$ and $0$. The fixed entries contribute $-2$ to the first moment, so $M_1=0$ would force the entry at $-4$ to be $-1/2$. The neighborhood contains no feasible integer word. Extending by zero gives the same witness for every $m\ge4$.
+
+The substitution $p_x=(1+u_x)/(2m+1)$ also expresses the problem as maximizing a third moment of a probability law on a finite lattice with prescribed first and second moments. Denuit, Lefèvre, and Mesfioui give an upper extremizer on at most three sites for their discrete third-order convex problem \cite[Property~4.1(c)]{denuit}. In our range it cannot satisfy $p_x\le2/(2m+1)$, since those three sites cannot carry unit mass. Even the real capacity constraint alone leaves $B$ as the optimum for $M_3$. Ternary feasibility also requires the masses to be multiples of $1/(2m+1)$.
+
+\paragraph{Equal power sums and spectral nulls.}
+The same word can be encoded as $P_u(z)=\sum_x u_x z^{x+m}$. Feasible words have a factor $(z-1)^3$, and $P_u'''(1)=M_3(u)$. Borwein and Mossinghoff study height-one polynomials with prescribed vanishing at $1$ and minimize the degree \cite{borwein}. Roth, Siegel, and Vardy study binary spectral-null words, including bounds on the first surviving moment at low orders and sign changes at order three \cite[\S III]{roth}. Their binary alphabet has no word of odd length with zero sum. Croot, Mao, and Yip study the existence of small subsets that agree through moment $k$ and disagree at $k+1$ \cite[Theorems~1.1--1.2]{croot}. At $k=2$ this is the discrepancy considered here, with a different objective. Niedbala Giraudin bounds the discrepancy of ideal equal-power-sum solutions via a diameter inequality and uses Pell families in sizes four through six \cite{giraudin}. At order two the ideal size is three. Our maximization allows arbitrary cardinalities and fixes a common interval.
+
+The result established here is the exact optimum and equality classification over all ternary words in a sufficient arithmetic window. The classical dual fit, odd-word majorization, and Pell recurrence explain different parts of the formula. The unrestricted classification uses the additional integer constraints in \eqref{eq:separated}. The comparison leaves priority open, and the proof leaves the smallest sufficient window open.
+
+\section{Scope of the Lean formalization}
+
+The sources are in \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/PellCubic}{\texttt{LeanProofs/Research/PellCubic}} and use Lean 4.36.0. The following declarations all use the namespace \texttt{PellCubic}.
+
+\begin{itemize}
+\item \texttt{exact\_integrality\_gap} in \texttt{Proof.lean} takes $m,r,h$ natural, $d$ integer, $r\le m$, $h>0$, $144h^2<r$, $d=-h$ or $d=h$, and $m(m+1)-2r^2=2d$. It proves attained integer and ordered-field optima, the exact difference in the field, and pointwise uniqueness of the integer maximizer on the grid. The theorem gives a relaxed maximizer. The relaxed uniqueness argument above is a separate consequence established in this text.
+\item The integer statement alone is \texttt{cubic\_extremum}. The formula for $B$ is \texttt{envelope\_closed} in \texttt{Grid.lean}.
+\item \texttt{unbounded\_cubic\_extrema} takes any seed with $r_0\le m_0$ satisfying the nonzero defect relation. For each natural bound $N$, it returns a grid with $r>N$ and a unique integer maximum of the stated value. The theorem leaves seed existence as a hypothesis.
+\end{itemize}
+
+The worked arithmetic, literature comparisons, and integer-hull observations are expository. The formal proofs of the relaxation and integer gap proceed by the residual and edit identities, with no dependence on real-analysis or integer-programming results.
+
+\begin{thebibliography}{10}
+\bibitem{barbeau}
+E. J. Barbeau.
+\emph{Pell's Equation}. Springer, 2003.
+\href{https://doi.org/10.1007/0-387-22602-8_2}{Chapter~2}.
+
+\bibitem{borwein}
+P. Borwein and M. J. Mossinghoff.
+Polynomials with height 1 and prescribed vanishing at 1.
+\emph{Experimental Mathematics} 9 (2000), 425--433.
+\href{https://www.cecm.sfu.ca/~pborwein/PAPERS/P153.pdf}{Author copy}.
+
+\bibitem{cook}
+W. Cook, A. M. H. Gerards, A. Schrijver, and E. Tardos.
+Sensitivity theorems in integer linear programming.
+\emph{Mathematical Programming} 34 (1986), 251--264.
+\href{https://www.math.uwaterloo.ca/~bico/papers/sensitivity.pdf}{Author copy}.
+
+\bibitem{croot}
+E. Croot, J. Mao, and C. H. Yip.
+The Prouhet--Tarry--Escott problem for subsets with small doubling in integral domains.
+Preprint, 2026. \href{https://arxiv.org/abs/2609.05061}{arXiv:2609.05061}.
+
+\bibitem{denuit}
+M. Denuit, C. Lefèvre, and M. Mesfioui.
+On $s$-convex stochastic extrema for arithmetic risks.
+\emph{Insurance: Mathematics and Economics} 25 (1999), 143--155.
+\href{https://oraprdnt.uqtr.uquebec.ca/portail/docs/GSC1691/F555772506_Denuit_Lefevre_Mesfioui_c_SAJ1999.pdf}{Author copy}.
+
+\bibitem{domich}
+P. Domich, J. Lawrence, and D. Shier.
+Generators for discrete polynomial $L_1$ approximation problems.
+\emph{Journal of Research of the National Bureau of Standards} 84 (1979), 455--488.
+\href{https://doi.org/10.6028/jres.084.023}{doi:10.6028/jres.084.023}.
+
+\bibitem{mirsky}
+L. Mirsky.
+Inequalities for certain classes of convex functions.
+\emph{Proceedings of the Edinburgh Mathematical Society} 11 (1959), 231--235.
+\href{https://doi.org/10.1017/S0013091500021969}{doi:10.1017/S0013091500021969}.
+
+\bibitem{murota}
+K. Murota and A. Tamura.
+Recent progress on integrally convex functions.
+\emph{Japan Journal of Industrial and Applied Mathematics} 40 (2023), 1445--1499.
+\href{https://arxiv.org/abs/2211.10912}{arXiv:2211.10912}.
+
+\bibitem{giraudin}
+D. Niedbala Giraudin.
+A Chebyshev bound for the constant in the Prouhet--Tarry--Escott problem.
+Preprint, 2026. \href{https://hexagonmath.org/pdf/2611.00618v1}{hexagon:2611.00618v1}.
+
+\bibitem{roth}
+R. M. Roth, P. H. Siegel, and A. Vardy.
+High-order spectral-null codes: constructions and bounds.
+\emph{IEEE Transactions on Information Theory} 40 (1994), 1826--1840.
+\href{https://cmrr-star.ucsd.edu/static/pubs/high_order.pdf}{Author copy}.
+\end{thebibliography}
+\end{document}
