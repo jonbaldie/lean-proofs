@@ -3,6 +3,8 @@ import LeanProofs.TripleMoves
 import LeanProofs.Results.PeakStencil.Proof
 import LeanProofs.Results.PeakStencil.Window
 import LeanProofs.Results.SparseEdits.Proof
+import LeanProofs.Results.SparseEdits.FourMoments
+import LeanProofs.Results.SparseEdits.ReflectionCriterion
 import LeanProofs.Results.TokenBins.Proof
 import LeanProofs.Results.TokenBins.Ring
 import LeanProofs.Results.EraserFork.GapCost

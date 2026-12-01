@@ -1,0 +1,321 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\sgn}{\operatorname{sgn}}
+\title{Reflection-symmetric support at the cap-two sparse moment threshold}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdftitle={Reflection-symmetric support at the cap-two sparse moment threshold},
+ pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $r\ge4$. Place nonzero integer weights of magnitude at most two on $r+2$
+ distinct rational sites and require the moments of degrees $0$ through $r-1$
+to vanish. If the sites are invariant under a reflection, such a configuration
+exists exactly at $r=4$. At that order, the weights on both sides of the center
+are determined up to sign, and the squares of the three radii form an arithmetic
+progression. The weight parity is not assumed: two polynomial tests for each
+pair of radii force it. The last possible higher order, $r=6$, is excluded by
+a rank-zero elliptic curve. Lean checks the weight parity theorem and the moment identity on squared
+radii. The Chebyshev and elliptic curve arguments are supplied here in
+ordinary mathematical form. The result does not exclude asymmetric supports.
+\end{abstract}
+
+\section{Problem and prior work}
+A moment checksum measures a weighted sum of changes. How few positions can
+change before several checksums all miss the change? We count a position
+once, even if its entry changes by two. For a finite set $X\subset\mathbb Q$ and weights $c_x\in\{-2,-1,1,2\}$, put
+$M_k=\sum_{x\in X} c_xx^k$. We say the first $r$ moments vanish if $M_k=0$ for
+$0\le k<r$. Translation and nonzero dilation preserve the vanishing conditions,
+by the binomial theorem. For a reflected support first subtract its center
+$(\min X+\max X)/2$, then clear all denominators by one positive dilation.
+This gives opposite integer pairs and leaves each weight unchanged.
+
+There are two classical ways to encode these constraints. After shifting an
+integer support to start at zero, the small-height polynomial
+$F(z)=\sum_{x\in X} c_x z^x$ is divisible by $(z-1)^r$. Its first $r$
+derivatives at one give falling-factorial sums, and the falling factorials
+form a triangular basis with leading coefficient one. Mattarei's Lemma~1
+and Theorem~3 \cite{mattarei} give the characteristic-zero term bound
+$|X|\ge r+1$ and describe the equality case without a height cap. The work of
+Borwein, Erd\H{o}lyi and K\'os \cite{bek} bounds the multiplicity in terms of
+degree and coefficient norms. A degree bound controls span after translation;
+it does not fix the number of occupied sites when the gaps can grow.
+
+Alternatively the positive and negative weights give the multiplicities of
+two disjoint Prouhet--Tarry--Escott multisets. The usual ideal problem minimizes
+entries per side, including repetitions, rather than the number of distinct
+sites after cancellation. See Coppersmith, Mossinghoff, Scheinerman and
+VanderKam \cite[Sections~1--2]{cmsv} for this convention and for symmetric
+ideal identities and their arithmetic obstructions. The six-site order-four
+construction is classical: one instance uses $1^2+7^2=2\cdot 5^2$. The
+four-square obstruction used below is also known \cite[Prop.~5]{gx}.
+Our contribution relative to these results is the implication from symmetry
+of the \emph{union} to weight parity, and the resulting all-orders
+classification. Neither symmetric multiplicities nor a bound on the gaps is
+an input. We make no claim of priority for the separate ingredients or beyond
+the sources compared here.
+
+\begin{theorem}[Reflection classification]\label{thm:classification}
+Let $r\ge4$ and let $X\subset\mathbb Q$ consist of $r+2$ distinct sites invariant
+under reflection. Assign to each site a weight in $\{-2,-1,1,2\}$. Then the
+first $r$ moments vanish if and only if, after centering the sites,
+\[
+ r=4,\qquad X=\{-c,-b,-a,a,b,c\},\qquad 0<a<b<c,\qquad a^2+c^2=2b^2,
+\]
+and the weights on $a,b,c$ are $(1,-2,1)$ up to a common sign, with equal
+weights on opposite sites. In every such configuration $M_4\ne0$ in the
+centered coordinate.
+\end{theorem}
+
+The scale $r+2$ is the first candidate: the term bound excludes fewer than
+$r+1$ sites, and Lemma~\ref{lem:minimal} below excludes $r+1$ over the rationals
+for $r\ge4$. The proof has three steps. Two low-degree tests force the weights on opposite
+sites either to agree everywhere or to disagree everywhere. A sign-change
+argument identifies the unique real node pattern at minimal support. Folding
+opposite pairs reaches that minimum, leaving just one arithmetic obstruction.
+
+\section{Weight parity without a symmetry hypothesis on the weights}
+\begin{lemma}[Reflection rigidity]\label{lem:rigid}
+Suppose $X=-X$, $|X|=r+2$, and $X$ contains three positive sites. If the first
+$r$ moments vanish and all weights have magnitude one or two, either
+$c_{-x}=c_x$ for every positive site, or $c_{-x}=-c_x$ for every positive site.
+\end{lemma}
+\begin{proof}
+For positive radii $p,q$ with $p\ne q$, remove their four sites. Let $P(t)$ be
+the monic product of $t-x$ over the sites left. The remaining set is symmetric,
+so $P(-t)=\epsilon P(t)$ with $\epsilon=(-1)^{|X|}$. Its degree is $r-2$, and
+neither $P(p)$ nor $P(q)$ vanishes. Set
+\[
+ S_x=c_x+\epsilon c_{-x},\qquad D_x=c_x-\epsilon c_{-x}.
+\]
+The $P$ and $tP$ moment tests give
+$S_pP(p)+S_qP(q)=0$ and $pD_pP(p)+qD_qP(q)=0$. Eliminating the two nonzero
+polynomial values yields
+\begin{equation}\label{eq:pair}
+ pD_pS_q=qD_qS_p.
+\end{equation}
+If one $S_p$ is zero, $D_p\ne0$ because $c_p\ne0$. Equation~\eqref{eq:pair}
+then makes all $S_x$ zero. A zero $D_p$ similarly makes all $D_x$ zero. If
+neither projection vanishes at any radius, the magnitudes of the two weights
+in every pair differ, so $|D_x/S_x|$ is either $1/3$ or $3$. Equation~\eqref{eq:pair}
+makes $xD_x/S_x$ independent of $x$. Its absolute value can give at most two
+positive radii. The third radius rules this out.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.14cm,y=1cm]
+  \draw[->] (-5.4,0)--(5.4,0);
+  \draw (0,-.09)--(0,.09) node[below=5pt] {$0$};
+  \foreach \x/\lbl in {-4.7/{-q},-1.4/{-p},1.4/p,4.7/q}
+    \fill (\x,0) circle (2.6pt) node[above=4pt] {$\lbl$};
+  \foreach \x in {-3,3}
+    \draw[fill=white] (\x,0) circle (2.8pt) node[below=5pt] {root of $P$};
+\end{tikzpicture}
+\caption{In the two polynomial tests only the four filled sites contribute.
+The open sites, and the center if occupied, are roots of $P$.}
+\end{figure}
+
+\section{The minimal-support case}
+\begin{lemma}[Chebyshev nodes at minimal support]\label{lem:minimal}
+Suppose $s\ge2$ and $s+1$ distinct real sites carry cap-two weights whose first
+$s$ moments vanish. Normalize the extreme sites to $-1$ and $1$. The interior
+sites are the zeros of $U_{s-1}$, the Chebyshev polynomial of the second kind.
+The weights, in increasing order, are alternating with magnitude one at the
+endpoints and two elsewhere. In particular such a configuration has no
+all-rational realization for $s\ge4$.
+\end{lemma}
+\begin{proof}
+Between consecutive sites $x_i<x_{i+1}$ put $G(t)=\sum_{j\le i}c_{x_j}$.
+Moment zero makes the cumulative sum zero beyond the last site. Integration
+on each interval and telescoping give
+$\int G(t)t^j\,dt=-M_{j+1}/(j+1)$ for $0\le j\le s-2$.
+There must be at least $s-1$ sign changes in the ordered nonzero intervals.
+Otherwise place one simple root between each successive pair of opposite
+signs, possibly at their shared endpoint. The polynomial with these roots
+has degree at most $s-2$ and can be signed so its product with $G$ is
+nonnegative and positive on an interval. This contradicts orthogonality.
+This sign-test argument is the elementary polynomial instance of the
+$L^1$ moment setting of Hobby and Rice \cite{hobbyrice}.
+
+If $m$ of the $s$ intervals have nonzero levels, they can change sign at
+most $m-1\le s-1$ times. Equality is forced in both inequalities: no level
+is zero and the signs alternate at every interior site. Consecutive levels are integers differing by at most two, so they
+are $1$ and $-1$. Their jumps give the asserted weights.
+
+After normalization, let $P$ be the monic polynomial with the interior sites
+as roots. On $(-1,1)$ away from those roots, $\sgn P=\pm G$. The sign of the monic normalization
+$Q$ of $U_{s-1}$ is also orthogonal on $[-1,1]$ to polynomials of degree at most
+$s-2$. To see this use $t=\cos\theta$ and
+$U_{s-1}(\cos\theta)=\sin(s\theta)/\sin\theta$. The expression
+$\sin\theta\,q(\cos\theta)$ is a linear combination of $\sin(j\theta)$ for
+$1\le j<s$ when $\deg q\le s-2$, by the sine addition formula. On a full
+period, $\sgn\sin(s\theta)$ has zero inner product with each such sine,
+by translation by $2\pi/s$ and summing the resulting roots of unity. The
+product is even on $[-\pi,\pi]$, so the inner products on $[0,\pi]$ vanish.
+Since $P-Q$ has degree at most $s-2$,
+\[
+ \int_{-1}^1 (\sgn P-\sgn Q)(P-Q)\,dt=0.
+\]
+The integrand is nonnegative and strictly positive wherever the signs
+disagree off their roots. Each polynomial has simple roots, so their shared
+sign changes identify the roots. In particular $\cos(\pi/s)$ is an interior
+site. Twice that number is a sum of roots of unity and is an algebraic
+integer. For $s\ge4$ it lies strictly between $1$ and $2$, so it cannot be
+rational.
+\end{proof}
+
+\section{Folding the support}
+For any configuration in Theorem~\ref{thm:classification}, $M_r\ne0$ by
+Lemma~\ref{lem:minimal} applied with $s=r+1$. There are at least three opposite pairs. By Lemma~\ref{lem:rigid} they
+have a common parity $\delta$. This extends to the entire support: if zero
+is occupied, the antisymmetric choice would leave $M_0=c_0\ne0$.
+Reflecting the sum for $M_r$ gives $M_r=\delta(-1)^r M_r$, so
+$\delta=(-1)^r$. For odd $r$, the odd support size forces an occupied
+center and hence $\delta=1$, a contradiction. Thus $r$ is even, the center
+is absent and the weights are symmetric.
+
+Write $r=2s$ and denote the positive sites by $0<a_0<\cdots<a_s$. Pairing the
+sites in $M_{2j}$ gives
+\[
+ M_{2j}=2\sum_{i=0}^s c_{a_i}(a_i^2)^j.
+\]
+The odd moments vanish automatically. The squared sites therefore satisfy the
+cap-two minimal-support problem of order $s$. Lemma~\ref{lem:minimal} leaves
+only $s=2$ and $s=3$. For $s=2$ it gives the stated progression of three squares
+and the stated weights. Conversely those weights and the progression make
+all required moments vanish. For $s=3$ the two interior Chebyshev nodes are
+$-1/2$ and $1/2$. The four squared radii would have the form
+\begin{equation}\label{eq:squares}
+ A,\quad A+D,\quad A+3D,\quad A+4D,\qquad A,D>0.
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=2.35cm,y=.84cm]
+  \foreach \i/\a/\b/\w in {1/1/1/1,2/5/25/{-2},3/7/49/1}{
+    \node (n\i) at (\i-.26,1.65) {$-\a$};
+    \node (p\i) at (\i+.26,1.65) {$\a$};
+    \node[draw,rounded corners=2pt,inner sep=3pt] (s\i) at (\i,0) {$\b$};
+    \draw[->] (n\i)--(s\i); \draw[->] (p\i)--(s\i);
+    \node at (\i,-.85) {$\w$};
+  }
+  \node[anchor=east] at (.48,1.65) {site $x$};
+  \node[anchor=east] at (.48,0) {site $x^2$};
+  \node[anchor=east] at (.48,-.85) {folded weight};
+\end{tikzpicture}
+\caption{The six-site witness, folded. Each even moment is twice the
+corresponding folded moment. The first two folded sums vanish:
+$1-2+1=0$ and $1-2\cdot25+49=0$. The next does not.}\label{fig:fold}
+\end{figure}
+
+\begin{lemma}[The four-square obstruction]\label{lem:ell}
+The four numbers in \eqref{eq:squares} cannot all be rational squares.
+\end{lemma}
+\begin{proof}
+This is the index set $\{0,1,3,4\}$ of Gonz\'alez-Jim\'enez and Xarles
+\cite[Prop.~5]{gx}: clearing the denominators of the four square roots
+turns a rational example into an integer one. For completeness we give a
+descent directly on a curve receiving any putative example.
+Divide by the square $A$ and set $t=D/A>0$. If $1+t$, $1+3t$ and $1+4t$
+are squares, their product is a square. With $x=12t+4$ and $y$ equal to twelve
+times the product of their square roots, this gives a rational point with
+$x>4$ on
+\[
+ E:\quad y^2=x(x-1)(x+8).
+\]
+The rank is zero and the torsion has order eight, in agreement with the
+LMFDB entry $48.\mathrm{a}3$ \cite{lmfdb} (its model uses $X=x+2$). Here is a descent showing
+both claims without using that table. Use the standard 2-isogeny descent
+\cite[Chapter~III]{silvermantate} for $y^2=x(x^2+a x+b)$. The image of the
+square-class map (class of $x$ for $x\ne0$, and class of $b$ at $(0,0)$) is
+a subgroup represented by signed squarefree divisors $d$ of $b$. A nonzero
+$x$ in such a class gives coprime integers $u,v$ and an integer $n$ satisfying
+$n^2=d u^4+a u^2 v^2+(b/d)v^4$. The 2-isogenous curve has parameters
+$-2a,a^2-4b$. The product of the two square-class image sizes is $2^{\mathrm{rank}(E)+2}$.
+
+For $E$, $a=7$, $b=-8$ and the candidate classes are $1,-1,2,-2$.
+The class $-2$ is in the image by $(0,0)$. Exclude $2$ with
+$n^2=2u^4+7u^2v^2-4v^4$. For $u$ odd, the right side is $5$ modulo $8$
+if $v$ is odd and is $2$ or $6$ if $v$ is even. For $u$ even, $v$ is odd
+and the right side is $8$ or $12$ modulo $16$. None are squares.
+If $-1$ were in the image, its product with $-2$ would give the excluded
+class $2$. Thus only $1,-2$ remain. On the isogenous curve
+$y^2=x((x-7)^2+32)$, the $x$-coordinate is nonnegative and $b'=81$.
+Only the classes $1,3$ can occur, so the descent formula forces rank zero.
+
+At the good primes $5$ and $7$, direct point counts give eight points each
+(including the point at infinity). Reduction injects the prime-to-$p$
+torsion at each good prime $p$. Reduction at 5 bounds every primary part
+except the 5-part, and reduction at 7 excludes that part as well. Hence the
+torsion order divides eight.
+The points at infinity and $(0,0),(1,0),(-8,0),(4,\pm12),(-2,\pm6)$ already
+give eight rational points. None has $x>4$.
+\end{proof}
+
+Lemma~\ref{lem:ell} finishes the exclusion of $s=3$ and the proof of
+Theorem~\ref{thm:classification}. There are infinitely many order-four
+examples even up to affine equivalence of the support. For any integer
+$u\ge3$ take
+\[
+ (a,b,c)=(u^2-2u-1,\ u^2+1,\ u^2+2u-1).
+\]
+The three radii are positive and increasing, and $a^2+c^2=2b^2$. The ratio
+$a/b=1-2(u+1)/(u^2+1)$ strictly increases for $u\ge3$ and is invariant
+under equivalence of centered supports by translation and scaling.
+
+\section{Verification boundary and the unrestricted question}
+The Lean declaration \texttt{cap\_two\_reflection\_rigidity} checks
+Lemma~\ref{lem:rigid} over integer sites. It uses a duplicate-free list of
+sites, a weight function, the explicit cap on the list, all moments below
+$r$, and three distinct positive radii. The integer version implies the
+rational one by clearing denominators. The declaration
+\texttt{symmetric\_moments\_iff\_folded} checks the equivalence of $2s$ moments
+on an equally weighted paired list and $s$ moments on its squared radii.
+Neither the real-node lemma, the elliptic descent, the rational affine
+normalization nor the full if-and-only-if classification is a Lean declaration.
+
+Two unrestricted integer results remain separate. On three ordered sites
+\texttt{invisible\_iff} proves that $M_0=M_1=0$ exactly for an arithmetic
+progression with weights $\pm(1,-2,1)$. At order four,
+\texttt{four\_moments\_minimum\_support} gives a universal lower bound of six
+on nonempty supports and a witness at equality, with no reflection hypothesis.
+Its sites $(0,1,3,4,6,7)$ map to the pairs of Figure~\ref{fig:fold} under
+$x\mapsto2x-7$; negating all weights gives the sign convention in the figure.
+This bound does not say that every minimizer has reflection symmetry.
+
+The reflection theorem does not decide the first asymmetric case. In
+particular it rules out reflection symmetry for a putative seven-site
+order-five configuration but neither constructs nor excludes that
+configuration. The companion research notes record an arithmetic sieve
+that does not require reflection.
+
+\begin{thebibliography}{9}
+\bibitem{mattarei} S. Mattarei. Root multiplicities and number of nonzero
+coefficients of a polynomial. \emph{J. Algebra Appl.} 6(3), 2007, 469--475.
+\href{https://doi.org/10.1142/S0219498807002338}{doi:10.1142/S0219498807002338}.
+\bibitem{bek} P. Borwein, T. Erd\H{o}lyi, and G. K\'os. The multiplicity of
+the zero at 1 of polynomials with constrained coefficients.
+\emph{Acta Arith.} 159(4), 2013, 387--395.
+\href{https://doi.org/10.4064/aa159-4-7}{doi:10.4064/aa159-4-7}.
+\bibitem{cmsv} D. Coppersmith, M. J. Mossinghoff, D. Scheinerman, and
+J. M. VanderKam. Ideal solutions in the Prouhet--Tarry--Escott problem.
+\emph{Math. Comp.} \href{https://doi.org/10.1090/mcom/3917}{doi:10.1090/mcom/3917}.
+\bibitem{hobbyrice} C. R. Hobby and J. R. Rice. A moment problem in $L_1$
+approximation. \emph{Proc. Amer. Math. Soc.} 16(4), 1965, 665--670.
+\href{https://doi.org/10.1090/S0002-9939-1965-0178292-5}{doi:10.1090/S0002-9939-1965-0178292-5}.
+\bibitem{silvermantate} J. H. Silverman and J. T. Tate.
+\emph{Rational Points on Elliptic Curves}. 2nd ed., Springer, 2015.
+\bibitem{gx} E. Gonz\'alez-Jim\'enez and X. Xarles. On a conjecture of
+Rudin on squares in arithmetic progressions. \emph{LMS J. Comput. Math.}
+17 (2014), 58--76. \href{https://doi.org/10.1112/S1461157013000259}{doi:10.1112/S1461157013000259}.
+\bibitem{lmfdb} The LMFDB Collaboration. Elliptic curve
+\href{https://www.lmfdb.org/EllipticCurve/Q/48/a/3}{48.a3}.
+\end{thebibliography}
+\end{document}
