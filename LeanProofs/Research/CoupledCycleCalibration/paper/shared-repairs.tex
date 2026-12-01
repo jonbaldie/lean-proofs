@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\net}{\mathop{\mathrm{net}}}
+\tikzset{vertex/.style={draw,rounded corners,minimum width=8mm,minimum height=6.5mm},
+  edge/.style={-{Latex[length=2mm]},thick},gain/.style={edge,blue!65!black},
+  arcnote/.style={fill=white,inner sep=1pt,font=\small}}
+\title{Shared repairs for cycle calibration\\Binary complexity and an exact precision spectrum}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs},colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A residual repair that acts on two cyclic recurrences ties their closure equations together. With unit gain at both endpoints, binary calibration reduces to integral flow after eliminating the common slope. Gain two makes the binary problem strongly NP-complete even on three-layer acyclic repair graphs with length-two vertex tracks and residuals in $\{-1,0,1\}$. A different family with one undirected circuit gives an exact precision obstruction. For $k$ relays it admits repair amounts on the grid $d^{-1}\Z$ exactly when $2^{k+1}-1$ divides $d$, with the slope still chosen over the integers. This is within a constant factor of a general $2^{|V|}$ upper bound on the least feasible denominator. Lean 4 checks the recurrence-to-network bridge, the binary matching equivalence, the exact denominator spectrum, and a half-grid example. The complexity classification and the upper bound are proved on paper.
+\end{abstract}
+
+\section{From closing a recurrence to balancing shared repairs}
+Suppose a collection of sampled tracks is to return to its start with a common initial slope. Track $u$ has length $n_u\ge2$ and a residual list $r_u=(r_{u,0},\ldots,r_{u,n_u-1})$ of integers. A path $x$ at slope $v$ on a single track starts at $x_0=0$ and $x_1=v$. It obeys
+\[
+ x_{i+2}-2x_{i+1}+x_i=r_i\quad(0\le i<n).
+\]
+Closure means $(x_n,x_{n+1})=(0,v)$. This convention fixes both the position and the first difference at the seam. Let $S_j=\sum_{i<j}r_i$ and $M_j=\sum_{i<j}i r_i$. Summing first differences gives
+\[
+ x_{j+1}-x_j=v+S_j,\qquad x_j=jv+(j-1)S_j-M_j.
+\]
+These formulas also construct a path for each $v$. Hence closure is equivalent to $S_n=0$ and $nv=M_n$, for every fixed $v$. A transfer of amount $t$ replaces $(r_0,r_1)$ by $(r_0-t,r_1+t)$ and changes $M_n$ by $t$ without changing $S_n$. This is why the seam transfer gives a scalar model of repairs rather than a new path search at every vertex.
+
+If transfers have independent bounds, each track cuts out an interval of integer slopes, and feasibility is an interval intersection. Instead, put the tracks at the vertices of a finite directed repair graph. An arc $e$ from $u$ to $w$ chooses one amount $q_e$, contributes $-q_e$ to the transfer at $u$, and contributes $g_e q_e$ at $w$. An arc's two effects cannot be chosen independently. Every capacity is one. In the binary problem $q_e\in\{0,1\}$; on grid $d$ it lies in $[0,1]\cap d^{-1}\Z$ for an integer $d>0$. In both problems the shared slope is an \emph{unknown integer}. Write $M_u=M_{n_u}$ and
+\[
+ \net_u(q)=\sum_{e:\,\mathrm{head}(e)=u}g_e q_e-\sum_{e:\,\mathrm{tail}(e)=u}q_e.
+\]
+For any such $q,v$, all tracks close if and only if their original sums are zero and
+\begin{equation}\label{eq:network}
+ n_u v=M_u+\net_u(q)\qquad(u\in V).
+\end{equation}
+On grid $d$, multiplying the residuals, repairs, and path by $d$ gives integer data and a path of slope $dv$. Conversely the integer path divided by $d$ solves the grid problem. The slope restriction matters: we are not approximating a model in which $v$ is an arbitrary real variable.
+
+\section{Unit gain versus a three-layer matching reduction}
+\begin{theorem}[Binary calibration]\label{thm:hardness}
+If every gain is one, binary feasibility is decidable in polynomial time. Allowing gains in $\{1,2\}$ makes it strongly NP-complete even for three-layer directed acyclic graphs, with gain two only on first-to-second-layer arcs. In the hard instances, $n_u=2$ and $M_u\in\{-1,0,1\}$ at every vertex.
+\end{theorem}
+\begin{proof}
+First reject unbalanced tracks and accept the empty graph. At unit gain, summing \eqref{eq:network} cancels every occurrence of $q_e$. The only possible slope is $(\sum_u M_u)/(\sum_u n_u)$. Reject a noninteger quotient. At that slope, set $b_u=n_u v-M_u$. With demands $b_u$ summing to zero, add a supersource feeding vertex $u$ with capacity $-b_u$ if $b_u<0$, and an arc to a supersink with capacity $b_u$ if $b_u>0$. At each original vertex, ordinary flow conservation recovers \eqref{eq:network} when these added arcs are saturated. A maximum flow saturates them all exactly when its value is $\sum_{b_u>0}b_u$. Integer capacities give an integral maximum flow, including binary choices on the original arcs \cite{ford,edmonds}.
+
+For hardness, take perfect three-dimensional matching on disjoint nonempty equal-size sets $X,Y,Z$ and allowed triples $T\subseteq X\times Y\times Z$ \cite{karp}. The first layer is $X$, the second contains one vertex for each $h=(x,y,z)\in T$, and the third is $Y\sqcup Z$. Add a gain-two arc $x\to h$ of amount $a_h$ and gain-one arcs $h\to y$ and $h\to z$ of amounts $b_h,c_h$. Give the first layer moment $1$, the second moment $0$, and the third moment $-1$. Realize a moment $M$ by the length-two residual pair $(-M,M)$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[vertex] (x) at (0,0) {$x$};
+  \node[vertex] (h) at (3,0) {$h$};
+  \node[vertex] (y) at (6,.7) {$y$};
+  \node[vertex] (z) at (6,-.7) {$z$};
+  \draw[gain] (x) -- node[arcnote,above] {$a_h$, gain $2$} (h);
+  \draw[edge] (h) -- node[arcnote,above,sloped] {$b_h$, gain $1$} (y);
+  \draw[edge] (h) -- node[arcnote,below,sloped] {$c_h$, gain $1$} (z);
+  \node[below=3mm of x] {$M_x=1$};
+  \node[below=3mm of h] {$M_h=0$};
+  \node[right=2mm of y] {$M_y=-1$};
+  \node[right=2mm of z] {$M_z=-1$};
+\end{tikzpicture}
+\caption{The three arcs for one allowed triple. Element vertices are shared across all triples incident to them. At slope zero the middle vertex imposes $2a_h=b_h+c_h$, which copies the incoming choice onto both outputs for binary amounts.}
+\label{fig:triple}
+\end{figure}
+
+Equation \eqref{eq:network} at any first-layer vertex gives $2v\le1$, since all outgoing amounts are nonnegative. At any third-layer vertex it gives $2v\ge-1$. Thus $v=0$; the reduction does not prescribe a slope. At a triple, $2a_h=b_h+c_h$ implies either all three amounts are zero or all are one. Each element equation says its incident choices sum to one. Therefore the matching indicator lifts to all three arms, and every feasible binary assignment comes from exactly one such indicator. This is a correspondence of repair assignments, not of unrestricted path functions beyond their checked prefixes.
+
+The graph and residual data have size linear in the matching instance. All numerical parameters in the output are bounded constants, so the reduction is strong. Membership in NP uses the arc bits and the shared slope as a certificate. For nonempty input any one vertex equation determines the slope and bounds its bit length by that of the listed moments, gains, and arc degrees. Checking all sums and moment equations is polynomial; paths themselves need not be in the certificate.
+\end{proof}
+
+\paragraph{A half-grid false positive.}
+Take the four even-parity triples $000,011,101,110$. Each of the six element vertices sees two of these triples. Setting all arc amounts to $1/2$ closes every track at $v=0$. No two triples are complementary, so they cannot cover all six elements with a matching. This example does not use the false converse to the binary copying rule: with fractional choices, $2a_h=b_h+c_h$ does not force equality of the arms. In fact every fractionally feasible instance from the reduction has a half-grid solution. Replace each $a_h$ by $f_h=2a_h$. At slope zero, this is ordinary flow with supply two at each $x$, demand one at each $y,z$, capacity two on each input and one on each output. An integral solution in those coordinates has $a_h\in\{0,1/2,1\}$. The next construction addresses a different class where this rescaling no longer works.
+
+\section{Exact denominators with one undirected circuit}
+For $k\ge0$, use a source $s$, $k$ relays, a join $j$, and sinks $t_0,t_1$. A chain of $k+1$ gain-two arcs runs from $s$ to $j$. A gain-one bypass runs directly from $s$ to $j$, and two gain-one discharges run from $j$ to the sinks. Every track has length two and residual pair $(-M,M)$, where $M_s=1$, $M_{t_i}=-1$, and all other moments are zero.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.16cm,y=1cm]
+  \node[vertex] (s) at (0,0) {$s$};
+  \node[vertex] (p) at (1.7,1.05) {$r_1$};
+  \node[vertex] (r) at (4.6,1.05) {$r_2$};
+  \node[vertex] (j) at (6.3,0) {$j$};
+  \node[vertex] (t0) at (8,.62) {$t_0$};
+  \node[vertex] (t1) at (8,-.62) {$t_1$};
+  \draw[gain] (s) -- node[arcnote,above,sloped] {$a_0$} (p);
+  \draw[gain] (p) -- node[arcnote,above] {$a_1$} (r);
+  \draw[gain] (r) -- node[arcnote,above,sloped] {$a_2$} (j);
+  \draw[edge] (s) -- node[arcnote,below] {$b$} (j);
+  \draw[edge] (j) -- node[arcnote,above,sloped] {$c_0$} (t0);
+  \draw[edge] (j) -- node[arcnote,below,sloped] {$c_1$} (t1);
+\end{tikzpicture}
+\caption{The precision family with two relays. Blue upper arcs have gain two; black arcs have gain one. At slope zero each discharge must use its full unit capacity. The source sends one unit but the join must send two. Only the upper path generates the extra unit.}
+\label{fig:cascade}
+\end{figure}
+
+\begin{theorem}[Exact precision spectrum]\label{thm:precision}
+For the graph with $k$ relays, write $D_k=2^{k+1}-1$. For every integer $d>0$, there are closing grid-$d$ repairs at a common integer slope if and only if $D_k\mid d$. Every solution has slope zero and the same repair amounts. For $k\ge1$ the graph is simple and acyclic, with $k+4$ vertices and exactly one cycle in its underlying undirected graph.
+\end{theorem}
+\begin{proof}
+As in the matching construction, the source and either sink force the integer slope to zero. In the following equations the amounts are unscaled fractions, so capacity is one. Write $a_i$ for chain arc $i$ ($0\le i\le k$), $b$ for the bypass, and $c_0,c_1$ for discharges. The source gives $b=1-a_0$. Each relay gives $a_{i+1}=2a_i$, and the sinks give $c_0=c_1=1$. The join then requires
+\[
+ b+2a_k=c_0+c_1=2\qquad\Longleftrightarrow\qquad (2^{k+1}-1)a_0=1.
+\]
+Consequently $a_i=2^i/D_k$ and $b=1-1/D_k$. These satisfy the unit capacities because $2^k\le D_k$. The first amount belongs to the grid precisely when $D_k\mid d$. In that case all the displayed coordinates belong to the grid, and \eqref{eq:network} constructs closing paths. There is no second solution on a different grid that can evade the first-coordinate obstruction.
+\end{proof}
+
+For example, with two relays the three chain amounts are $1/7,2/7,4/7$ and the bypass carries $6/7$. Their gain-adjusted arrival at the join is $8/7+6/7=2$. Both discharges carry one, so the repaired moment is zero at each vertex. On grid six, the join equation would require the integer numerator of the first amount to satisfy $7a=6$.
+
+\begin{proposition}[Worst-case precision at a fixed integral slope]\label{prop:upper}
+For gains in $\{1,2\}$ and unit capacities, if a real repair vector closes every track at a given integer slope on an $N$-vertex graph, some repair vector on a grid $d\le2^N$ closes at that same slope. Thus the worst-case least feasible grid denominator, when the integer slope may be chosen, grows as $\Theta(2^N)$.
+\end{proposition}
+\begin{proof}
+Fix the slope. Intersect the unit box with $Aq=b$, where each column of $A$ has $-1$ at the tail and $g_e$ at the head (a loop combines these entries), and $b$ is integral. At a vertex of this nonempty bounded polytope, let $F$ be the coordinates strictly between their box bounds. The columns in $F$ are independent, since a nonzero kernel vector on $F$ gives two opposite sufficiently small feasible perturbations. Fix the other coordinates (all integral), then choose $m=|F|$ independent rows on those columns to obtain a nonsingular $m\times m$ system with integral right-hand side. Cramer's rule gives a common denominator $|\det B|$ for its matrix $B$; if $m=0$, take one.
+
+For such a submatrix, repeatedly expand along any row or column with only one nonzero entry. Each pivot factor has absolute value at most two; nonsingularity rules out zero rows or columns. In a remaining square block every row and column has at least two nonzero entries. Since columns have at most two, every row and column has exactly two. The bipartite support of the block (rows on one side, columns on the other) is a disjoint union of even cycles. A cycle on $\ell$ columns has two determinant terms. Switching between them changes permutation sign by $(-1)^{\ell-1}$ and entry-product sign by $(-1)^\ell$, since each column switches between a positive and a negative entry. The terms subtract, so the absolute determinant of this component is at most $2^\ell$. Multiplying pivot and cycle bounds gives $|\det B|\le2^m\le2^N$. Theorem~\ref{thm:precision} furnishes $2^{N-3}-1$ for every $N\ge5$, and the slope is forced there. This gives the claimed order even if the slope is not fixed in advance.
+\end{proof}
+
+\section{Relation to generalized flows and checked scope}
+The one-track arithmetic is classical in substance. For a simple cycle of length at least three, the closed second-difference map is the negative graph Laplacian up to rotation. The critical-group index is the cycle length by the matrix-tree theorem \cite[Theorem~7.3]{biggs}. The moment modulo that length is onto on zero-sum residuals (take the difference of the coordinate vectors at indices 1 and 0). The Laplacian image lies in its kernel and has the same index. Our recurrence argument adds the fixed-slope equation directly and also handles tracks of length two. Neither the critical-group obstruction nor the independent interval intersection is a novelty claim.
+
+Equation~\eqref{eq:network} at fixed slope is a generalized flow balance, not a new flow model. Jewell \cite{jewell} uses multiplicative branch gains; Sarin and Ram \cite[\S1]{sarin} give the integer-constrained formulation. Glover and Mulvey \cite{glover} already show a network formulation of general zero-one integer programs. Their result is not a claim about closing these recurrences with an unprescribed common slope or about the three layers, lengths and gains in Theorem~\ref{thm:hardness}. The continuous-flow algorithms of Goldberg, Plotkin and Tardos \cite{goldberg} and Olver and V\'egh \cite[\S2]{olver} address continuous flow, so their guarantees do not imply binary feasibility. Products of gains along cycles are standard \cite[\S2]{goldberg}. The precision construction uses the same mechanism: going forward along the chain and backward along the bypass gives gain $2^{k+1}$, although the original directed graph has no directed cycles. The contributions here are the restriction-preserving calibration correspondence, the exact all-grid spectrum of a small calibration family, and the resulting sharp exponential order for this gain alphabet. We make no priority claim about these ingredients in general network optimization.
+
+\newpage
+\paragraph{What Lean checks.}
+The formalization encodes grid amounts by integer numerators and runs \texttt{Fits} at slope $dv$. In the \texttt{CoupledCycleCalibration} namespace:
+\begin{itemize}
+\item \texttt{SharedRepairs.shared\_path\_bridge} eliminates the paths for every fixed slope and signed net seam transfer.
+\item \texttt{Matching.feasible\_binary\_iff} checks the correspondence of repair assignments on the explicit three-layer arc list, with one source and one left sink supplied. Its existential form is \texttt{Matching.closes\_iff\_perfect\_matching}. The two \texttt{even\_parity} theorems check the half-grid example.
+\item \texttt{Precision.precision\_spectrum} checks the equivalence at every positive grid denominator. The companion theorem \texttt{Precision.}\allowbreak\texttt{coordinates\_of\_closure} determines the slope and the arc amounts from the chain's incidence equations and \texttt{Fits}.
+\end{itemize}
+Lean does not formalize a complexity class, max flow, paths over the reals, or Proposition~\ref{prop:upper}.
+
+\begin{thebibliography}{10}
+\small\raggedright
+\bibitem{biggs} N.~L. Biggs. Chip-firing and the critical group of a graph. \emph{J. Algebraic Combin.}, 9:25--45, 1999. \href{https://doi.org/10.1023/A:1018611014097}{doi:10.1023/A:1018611014097}.
+\bibitem{edmonds} J. Edmonds and R.~M. Karp. Theoretical improvements in algorithmic efficiency for network flow problems. \emph{J. ACM}, 19:248--264, 1972. \href{https://doi.org/10.1145/321694.321699}{doi:10.1145/321694.321699}.
+\bibitem{ford} L.~R. Ford Jr. and D.~R. Fulkerson. Maximal flow through a network. \emph{Canad. J. Math.}, 8:399--404, 1956. \href{https://doi.org/10.4153/CJM-1956-045-5}{doi:10.4153/CJM-1956-045-5}.
+\bibitem{glover} F. Glover and J.~M. Mulvey. Equivalence of the 0--1 integer programming problem to discrete generalized and pure networks. \emph{Oper. Res.}, 28:829--835, 1980. \href{https://doi.org/10.1287/opre.28.3.829}{doi:10.1287/opre.28.3.829}.
+\bibitem{goldberg} A.~V. Goldberg, S.~A. Plotkin, and E. Tardos. Combinatorial algorithms for the generalized circulation problem. \emph{Math. Oper. Res.}, 16:351--381, 1991. \href{https://doi.org/10.1287/moor.16.2.351}{doi:10.1287/moor.16.2.351}.
+\bibitem{jewell} W.~S. Jewell. Optimal flow through networks with gains. \emph{Oper. Res.}, 10:476--499, 1962. \href{https://doi.org/10.1287/opre.10.4.476}{doi:10.1287/opre.10.4.476}.
+\bibitem{karp} R.~M. Karp. Reducibility among combinatorial problems. In \emph{Complexity of Computer Computations}, pages 85--103. Plenum, 1972. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+\bibitem{olver} N. Olver and L.~A. V\'egh. A simpler and faster strongly polynomial algorithm for generalized flow maximization. \emph{Proc. STOC}, pages 100--111, 2017. \href{https://arxiv.org/abs/1611.01778}{arXiv:1611.01778}.
+\bibitem{sarin} S. Sarin and B. Ram. \emph{Discrete Generalized Networks: Application to Integer Constrained Flow Problems}. Technical report, 1988. \href{https://archive.org/details/DTIC_ADA190823}{DTIC ADA190823}.
+\end{thebibliography}
+\end{document}

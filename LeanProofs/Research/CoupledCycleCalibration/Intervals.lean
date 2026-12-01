@@ -83,7 +83,7 @@ def transfer (r : Nat → Int) (t : Int) : Nat → Int
 
 open LeanProofs.Research.CoupledCycleCalibration
 
-private theorem transfer_invariants (r : Nat → Int) (t : Int) (n : Nat) (hn : 2 ≤ n) :
+theorem transfer_invariants (r : Nat → Int) (t : Int) (n : Nat) (hn : 2 ≤ n) :
     sum (transfer r t) n = sum r n ∧ moment (transfer r t) n = moment r n + t := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
   clear hn

@@ -1,5 +1,21 @@
 # Coupled cycle calibration
 
+[Illustrated paper (PDF)](paper/shared-repairs.pdf) · [LaTeX source](paper/shared-repairs.tex)
+
+## Shared repairs
+
+A repair arc uses one amount at both endpoints. It subtracts the amount from the tail's moment and adds the gain times that amount to the head's moment. Each vertex must still close at the same unknown integer slope.
+
+- [SharedRepairs.lean](SharedRepairs.lean) checks that closure for any fixed slope and net seam transfer is exactly zero balance and the corresponding vertex moment equation.
+- [Matching.lean](Matching.lean) checks the binary correspondence with perfect three-dimensional matching on a three-layer graph. All local cycles have length two, and only the incoming arm of each triple has gain two. It also checks an instance that closes on the half grid but not with binary repairs.
+- [Precision.lean](Precision.lean) checks a different graph with `k` relays. Grid `1/d` admits repairs exactly when `2^(k+1) - 1` divides the positive integer `d`. Every solution has slope zero, and the arc amounts are forced.
+
+The paper also derives the unit-gain flow algorithm, the strong NP-completeness corollary, and a general precision upper bound. Those arguments are not Lean theorems.
+
+To check the new results, run `lake build LeanProofs.Research.CoupledCycleCalibration.Matching LeanProofs.Research.CoupledCycleCalibration.Precision` from the repository root.
+
+## Exact closure without repairs
+
 Two cycles have integer residuals `r` and `s`, lengths `n` and `m`, and positions `x` and `y`. The positions start at zero and share the initial slope `v`. At each index before its cycle length, the second difference equals the corresponding residual. Closure requires both the position and the next position to return to their initial values.
 
 1. Define the partial residual sum `S(k) = sum_{i<k} r(i)` and the weighted moment `M(k) = sum_{i<k} i * r(i)`. The Lean definitions `sum` and `moment` use these recurrences over integers.
