@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\word}[1]{\mbox{\texttt{#1}}}
+\newcommand{\red}{\mathrel{\longrightarrow^{*}}}
+\newcommand{\Top}{\operatorname{Top}}
+\newcommand{\Host}{\operatorname{Host}}
+\newcommand{\file}[1]{\texttt{#1.lean}}
+\colorlet{keep}{blue!65!black}
+\colorlet{reject}{red!65!black}
+\title{Shortest universal erasing words over three letters}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\hypersetup{hidelinks,pdfauthor={github.com/jonbaldie/lean-proofs},pdftitle={Shortest universal erasing words over three letters}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A word is protected if it has no equal neighbors. We ask how short a protected word can be if, by deleting adjacent equal pairs or length-three palindromes whose middle letter differs from their ends, it must reach every ternary word of length at most $n$. The minimum is $5n+4$ for positive odd $n$ and $5n+5$ for even $n\ge4$, with exceptional values $0$ and $13$ at orders $0$ and $2$. A single periodic word yields a shortest prefix at every order. At odd orders $n\ge5$, precisely four shortest words exist up to alphabet permutation. The lower bound couples the earliest possible survivors of hard targets read from opposite ends. At length $5n+4$ this forces a periodic interior and two choices at each end. Lean 4 checks the extremal results and the finite transition certificates used to settle parity.
+\end{abstract}
+
+\section{The model and the extremal theorem}
+Let $\Sigma=\{A,B,C\}$ and let $\epsilon$ denote the empty word. Each move removes a contiguous factor $xx$ or $xyx$, with $x\ne y$ in the second case. Write $s\red t$ if a finite sequence of moves, possibly empty, turns $s$ into $t$. A source $s$ is \emph{protected} when consecutive letters differ. After the first move equal neighbors may appear, and the pair rule can erase them.
+
+For $n\ge0$, write $\Top(s,n)$ for the assertion that $s\red t$ for every $t\in\Sigma^n$. Write $\Host(s,n)$ when $s$ is protected and $s\red t$ for every $t\in\Sigma^*$ of length at most $n$. In this problem one source must work for all targets, and the deletion sequence may depend on the target. Ordinary subsequence universality requires only $3n$ letters. The all-equal targets require $n$ occurrences of each letter, and $(\word{ABC})^n$ realizes every target by picking one letter from each block. Requiring discarded factors to erase under local rules changes both the cost per retained letter and the restrictions at the ends.
+
+Let $P_0=(\word{ABABA CACAC BCBCB})^\infty$, with spaces marking five-letter blocks. The four templates $T_{a,b}(n)$ in the theorem are defined immediately below.
+
+\begin{theorem}[Minimum budget and odd minimizers]\label{thm:main}
+Define
+\[
+ M(n)=\begin{cases}
+  0 & n=0,\\
+  13 & n=2,\\
+  5n+4 & n\text{ odd},\\
+  5n+5 & n\ge4\text{ even}.
+ \end{cases}
+\]
+For all integers $n,B\ge0$, a word $s$ with $\Host(s,n)$ and $|s|\le B$ exists if and only if $M(n)\le B$. The length-$M(n)$ prefix of $P_0$ attains the minimum. For $n\ge2$, the budget equivalence also holds with protection and $\Top(s,n)$ in place of $\Host(s,n)$.
+
+For every odd $n\ge5$, a word $s$ is a host of length $M(n)$ if and only if it is $T_{a,b}(n)$ with an alphabet permutation applied. Distinct pairs $(a,b)$ give distinct permutation classes. Each template has trivial stabilizer, so there are $24$ shortest hosts over the named alphabet.
+\end{theorem}
+
+For the template definition, put $P_1=\word{ABABA CACAC}\,(\word{BABAB CBCBC ACACA})^\infty$.
+For $a,b\in\{0,1\}$ and $n\ge5$, let $T_{a,0}(n)$ be the length-$5n+4$ prefix of $P_a$. To obtain $T_{a,1}(n)$, replace its last fourteen letters by the second row below. In each occurrence, $x,y,z$ are distinct letters.
+\[
+\begin{array}{ll}
+ b=0 & (xyxyx)(zxzxz)(yzyz),\\
+ b=1 & (xyxyz)(xzxzx)(yxyx).
+\end{array}
+\]
+
+At order one, the minimum for the three singletons alone is $7$, attained by \word{ABABCAC}. Adding the empty target raises it to $9$. The theorem classifies the odd-order minimizers from order five and gives one minimizing construction at even orders.
+
+\section{Survivors, erasable gaps, and an order-two example}\label{sec:gaps}
+Let $E=\{g:g\red\epsilon\}$. A reduction to $t=t_1\cdots t_k$ exists precisely when
+\begin{equation}\label{eq:gaps}
+ s=g_0t_1g_1t_2\cdots t_kg_k,\qquad g_j\in E\quad(0\le j\le k).
+\end{equation}
+Indeed, mark the original positions of the letters of $t$. Each deletion avoids the marks and therefore lies within a single intervening or end gap. The moves within any one gap erase it in isolation. Conversely, any such factorization gives a reduction by erasing the gaps in context. For $t=\epsilon$ there is one gap, the whole source. The same characterization follows by reversing a classical iterated-insertion result, as discussed in Section~\ref{sec:related}.
+
+Consider the order-two prefix $S=\word{ABABACACACBCB}$. For target \word{BA}, retain the letters in zero-based positions $3$ and $4$. The initial gap \word{ABA} erases in one move. The last gap \word{CACACBCB} erases by removing \word{ACA}, then \word{CC}, then \word{BCB}. The first of these moves creates the equal neighbors used in the second.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.74cm,y=1cm,font=\small]
+\foreach \i/\c in {0/A,1/B,2/A,3/B,4/A,5/C,6/A,7/C,8/A,9/C,10/B,11/C,12/B}{
+  \node at (\i,.36) {$\scriptstyle\i$};
+  \ifnum\i=3 \node[draw=keep,fill=keep!8,text=keep,thick,minimum size=5.5mm] at (\i,0) {\ttfamily\c};
+  \else\ifnum\i=4 \node[draw=keep,fill=keep!8,text=keep,thick,minimum size=5.5mm] at (\i,0) {\ttfamily\c};
+  \else \node at (\i,0) {\ttfamily\c};
+  \fi\fi
+}
+\draw[thick] (-.25,-.30)--(-.25,-.44)--(2.25,-.44)--(2.25,-.30);
+\draw[thick] (4.75,-.30)--(4.75,-.44)--(12.25,-.44)--(12.25,-.30);
+\node[anchor=north] at (1,-.48) {delete \word{ABA}};
+\node[anchor=north] at (8.5,-.48) {delete \word{ACA}, \word{CC}, \word{BCB}};
+\end{tikzpicture}
+\caption{A reduction of the shortest order-two host $S$ to \word{BA}. The boxed survivors have an empty gap between them. The deletion after the right survivor requires three moves inside the final gap.}
+\label{fig:example}
+\end{figure}
+
+The following array gives a pair of surviving positions for each two-letter target. Rows give the first letter and columns give the second.
+\[
+\begin{array}{c|ccc}
+ & A & B & C\\\hline
+ A & (0,4) & (0,1) & (0,9)\\
+ B & (3,4) & (3,12) & (3,9)\\
+ C & (5,6) & (5,12) & (5,9)
+\end{array}
+\]
+The singletons $A,B,C$ have closed embeddings at positions $0,3,9$, respectively. For the empty target, remove \word{ABA}, \word{CAC}, \word{AA}, \word{CBC}, and \word{BB} in that order. The gap erasures or the cut recurrence below verify the array directly.
+
+For a source $s$ of length $L$, write $s[p:q)$ for the letters at indices $p$ through $q-1$. The cut after a survivor at $i$ is $i+1$, the length of the consumed prefix. Start with $C_0=\{0\}$ and compute the possible cuts after the first $k$ letters of $t$ by
+\begin{equation}\label{eq:cuts}
+ C_{k+1}=\{q\le L: \exists p\in C_k,\ p<q,\ s_{q-1}=t_{k+1},\ s[p:q-1)\in E\}.
+\end{equation}
+Acceptance requires some $p\in C_{|t|}$ with $s[p:L)\in E$. For finite checks, membership in $E$ can be computed by recursing over all available first deletions, with $\epsilon$ accepted. Every move shortens the word by at least two, so depth $\lfloor |g|/2\rfloor$ suffices for a gap $g$. In Lean, \file{Finite} proves this test sound and complete as \verb|reaches_iff|.
+
+\section{Two-sided endpoint bounds}\label{sec:lower}
+For a nonempty target prefix $u$, let $p(u)$ be its earliest open endpoint in $s$. An open endpoint is the last survivor of an embedding that erases the preceding gaps and imposes no condition after that survivor. Under $\Top(s,n)$, at least one open endpoint exists for each $u$ of length $1$ through $n$, by extending $u$ arbitrarily to length $n$. Protection implies that the only erasable factors of length below five are the empty factor and length-three sandwiches. A nonempty erasable protected factor must start with a triple deletion, which precludes lengths one, two, and four.
+
+Some first letter forces $p(u)\ge5$, because before index five a singleton can occur only at open endpoints zero and three. For a nonempty $u$ with $p=p(u)$, consider extensions with endpoint at most $p+4$. Their previous survivor must be at an open endpoint of $u$, and their final gap is empty or of length three. Open endpoints of $u$ are never adjacent, since each carries the same final letter. Consequently the candidate new endpoints are $p+1$, $p+3$ if $u$ can finish at $p+2$, and $p+4$ if $u$ can finish at $p+3$ or $s_{p+1}=s_{p+3}$. If $p+3$ contributes a letter different from $s_{p+1}$, neither condition for $p+4$ holds. Thus at most two distinct letters can occur in these extensions. At least one letter forces an increase of five.
+
+Choose a first letter to maximize the earliest endpoint and extend by maximizing it again at each step. Let $u_f$ be the resulting prefix of length $f$, and $p_f$ its earliest endpoint. The preceding argument gives $p_f\ge5f$. The reversed source is protected and covers every length-$n$ target by reversing each reduction, so the analogous hard prefixes $v_k$ in that source have earliest endpoints $q_k\ge5k$.
+
+\begin{lemma}[Separation and its equality case]\label{lem:sep}
+Let $s$ be protected of length $L$. Suppose $u$ has earliest open endpoint $p$ in $s$ and $v$ has earliest open endpoint $q$ in the reversal of $s$. Suppose each letter $c$ can be retained at a position compatible with both open embeddings of $uc$ and $vc$, with the second embedding read backwards. Then $p+q+8\le L$. If $L=p+q+8$, some letter forces the earliest endpoint of $uc$ to be at least $p+6$, whenever that extension exists.
+\end{lemma}
+
+\begin{proof}
+The five-position argument also shows that offset two is impossible on either side. To analyze a tight case, write the six letters from $p$ as $a,b,c,d,e,f$. Allowing the previous endpoint to move, the only extension possibilities by offset five are
+\[
+\begin{array}{c|cccc}
+\text{new offset}&1&3&4&5\\
+\text{letter}&b&d&e&f\\
+\text{necessary condition}&\text{none}&c=a& d=a\ \text{or}\ b=d&e=a.
+\end{array}
+\]
+If all three letters occur, the five-position argument requires $e=a$ and offset five. Offset four can now contribute $a$ only if $b=d$, since $d\ne e$. If $b\ne d$, offset four is unavailable and offset three would have to supply a third letter. But offset three requires $c=a$, and then $b$ and $d$ would be the two other letters. This forces $f=d$ if $f\ne b$, leaving only two letters. Hence $d=b$ and the window is $abcbaf$, with $a,b,f$ distinct and $c\in\{a,f\}$. The letter $a$ can then occur only at offset four, and $f$ only at offset five, among extensions by offset five.
+
+Put $r=L-1-q$, the right endpoint expressed as a forward index. Any common middle survivor is at most $r-1$ and cannot be at $r-2$. If $r\le p+6$, a letter requiring at least $p+5$ forces $r=p+6$. All three left extensions must fit by $p+5$, so the window just derived forces the middle $a$ to occur at $p+4=r-2$, a contradiction. If $r=p+7$ and all three left extensions fit by $p+5$, the middle $f$ is forced to $p+5$ within that window. The right side forbids this position. The only later position available is $p+6$, whose letter differs from $f$ by protection. This also contradicts compatibility.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.19cm,y=1cm,font=\small]
+\draw[thick,gray] (0,0)--(7,0);
+\foreach \i/\lab in {0/a,1/b,2/c,3/b,4/a,5/f,6/{\ne f},7/{}} {
+  \draw (\i,-.10)--(\i,.10);
+  \node[below] at (\i,-.12) {$\scriptstyle p+\i$};
+  \node at (\i,.40) {$\lab$};
+}
+\node[draw,rounded corners,inner sep=3pt,fill=white] at (0,0) {$p$};
+\node[draw,rounded corners,inner sep=3pt,fill=white] at (7,0) {$r$};
+\draw[reject,thick] (4.85,.23)--(5.15,.57) (4.85,.57)--(5.15,.23);
+\draw[-{Stealth},keep,thick] (6.95,-.78)--(5.04,-.78) node[midway,below] {forbidden offset};
+\draw[keep,thick] (.95,-.68)--(.95,-.80)--(4.05,-.80)--(4.05,-.68);
+\node[below] at (2.5,-.80) {no earlier extension to $f$};
+\end{tikzpicture}
+\caption{The equality case in Lemma~\ref{lem:sep}. If all three left extensions fit by $p+5$, the only candidate for $f$ in that range is crossed out by the right-hand constraint. The remaining slot $p+6$ carries a different letter.}
+\label{fig:separation}
+\end{figure}
+
+If $f,k>0$ and $f+k+1=n$, universality applies to $u_f x v_k^{\rm rev}$ for each $x\in\Sigma$. The two sides of an embedding of that word agree on the position of $x$. The lemma yields
+\begin{equation}\label{eq:split}
+ p_f+q_k+8\le L,\qquad L\ge 5n+3.
+\end{equation}
+If $n\ge4$ and $L=5n+3$, the split $(f,k)=(1,n-2)$ attains equality. It forces $p_2\ge p_1+6\ge11$. The neighboring split $(2,n-3)$ then violates \eqref{eq:split}. This gives $L\ge5n+4$ for all $n\ge4$.
+
+\section{A periodic host at every order}\label{sec:upper}
+Each five-position translation of $P_0$ is a permutation of the alphabet, taking $A$ to $C$, $B$ to $A$, and $C$ to $B$. It preserves erasability of factors. This gives a finite sufficient condition for building embeddings in the periodic word. After matching $k$ target letters, use offsets $j$ for cuts at $5k+j+1$. An edge from $i$ at layer $k$ to $j$ at layer $k+1$ requires erasure of $P_0[5k+i+1:5(k+1)+j)$. It retains the letter at $5(k+1)+j$. The table stores edges in translated coordinates, with the relative gap $P_0[i+1:5+j)$ and the letter $P_0[j]$ interpreted in the translated alphabet. Here the table uses the two-sided periodic extension to give meaning to negative indices.
+
+A row is a set of offsets at which the consumed source prefix reduces to the same target prefix. The table has a family of possible rows for each layer, with the final two families repeating by parity from layer four onward. It starts at the row $\{-1\}$, which represents a cut at zero. For each possible row and each next letter, the transition check finds a row in the next family such that every destination offset has a certified incoming edge from the current row. Inductively, at least one such row exists for every target prefix. Each edge has an explicit deletion certificate. A second table certifies that some offset in each applicable row has an erasable suffix ending at $M(n)$. The suffix test is needed only for target lengths $n$ and $n-1$ when $n>0$. Any shorter target extends to one of these lengths by prepending copies of \word{AA}, which can be deleted once the longer target is reached.
+
+The reduction in Figure~\ref{fig:example} traverses the row sequence $\{-1\},\{-2\},\{-6\}$ with cuts $0,4,5$. It closes at $L=13$ using the terminal offset $L-5\cdot2=3$. In general, the finite row closure, the deletion certificates, and the five-position translation prove the construction at arbitrary order. The witnesses in Theorem~\ref{thm:main} are protected because the letters of $P_0$ differ at each adjacent pair, including the last and first positions of its period.
+
+\section{Rigidity at the threshold}\label{sec:rigidity}
+Suppose $n\ge5$ and $s$ is a protected exact-length host of length $5n+4$. By \eqref{eq:split}, the excesses $p_f-5f$ and $q_k-5k$ are nonnegative and sum to at most one whenever $f+k=n-1$. If a left excess is one at any $f\le n-3$, separation is tight at that split. Lemma~\ref{lem:sep} forces the next left excess to be at least two, contradicting the neighboring split. The same holds on the reversed side. If the left excess is one at $f=n-2$, applying the equality case on the reversed side at $k=1$ forces positive excess there at $k=2$, already excluded since $2\le n-3$. Thus $p_f=q_f=5f$ for $1\le f\le n-2$.
+
+In either reading direction the hard prefixes therefore give a tight six-letter window at each position $5i$, $1\le i\le n-3$. A tight window has the form $abcbaf$ from Lemma~\ref{lem:sep}. A special argument gives the initial window. Each singleton has an open endpoint at most five. Checking these endpoints using the erasability of the prefix and protection forces the first six letters to be $xyxyxt$ for three distinct letters $x,y,t$.
+
+We can restrict the first eighteen letters further. Append to any three-letter target the reverse of a hard target of length $n-3$ for $s^{\rm rev}$. Its first survivor in the forward direction lies at or before index $L-1-5(n-3)=18$. The part of the source strictly before that survivor reduces to the prescribed triple. Thus every triple has an open embedding in the first eighteen letters, a condition that also holds from the other end of $s$.
+
+Here is a finite screen for the two beginnings. Fix $x=A$, $y=B$, $t=C$ in the first window. From the next two forward windows and the reversed window that starts at forward index $18$, the first eighteen letters have the form
+\[
+ x\,y\,x\,y\,x\,t\,u\,z\,u\,t\,w\,v\,q\,v\,w\,r\,e\,r,
+\]
+where $\{u,w\}=\Sigma\setminus\{t\}$, $\{v,r\}=\Sigma\setminus\{w\}$, $z\in\{t,w\}$, $q\in\{w,r\}$, and $e\ne r$. Test these 32 candidates with \eqref{eq:cuts}, declaring gaps longer than eight admissible and dropping the final suffix test. Every actual open embedding passes this relaxed test. Four candidates pass for all 27 triples, and their first sixteen letters give just two possibilities, \word{ABABA CACAC BCBCB A} and \word{ABABA CACAC BABAB C}. The screen uses the restrictions from the tight windows before testing triples.
+
+In the interior, overlapping windows force the start letters to cycle through the alphabet. Suppose consecutive five-letter blocks start with $y$ and $x$, the second at $5i$, with $3\le i\le n-3$. The window starting at $5i-5$ ends its own five-letter block in $y$. The reversed window starting at forward index $5i+3$ repeats that $y$ at its own start, so the forward window at $5i$ has second letter $y$. The reversed window also repeats $x$ at forward index $5i+2$, fixing the only open choice in the five-letter block. The block is $xyxyx$ and the next start is the third letter, $z$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.03cm,y=.85cm,font=\small]
+\foreach \i/\lab in {-2/z,-1/y,0/x,1/y,2/x,3/y,4/x,5/z} {
+  \node[draw=gray!65,minimum size=6mm] at (\i,0) {$\lab$};
+  \node[above] at (\i,.18) {$\scriptstyle\i$};
+}
+\draw[-{Stealth},keep,thick] (0,1.02)--(5,1.02) node[midway,above] {forward window};
+\draw[-{Stealth},reject,thick] (3,-.63)--(-2,-.63) node[midway,below] {reversed window};
+\draw[keep,densely dotted] (0,.62)--(0,1.02) (5,.62)--(5,1.02);
+\draw[reject,densely dotted] (3,-.25)--(3,-.63) (-2,-.25)--(-2,-.63);
+\end{tikzpicture}
+\caption{Overlapping tight windows at offsets relative to $5i$. The preceding block begins and ends in $y$, fixing position $-1$. In the reversed window the letter at $-1$ repeats at $3$, and the letter at $0$ repeats at $2$. The forward window then gives the alternating block at offsets $0$ through $4$ and fixes the next start.}
+\label{fig:overlap}
+\end{figure}
+
+From the first sixteen letters this recursion fixes the source through index $5(n-2)$ inclusive. The first sixteen letters read from the other end supply the rest. The two determined portions overlap in three positions containing all three letters, which fixes the reversed alphabet naming once its beginning type is chosen. The two choices at each end yield the four $T_{a,b}(n)$. In Lean, \verb|template_tight_cut| and \verb|template_ends| check that the displayed formulas realize those four combinations. Uniqueness from the overlap then gives \verb|templates_necessary|. This necessary condition applies to both parities and only uses exact-length coverage.
+
+\section{Parity at the rigidity threshold}\label{sec:parity}
+For odd $n$, a second family of transfer checks proves that each of the four templates covers lengths $n$ and $n-1$. Here row entries $j$ stand for consumed prefixes of length $5k-5+j$ after matching $k$ letters. The consumed prefix may include an erasable gap after its final survivor. The families are
+\[
+\begin{array}{c|l}
+k\text{ even} & \{\{0\},\{2\},\{4\},\{5,9\},\{6,8,10\}\}\\
+k\text{ odd} & \{\{0\},\{1,9\},\{4\},\{5,9\},\{6,10\}\}.
+\end{array}
+\]
+For $n\ge7$, the first 25 letters initialize a row for every four-letter target. The transition from entry $i$ to $j$ uses a factor of length $5+j-i$ in a fifteen-letter window and requires that it reduce to the next target letter. Each next letter and source row have a destination row whose entries all have such a certificate. The interior windows repeat with $k$ modulo three and the rows depend on $k$ modulo two. At $k=n-3$, the final 24 letters provide the terminal check for every two- or three-letter continuation. Their form depends on $n$ modulo three and the template bits. At $n=5$ the lengths four and five are checked directly. The suffix checks and the two-letter padding argument give full coverage. The first six letters fix every permitted relabeling among normalized templates. The front choices differ at index $11$, and the two variants of a common front differ at the fifth letter of the final fourteen. This yields the four distinct classes and the count in Theorem~\ref{thm:main}.
+
+For even $n\ge6$, each template has an explicit absent target of length $n$. Start with the length-$n$ prefix of $C(\word{AABBCC})^\infty$ for $a=0$ or $C(\word{CCBBAA})^\infty$ for $a=1$. If $b=1$, replace the last target letter by its predecessor. The exclusion is an invariant for all cuts in \eqref{eq:cuts}, now with offsets $z=p-5k$ after $k$ survivors and $r=n-k$. For $k>0$ it allows all offsets above seven. The allowed small offsets, using the first matching row, are
+\[
+\begin{array}{ll}
+\toprule
+\text{condition}& \text{offsets at most seven}\\
+\midrule
+ k=0 & \{0\}\\
+ k=1 & \{1,5,7\}\ (a=0),\ \{1,5\}\ (a=1)\\
+ k=2,\ a=1 & \{0,6\}\\
+ r=0 & \{-3\}\ (b=0),\ \varnothing\ (b=1)\\
+ r=1,\ b=1 & \{2,4\}\\
+ r=2,\ b=1 & \{-3,5,7\}\\
+ k\text{ even} & \{-3,6\}\\
+ k\text{ odd} & \{1,5,7\}\\
+\bottomrule
+\end{array}
+\]
+If a destination offset $j$ is at most seven, its predecessor offset $i$ satisfies $i<5+j$, so $i\le11$. The invariant gives $i\ge-3$, hence $j\ge-7$. It suffices to test these finite offset ranges, with an edge only when the positions fit, the next letter matches, and the intervening gap of length $4+j-i$ erases. Periodicity reduces $k$ modulo six away from the start. Near the end $r$ is kept exactly to preserve the replacement suffix. Farther away the letters are periodic in $k$, and only the parity of $r$ affects the phase check. The verified local implication propagates the invariant through every possible embedding. When $k=n$, the source ends at $5n+4$, so offsets above seven are impossible. For $b=1$ there is no terminal cut. For $b=0$ the only allowed cut leaves seven letters, and the terminal check shows that this suffix cannot erase. All four threshold candidates fail, establishing the extra letter required at even orders.
+
+\section{Small orders}
+At order zero the empty source is optimal. At order one a protected host shorter than nine must accommodate a letter absent at both ends. Its two nonempty end gaps must both have length three, so the source has length seven. The finite check \verb|seven_fails| excludes a length-seven source covering both the empty target and all singletons. The seven-letter witness for the singletons is supplied separately.
+
+At order two, choose a letter absent at both ends and require two copies of it. All three gaps must be nonempty by protection and the choice of letter. If the host is shorter than thirteen, each gap has length three, since a nonempty protected erasable factor has length three or at least five. The resulting source has length eleven. Its outer gaps are sandwiches, with middle letters different from their respective end letters. Choose the target's first letter distinct from the original first letter and the doubled letter, and choose its second letter distinct from the original last letter and the doubled letter. Neither end gap of this target can have length zero or three, because in the doubled-letter embedding the survivors occupy indices three and seven. Two end gaps of length at least five cannot fit around two survivors in eleven positions.
+
+For orders three and four the endpoint bounds leave lengths eighteen and twenty-four to exclude. The same first-window argument forces the initial six letters from either end to be \word{ABABAC} up to renaming. The finite check enumerates protected left and right halves of lengths nine or twelve, with an additional open-pair condition for the twelve-letter halves. For each admissible join it certifies an absent target, using a relaxed gap test that accepts all gaps above its cutoff. These exclusions and the periodic construction settle the remaining orders.
+
+\section{Related work and formal scope}\label{sec:related}
+Ehrenfeucht, Haussler, and Rozenberg characterize reachability under iterated insertion into a word by inserting independently into its gaps, including the two ends \cite[pp.~4--5 of the technical report]{ehr}. Reverse the two deletion rules to obtain insertion of the finite set of generators $xx$ and $xyx$ with $x\ne y$. Their gap characterization then specializes to \eqref{eq:gaps}. The extremal argument here begins with that characterization.
+
+Day, Kosche, Manea, and Schmid allow language-valued gap constraints and study universality given a supplied source word \cite{day}. End gaps fit their framework using sentinel letters, as explained in the full version. This paper fixes the erasable-gap language, varies the source under a protection constraint, and determines the exact minimum and the odd-order extremizers. The ordinary universality minimum of $3n$ follows from the usual arch-factorization characterization \cite{arches} and gives the comparison in Section~1. Within the repository, \verb|protected_fork| in \file{ProtectedEraser/Proof} constructs a protected source for each individual target and the empty word \cite{protected}. Universal erasure requires a common source for every target at the prescribed order.
+
+Lean 4.36.0 checks the statements in \texttt{LeanProofs.Research.UniversalEraser}. The module \file{Gap} proves \verb|steps_iff_gapRun| for arbitrary sources and targets. \file{Periodic} proves \verb|periodic_host| for each natural $n$. In \file{Exact}, \verb|exact_budget_iff| uses \verb|Host|, so it includes every target of length at most $n$ and protects the source. \verb|exact_length_budget_iff| uses \verb|TopCovers| with protection and assumes $n\ge2$. The theorem \verb|odd_minimizers_iff| assumes $n\ge5$ and $n$ odd. It characterizes hosts of length $5n+4$ by an injective alphabet map of one of the four templates. On the three-letter alphabet every such map is a permutation. \verb|Odd.template_orbits| checks distinctness and trivial stabilizers. The count of 24 follows by multiplying the four classes by six permutations. The finite screens and certificates are part of the proof, and the induction and phase reductions apply to unbounded $n$. The statements give even-order optima and an odd-order classification. An even-order classification at the longer optimum remains open in this development.
+
+\begin{thebibliography}{9}
+\bibitem{ehr}
+A.\ Ehrenfeucht, D.\ Haussler, and G.\ Rozenberg.
+On regularity of context-free languages.
+\emph{Theoretical Computer Science} 27(3), 311--332, 1983.
+\href{https://doi.org/10.1016/0304-3975(82)90124-4}{Journal article}.
+\href{https://spl.cde.state.co.us/artemis/ucbserials/ucb51110internet/1982/ucb51110235internet.pdf}{Technical report CU-CS-235-82, 1982}.
+
+\bibitem{day}
+J.\ D.\ Day, M.\ Kosche, F.\ Manea, and M.\ L.\ Schmid.
+Subsequences with gap constraints: Complexity bounds for matching and analysis problems.
+\emph{ISAAC 2022}, article 64.
+\href{https://doi.org/10.4230/LIPIcs.ISAAC.2022.64}{Conference paper}.
+\href{https://arxiv.org/abs/2206.13896}{Full version}.
+
+\bibitem{arches}
+P.\ Fleischmann, M.\ Kosche, T.\ Ko\ss, F.\ Manea, and S.\ Siemer.
+The edit distance to $k$-subsequence universality.
+\href{https://arxiv.org/abs/2007.09192}{arXiv:2007.09192}, 2020.
+
+\bibitem{protected}
+Lean Proofs.
+\href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/ProtectedEraser}{Protected eraser forks}.
+Research module and Lean source.
+\end{thebibliography}
+\end{document}

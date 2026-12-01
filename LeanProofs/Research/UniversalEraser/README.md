@@ -1,5 +1,7 @@
 # How long must a universal erasing word be?
 
+[Illustrated paper (PDF)](paper/universal-eraser.pdf) · [LaTeX source](paper/universal-eraser.tex)
+
 ## 1. Set the challenge and state the answer
 
 Let $M(n)$ be the length of the shortest protected word that can reach every ternary word of length at most $n$, including the empty word. A protected word has no equal neighbors. A move deletes an adjacent pair `xx` or a consecutive triple `xyx` with $x\ne y$. Protection applies to the initial word. The same source must work for every target, but the moves may depend on the target.
@@ -27,7 +29,7 @@ $$
 p_f+q_k+8\le L.
 $$
 
-If equality holds, some next letter forces an advance of at least six positions. Indeed, the third distinct letter first fits at the end of a tight left window. At equality it would leave a one-letter gap before the right endpoint. Moving that endpoint one place earlier would put equal letters next to one another. [Six-letter windows and the separation lemma](Windows.lean)
+If equality holds, some next letter forces an advance of at least six positions. If all three left extensions fit within five positions, the last letter of that window first fits at its fifth offset. The right-hand constraint forbids that position. The only later position still available carries a different letter by protection. [Six-letter windows and the separation lemma](Windows.lean)
 
 Adding the two endpoint bounds gives $L\ge5n+3$ for $n\ge3$. At that length, the split with $f=1$ must attain equality. Its sixth-position advance makes the neighboring split with $f=2$ impossible when $n\ge4$. Thus $L\ge5n+4$. At $L=5n+4$ the two endpoints have at most one position of slack between them. If one uses that position before index $n-2$, equality forces a further position of slack at the next split. If the slack first occurs at $n-2$, reverse the source. Equality then forces slack at index two on the opposite side, which is already ruled out for $n\ge5$. Hence $p_f=5f$ for every $1\le f\le n-2$, in both directions. [Two-sided bound and equality](Separation.lean) · [Forced windows](AtThreshold.lean)
 
