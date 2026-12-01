@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}
+\newcommand{\BQ}{\mathcal B}
+\title{Where the walls are for skip-step ramps\\Exact strip spectra and a shifted moving ceiling}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A skip-step ramp is a nonnegative, integer-valued excursion whose heights differ by at most two across one step and by at most one across two. Give each jump of size two a fixed weight $q>0$. We reduce the nonzero spectrum under ceiling $H$ to a two-by-two boundary determinant, and use the decaying bulk mode to compute a wall shift $\delta(q)$. The Perron rate has the diffusive correction at width $H+2\delta(q)$, with error $O_q(H^{-4})$ in its logarithm. The same boundary solution gives the excursion prefactor and a quantitative moving-ceiling law. Between $n^{1/4}$ and $\sqrt{n/\log n}$, the shifted heat-kernel term and the finite-strip Perron term agree in relative error, including the prefactor. At diffusive heights we obtain the Brownian excursion maximum law with a uniform absolute error on compact subintervals. Lean 4 checks the exact spectral reduction, reciprocal dispersion, and wall matching equations, not the analytic limits.
+\end{abstract}
+
+\section{Ramps and the two ceiling scales}
+A ramp of length $n$ is a row $x_0,\ldots,x_n$ of nonnegative integers with $x_0=x_n=0$ and
+\begin{equation}\label{eq:ramp}
+ |x_{i+1}-x_i|\leq 2,\qquad |x_{i+2}-x_i|\leq 1
+\end{equation}
+whenever the indices belong to the row. Set $R_{n,H}(q)$ equal to the sum of $q^{\#\{1\leq i\leq n:\,|x_i-x_{i-1}|=2\}}$ over ramps with $\max_i x_i\leq H$, and write $R_n(q)$ when there is no ceiling. The first and last jumps are included. The length-zero row has weight one. The ratio $R_{n,H}/R_n$ is the probability that a ramp under the normalized weights fits under the ceiling.
+
+In ordinary nearest-neighbor excursions the walls can be read off from the missing scalar sites in the difference equation. Here the height alone does not determine the next move. Two different pair states can lie at the same level and see different walls. A continuum limit alone does not detect this difference: changing the width by a fixed amount changes a diffusive-scale limit by a vanishing amount. But at $n$ of order $H^3$, that same change can alter the survival probability by a constant factor. The exact boundary equations identify the change and the factor.
+
+Let $\lambda=\lambda(q)$ be the largest real root of
+\begin{equation}\label{eq:cubic}
+ F(t)=(t-q)((t-1)^2-2)-q(t-1).
+\end{equation}
+Define the bulk curve and the adjacent-pair amplitude by
+\begin{align}
+ Q(t,y)&=q(y^2-2)+[q^2+tq-t^2(1+q)]y \\
+       &\quad{}+t^4-t^3-(1+q^2)t^2+(q^2-1)t,\\
+ \BQ_t(z)&=\frac{t(t-1)z+q/t-z^2}{z+t+q}.
+\end{align}
+Use the following constants (all depend on $q$):
+\begin{align}
+ r+r^{-1}&=\lambda^2(1+q)/q-\lambda-q-2,\quad 0<r<1,\\
+ D&=-\frac{Q_y(\lambda,2)}{\lambda Q_t(\lambda,2)},\\
+ b_0&=\BQ_\lambda(1),\quad b_r=\BQ_\lambda(r),\quad
+ b_1=\partial_z\BQ_\lambda(1),\\
+ \delta&=1-\frac{b_1}{b_0-b_r},\quad
+ b_*=b_0\delta+b_1+(1-\delta)r b_r,\\
+ S&=1+2b_0^2+2q(b_0-1/\lambda)^2,\quad K=\frac{2\pi^2\lambda b_*^2}{S},\\
+ L_H&=H+2\delta,\quad c_0=\frac{\lambda b_*^2}{2\sqrt\pi\,D^{3/2}S}.
+\end{align}
+Here $D$ is half the bulk variance per step. Write $M$ for the maximum of a variance-one Brownian excursion of duration one, and put
+\begin{equation}\label{eq:brownian}
+ \Psi(x)=\mathbb P(M\leq x)=\frac{\sqrt{2\pi}\,\pi^2}{x^3}
+      \sum_{j\geq1} j^2 e^{-\pi^2 j^2/(2x^2)},\qquad x>0.
+\end{equation}
+
+\begin{theorem}[Wall shift and moving ceiling]\label{thm:main}
+Fix $q>0$. The constants above are well defined, and $D,b_*,K,c_0>0$.
+Let $\lambda_H$ be the Perron eigenvalue of the weighted pair transfer matrix on $[0,H]$. As $H\to\infty$,
+\begin{equation}\label{eq:perron}
+ \log(\lambda_H/\lambda)=-\frac{D\pi^2}{L_H^2}+O_q(H^{-4}).
+\end{equation}
+There is $c_q>0$ such that, uniformly for $n\geq 0$ and sufficiently large $H$,
+\begin{equation}\label{eq:strip}
+ R_{n,H}=\frac{K\lambda_H^n}{L_H^3}
+    \bigl[1+O_q(H^{-1}+H^3 e^{-c_q n/H^2})\bigr].
+\end{equation}
+Without a ceiling, $R_n=c_0\lambda^n n^{-3/2}(1+O_q(n^{-1}))$. Put $x=L_H/\sqrt{2Dn}$. Then:
+\begin{itemize}
+\item On each compact interval $0<x_-\leq x\leq x_+<\infty$,
+\begin{equation}\label{eq:diff}
+ \frac{R_{n,H}}{R_n}=\Psi(x)+O_{q,x_-,x_+}(n^{-1/2}).
+\end{equation}
+\item If $n/H^4\leq 1$, then for $n,H$ sufficiently large,
+\begin{equation}\label{eq:match}
+ \frac{R_{n,H}}{R_n}=\frac{\sqrt{2\pi}\,\pi^2}{x^3}e^{-\pi^2/(2x^2)}
+ \bigl[1+O_q(H^{-1}+n/H^4+H^3 e^{-c_q n/H^2}+n^{-1})\bigr].
+\end{equation}
+In particular the relative error tends to zero if $n^{1/4}\ll H\ll \sqrt{n/\log n}$, where $A\ll B$ here means $A/B\to0$.
+\end{itemize}
+\end{theorem}
+
+For $H=\lfloor a\sqrt n\rfloor$ with $a>0$, the limiting probability is $\Psi(a/\sqrt{2D})$. This is distinct from \eqref{eq:match}: a small absolute error in \eqref{eq:diff} cannot resolve an exponentially small probability. Conversely, if $n/H^3\to s\in(0,\infty)$, the ratio between the leading term in \eqref{eq:match} and the same expression using unshifted width $H$ tends to $e^{4D\pi^2\delta s}$. It is \eqref{eq:perron}, not the precision in \eqref{eq:diff}, that resolves the shift. At $q=1$, for example, $\lambda=1+\sqrt3$, $D\approx0.09277$, $\delta\approx0.38226$, and $K\approx9.86683$.
+
+\section{The exact strip boundary problem}
+For an ordered pair with smaller height $h$ use modes
+\[
+ A_h=(h+2,h),\quad B_h=(h+1,h),\quad C_h=(h,h),\quad D_h=(h,h+1),\quad E_h=(h,h+2).
+\]
+From $(a,b)$ the next pair is $(b,c)$ with $|c-b|\leq2$ and $|c-a|\leq1$. The row weight is $q$ if $|c-b|=2$, and $1$ otherwise. Let $T_H$ be this row-to-column transfer matrix with both pair heights in $[0,H]$; use $T_\infty$ on the half-line. Start at $B_0=(1,0)$. The virtual first height $1$ imposes $|x_1-1|\leq1$, redundant since $x_1\in\{0,1,2\}$. The virtual step has no weight. For $H\geq1$ and $g(a,b)=\mathbf1_{b=0}$, therefore,
+\begin{equation}\label{eq:count} R_{n,H}=(T_H^n g)_{B_0}. \end{equation}
+The one-step rows are
+\[
+\begin{array}{c|l}
+ A_h&D_h+qE_h\\
+ B_h&C_h+D_h+qE_h\\
+ C_h&B_{h-1}+C_h+D_h\\
+ D_h&qA_{h-1}+B_h+C_{h+1}\\
+ E_h&qA_h+B_{h+1}.
+\end{array}
+\]
+Terms referring to a missing pair are zero. The matrix is primitive: every mode connects to its level's $C$ by horizontal paths, and conversely; consecutive $C$'s connect both ways through $D_h$ and $B_h$. The loop at $C$ removes periodicity. These paths stay in the strip even at its ends: for example $C_h\to D_h\to B_h\to C_h$ exists when $h<H$, and $C_h\to D_h\to B_h\to E_h\to A_h$ exists when $h+2\leq H$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.42cm,y=.48cm,font=\small,>=Latex]
+\node[anchor=east] at (-.05,0){$A,E$};
+\node[anchor=east] at (-.05,1){$B,D$};
+\node[anchor=east] at (-.05,2){$C$};
+\foreach \y in {0,1,2} {\draw[gray!40] (.35,\y)--(6.18,\y);}
+\foreach \x/\lab in {1/$-1$,2/$0$,3/$\cdots$,4/$H-2$,5/$H-1$,6/$H$}
+ {\node at (\x,-.72) {\lab};}
+\foreach \x/\n in {2/2,3/2,4/2,5/1,6/0} {
+ \foreach \j in {0,...,\n} {\fill[blue!65!black] (\x,{2-\j}) circle (2.2pt);}}
+\foreach \x/\y/\lab in {1/0/$A_{-1}$,1/1/$B_{-1}$,5/0/$E_{H-1}$,6/1/$D_H$}
+ {\draw[red!75!black,thick] (\x,\y) circle (2.3pt); \node[red!75!black,above] at (\x,\y) {\lab};}
+\end{tikzpicture}
+\caption{Mode support for a strip with $H\geq4$. Filled dots show physical levels (rows for two modes are grouped). Open circles are the only missing targets that occur in physical rows. The upper ghost $E_{H-1}$ is not accompanied by a condition $A_{H-1}=0$ on its algebraic continuation.}
+\label{fig:ghost}
+\end{figure}
+
+For a spectral parameter $t\ne0$, denote the two retained coordinates by $c_h,b_h$. Write $s_h=(c_{h-1},b_{h-1},c_h,b_h)$. The spatial step $s_h\mapsto s_{h+1}$ is linear:
+\begin{equation}\label{eq:step}
+ \begin{aligned}
+ a_h&=b_h-c_h/t,& d_h&=(t-1)c_h-b_{h-1},& e_h&=(ta_h-d_h)/q,\\
+ c_{h+1}&=td_h-b_h-q(b_{h-1}-c_{h-1}/t),&
+ b_{h+1}&=te_h-qa_h.&
+ \end{aligned}
+\end{equation}
+Begin with $c_{-1}=b_{-1}=0$ and impose $d_H=e_{H-1}=0$ at the end. The $a_{H-1}$ in \eqref{eq:step} is auxiliary, defined by extending the equation for $a_h$ with $e_{H-1}=0$. The $b_H$ computed in the final step is auxiliary as well. Neither is an extra physical zero.
+
+\begin{theorem}[Exact spectral reduction]\label{thm:det}
+For $H\geq1$ and $qt\ne0$, form the matrix with columns $(d_H,e_{H-1})^{\mathsf T}$ obtained by starting \eqref{eq:step} at $(c_0,b_0)=(1,0)$ and $(0,1)$, respectively. Its determinant vanishes if and only if $t$ is an eigenvalue of $T_H$. The equivalence is algebraic over any field.
+\end{theorem}
+
+Indeed $t b_h-t a_h=c_h$ in every interior pair of rows. The $C,A$ rows give $d_h,e_h$ and the $D,E$ rows give the two forward coordinates. The floor conditions $A_{-1}=B_{-1}=0$ in Figure~\ref{fig:ghost} give the two zero seed coordinates. At the upper end the missing targets give exactly the two residual equations. Conversely, substituting the reconstructed modes into each physical row checks the eigenproblem; the final $C$ row uses $d_H=0$ and the final $B$ row uses $e_{H-1}=0$. Zero floor seeds force all physical entries to vanish, including the last $C$ through the last $D$ equation. Thus nonzero eigenvectors correspond precisely to nonzero seeds in the kernel. The determinant uses a fixed-size update through $H$ layers, regardless of $H$; it is not a claim that the dynamics in time have just two states.
+
+\section{Bulk modes and the shifted Perron rate}
+For an interior plane mode, take $c_h=z^h$ and $b_h=\BQ_t(z)z^h$. Substitution into \eqref{eq:step} shows that this propagates precisely when $Q(t,z+z^{-1})=0$, as long as $ztq(z+t+q)\ne0$. One way to check the elimination is to set $N=t^2(t-1)z+q-tz^2$. The first forward equation gives $t(z+t+q)\BQ_t(z)=N$, and the second gives
+\[
+ [qz^2-(t^2-q^2)z-t]N+(t^3-q^2)z(z+t+q)=-tz^2 Q(t,z+z^{-1})=0.
+\]
+
+\paragraph{The roots used at the walls.}
+At $z=1$ the bulk five-mode matrix is primitive and commutes with height reflection $A\leftrightarrow E$, $B\leftrightarrow D$. On even vectors in coordinates $A,B,C$ it is
+$\bigl(\begin{smallmatrix}q&1&0\\ q&1&1\\0&2&1\end{smallmatrix}\bigr)$.
+This is diagonally similar to a real symmetric matrix, and its characteristic polynomial is $F$. The positive bulk vector, normalized at $C$ to one, has $B=D=b_0=(\lambda-1)/2$ and $A=E=b_0-1/\lambda$. The Perron root satisfies $\lambda>q$ and $\lambda>1+\sqrt2$: the latter follows by strict Perron comparison with the $B,C,D$ principal submatrix at $q=0$, whose Perron eigenvalue is $1+\sqrt2$. At $q\geq1$ monotonicity also gives $\lambda\geq1+\sqrt3$. To see the second quotient is $>2$, note
+\[
+ \lambda^2(1+q)/q-\lambda-q-4=(\lambda^2-q-4)+\lambda(\lambda/q-1)>0.
+\]
+For $q\leq1$ the first parenthesis is positive by $\lambda>1+\sqrt2$; for $q\geq1$ it exceeds $\lambda^2-\lambda-4>0$. The quotient factorization at $y=2$ is $Q(t,2)=(t+q+1)F(t)$, so $Q_t(\lambda,2)>0$ by the simple largest root. The second quotient $>2$ gives $Q_y(\lambda,2)<0$. Thus $D>0$. Analytic inversion at $(\lambda,2)$ gives a real, even spectral branch $t(k)=\lambda(1-Dk^2+O_q(k^4))$ for $z=e^{ik}$. For real $\eta$ near zero, the corresponding exponential mode $z=e^{\eta}$ gives $t=\lambda(1+D\eta^2+O_q(\eta^4))$. To identify the variance, tilt each bulk edge by $e^{\eta\Delta h}$, where $\Delta h$ is its change in pair level, and normalize by the un-tilted positive vector and $\lambda$. Perron projection of powers of this finite tilted matrix gives the logarithmic moment generating function per step $\log(t/\lambda)$. Near zero the projection and the spectral gap are analytic, so differentiating twice shows that the variance per step tends to $2D$. Pair level and current height differ by at most two; they have the same limiting variance per step by Cauchy--Schwarz.
+
+For $r\leq z\leq1$,
+\begin{equation}\label{eq:slope}
+ \BQ_\lambda(z)-b_0=\frac{(z-1)[\lambda(\lambda-1)-b_0-1-z]}{z+\lambda+q}.
+\end{equation}
+The bracket is positive since $(\lambda-1)(\lambda-1/2)>2$. Hence $b_0>b_r$, $b_1>0$. At $t=t(k)$ the second quotient stays $>2$ for small real $k$; write $r_k\in(0,1)$ for its smaller root, with $r_k=r+O_q(k^2)$.
+
+\paragraph{Quantization.}
+Reflection of pairs about $H/2$ maps $A_h\leftrightarrow E_{H-2-h}$, $B_h\leftrightarrow D_{H-1-h}$, and $C_h\leftrightarrow C_{H-h}$. The four plane roots are $z,z^{-1},r_k,r_k^{-1}$. They give independent spatial traces (their $C$ sequences are independent), and each plane's other modes are uniquely determined by its $C$ coefficient. Thus imposing reflection symmetry on $C$ makes the full candidate pair vector reflection symmetric. Take
+\begin{equation}\label{eq:wave}
+ c_h=\cos(k(h-H/2))+u(r_k^h+r_k^{H-h}).
+\end{equation}
+The two floor ghosts suffice, since reflection then gives the ceiling ghosts. Set $\ell=H/2+1$ and
+\[
+ \beta_H=\frac{\BQ_{t(k)}(r_k)+r_k^{H+2}\BQ_{t(k)}(r_k^{-1})}{1+r_k^{H+2}}.
+\]
+The condition $c_{-1}=0$ gives $u=-r_k\cos(k\ell)/(1+r_k^{H+2})$. The condition $b_{-1}=0$ then reads
+$\Re[(\BQ_{t(k)}(e^{ik})-\beta_H)e^{-ik\ell}]=0$.
+Since the real part of the factor in parentheses is positive near zero, its argument is the continuous one with value zero at $k=0$. Its Taylor expansion is
+\[
+ \arg(\BQ_{t(k)}(e^{ik})-\beta_H)=(1-\delta)k+O_q(k^3+k r_0^H)
+\]
+for some fixed $r_0<1$ and $k=O(H^{-1})$. This follows from evenness of $t(k),r_k$ and the uniform bound $r_k\leq r_0$. The first phase equation $k\ell-\arg(\cdots)=\pi/2$ has a root $k_H=\pi/L_H+O_q(H^{-4})$: the phase differs from $kL_H/2$ by $O_q(H^{-3})$ on this scale and has derivative $H/2+O_q(1)$ there. We next show the root is Perron, which also proves \eqref{eq:perron}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=4.4cm,font=\small,>=Latex]
+\draw[->] (-1.23,0)--(5.35,0) node[right]{$h$};
+\draw[gray,densely dotted] (0,0)--(0,1.03);
+\draw[blue!70!black,thick] plot[domain=-1:5,samples=80] (\x,{sin(180*(\x+.38226)/8.76452)+sin(180*.61774/8.76452)*pow(.11006,\x+1)});
+\draw[orange!75!black,dashed,thick] plot[domain=-1:5,samples=60] (\x,{sin(180*(\x+.38226)/8.76452)});
+\foreach \x/\lab in {-1/$-1$,-.38226/$-\delta$,0/$0$,4/{$H/2$}} {
+  \draw (\x,-.015)--(\x,.015);\node[below] at (\x,-.017){\lab};}
+\node[blue!70!black,anchor=west] at (.12,.51){with a decaying correction};
+\draw[blue!70!black,->] (.12,.49) to[bend right] (-.47,.095);
+\node[orange!75!black,anchor=west] at (.32,.15){oscillatory part};
+\draw[orange!75!black,->] (.3,.15) to[bend left] (.06,.16);
+\end{tikzpicture}
+\caption{Schematic left wall, using $q=1$ and $H=8$ and the leading terms of the profile. The interior sine extrapolates to zero near $-\delta$, but the short-range mode is needed to make the continued diagonal coordinate zero at $-1$. The adjacent coordinate must vanish there too; that second equation fixes the shift.}
+\label{fig:shift}
+\end{figure}
+
+\paragraph{Positivity and boundary amplitude.}
+For each fixed $h$, divide the candidate vector by $k_H$ and let $H\to\infty$. The diagonal limit is
+\[
+ C_h^*=h+\delta+(1-\delta)r^{h+1}.
+\]
+The adjacent limit is $B_h^*=b_0(h+\delta)+b_1+(1-\delta)r^{h+1}b_r$. These formulas follow by expanding \eqref{eq:wave} and its four plane multipliers, using $k_H L_H=\pi+O_q(H^{-3})$. The other three limits follow by \eqref{eq:step}; their slopes in $h$ are their positive bulk coordinates. In particular all five modes grow as $h$ times their bulk coordinates plus $O_q(1)$ as $h\to\infty$. The limit satisfies the half-line eigen-equations at $\lambda$ by taking the limit in each physical row, including at the floor. To see strict positivity, divide by the positive bulk vector. The resulting function is harmonic for a substochastic kernel (a stochastic bulk kernel killed at the floor), and grows to $+\infty$ at every mode. If its minimum were negative, at any minimizing state the harmonic equality would force every allowed neighbor to have the same value and the row sum to be one. A zero minimum also propagates to every allowed neighbor. Either possibility contradicts a path to a strictly positive value, since the half-line strip is connected by the same paths as the finite strip. In particular $B_0^*=b_*>0$.
+
+For all physical modes, uniformly away from the last $N$ layers at either wall, the finite candidate equals its positive bulk coordinate times $\cos(k_H(h-H/2))$, plus $O_q(k_H)$. Indeed the four plane multipliers are bounded, the multiplier of $e^{ik_Hh}$ differs from its bulk value by $O_q(k_H)$, and $u=O_q(k_H)$. Where $N\leq h\leq H-N$ the cosine is bounded below by a fixed positive multiple of $k_H(1+\min(h,H-h))$, for sufficiently large fixed $N$. Choosing $N$ large absorbs the error; the remaining layers are positive by the fixed-layer limit and reflection. This proves positivity of the reconstructed vector $v$ on the whole strip. It is the Perron vector by irreducibility. It also proves, uniformly on the strip (the first coordinate can be shifted by at most two under reflection or pair reversal),
+\begin{equation}\label{eq:comparability}
+ v_i\asymp_q (1+\min(h,H-h))/H,\qquad v_{B_0}=k_H b_*+O_q(H^{-2}).
+\end{equation}
+The remainder here follows by the same analytic expansions at fixed $h=0$.
+
+\section{The Perron prefactor and uniform remainder}
+For a pair $i=(a,b)$ let $Ji=(b,a)$ and $w_i=q$ for a difference of size two, $w_i=1$ otherwise. The weight on a legal edge $i\to j$ is $w_j$, and the reversed edge is $Jj\to Ji$. Thus $w_i v_{Ji}$ is a left Perron vector. Its scalar product with $g$ in \eqref{eq:count} is $v_{C_0}+v_{D_0}+qv_{E_0}=\lambda_H v_{B_0}$ by the $B_0$ row (use $H\geq2$). The Perron projection at $B_0$ therefore contributes
+\[
+ \lambda_H^n\frac{\lambda_H v_{B_0}^2}{\sum_i w_i v_i v_{Ji}}.
+\]
+The product sum is $(H/2)S+O_q(1)$: replace each mode by its bulk coordinate times the cosine, with uniform error $O_q(H^{-1})$, and sum the squared cosine. Missing endpoints change only $O(1)$ terms; $k_H=\pi/H+O(H^{-2})$ makes the sum of squares $H/2+O_q(1)$ by comparison with the integral of $\sin^2(\pi u)$ on $[0,1]$. This gives $K/L_H^3$ times $1+O_q(H^{-1})$ in the displayed projection.
+
+The uniform error cannot be read off from irreducibility alone. Let $P_{ij}=(T_H)_{ij}v_j/(\lambda_H v_i)$ be the stochastic transform with stationary law $\pi_i\propto w_i v_i v_{Ji}$. By \eqref{eq:comparability}, at level $h$ its mass per mode is comparable to $p_h=(1+\min(h,H-h))^2/H^3$. Every allowed transition has probability bounded below by a constant depending only on $q$ (neighboring levels differ by at most one). Link each mode at $h$ to $C_h$ and link consecutive $C_h$'s. For each such graph edge $i\sim j$ orient it in either available direction of these routes. There is a fixed $m$ such that both $P^m(i,i)$ and $P^m(i,j)$ are bounded below: use the horizontal routes through $C_h$ and the routes between consecutive $C$'s, padding each to length $m$ with a loop at a $C$. This includes modes by the walls.
+
+The identity
+\[
+ \|f\|_{2,\pi}^2-\|P^m f\|_{2,\pi}^2
+ =\tfrac12\sum_{i,j,l}\pi_i P^m(i,j)P^m(i,l)|f(j)-f(l)|^2
+\]
+controls the graph energy $\mathcal E=\sum_{i\sim j}p_{h(i)}|f(i)-f(j)|^2$ from below by a fixed positive multiple. It uses stationarity but not reversibility. For the graph Poincar\'e bound, anchor $f$ at the central $C$ and first pass from each mode to its local $C$. The latter part costs at most $O_q(\mathcal E)$. Along the chain of $C$'s, Cauchy--Schwarz from $h$ to the center costs at most $\sum_{j=h}^{\lfloor H/2\rfloor}p_j^{-1}\leq C H^3/(h+1)$ for $h\le H/2$ and the reflected bound on the right. Multiplying by $p_h$ and summing gives $\operatorname{Var}_\pi f\leq C_q H^2\mathcal E$. Thus centered functions contract in $L^2(\pi)$ by at most $C_q e^{-c_q n/H^2}$ in $n$ steps, including complex functions. With $f=g/v$, one has $\|f\|_{2,\pi}=O_q(H^{-1/2})$ and $\pi_{B_0}^{-1/2}=O_q(H^{3/2})$. Evaluation at $B_0$ after multiplication by $v_{B_0}$ costs $O_q(1)$ in the absolute error, i.e. $O_q(H^3)$ relative to the projection. This proves \eqref{eq:strip}.
+
+\section{The half-line amplitude}
+Write $x$ for the generating-function variable in this section and the next, $t=1/x$, and $\rho=1/\lambda$. Put $f=(t-T_\infty)^{-1}g$ for real $t>\lambda$ near $\lambda$. The weighted sup norm obtained by division by the bulk vector gives convergence of the resolvent series for $|x|<\rho$. The ordinary generating function is $\mathcal F_\infty(x)=t f_{B_0}$. The same setup defines $\mathcal F_H$.
+
+For the inhomogeneous equations $(t-T)f=g$ near the floor, the $A,B,C$ rows have source one at level zero and all other sources vanish (use $H\ge2$ in the strip). The sources in the $A,B$ difference cancel. The source in the $C$ row changes the reconstructed $d_0$ by $-1$; the source in the $A$ row cancels this change in $e_0$. In the $D$ row, the change in $d_0$ subtracts $t$ from the computed $c_1$. This is implemented exactly by the fictitious floor values
+\begin{equation}\label{eq:source}
+ c_{-1}=-t^2/q=:s,\qquad b_{-1}=0
+\end{equation}
+ in \eqref{eq:step}. At the top of a finite strip there is no source, and the original upper conditions apply.
+
+The decaying roots are $z=e^{-\eta}$ with $t=\lambda(1+D\eta^2+O_q(\eta^4))$, and the other root $r_t=r+O_q(\eta^2)$. The bounded solution is a combination of these two modes: the four distinct roots give a basis of the fourth-order step, and the growing modes cannot be present. For $p=\BQ_t(z)$, $p_r=\BQ_t(r_t)$, the scaled slow-mode coefficient in $c_h=a z^{h+1}+u r_t^{h+1}$ is $a=-p_r s/(p-p_r)$. Thus
+\begin{equation}\label{eq:gf}
+ \mathcal F_\infty(x)=\frac{t^3 p_r p(z-r_t)}{q(p-p_r)}.
+\end{equation}
+Let $a_0=\lambda^2 b_r/(q(b_0-b_r))$. It is positive: $b_0>b_r$ by \eqref{eq:slope}, and $b_r>0$ from the formula for $\BQ$, since $\lambda(\lambda-1)>r$. Differentiation at $z=1$ with $t,r_t$ fixed to first order gives $\partial_z f_{B_0}=a_0 b_*$, using $b_*=b_0-(1-r)b_r b_1/(b_0-b_r)$. The square-root coefficient of $\mathcal F_\infty$ is therefore $-\lambda a_0 b_*/\sqrt D$ in the variable $1-\lambda x$.
+
+To justify transfer, we give an off-axis resolvent bound that also applies on every strip. Normalize transfer by the bulk vector and $\lambda$, giving a substochastic kernel $P_0$. For $w=\lambda x$ and $|w|\leq1$ with $|\arg w|\geq\epsilon>0$, consider
+\[
+ J(w)=\tfrac12\big[(wP_0)^m+(wP_0)^{m+1}\big].
+\]
+Here $m$ is a fixed length at least as large as every horizontal route to $C_h$. Such routes can be padded to lengths $m$ and $m+1$ with the $C_h$ loop, with probabilities bounded below uniformly in $h,H$. For $1/2\leq|w|\leq1$, the common column at $C_h$ in each row loses a uniform positive amount in the triangle inequality, because the two contributions differ in phase by $\arg w$. Hence $\|J(w)\|_\infty\leq1-c_{q,\epsilon}$. (At $|w|<1/2$ the row-sum bound suffices.) Factoring $I-J(w)=(I-wP_0)U(wP_0)$ for a fixed polynomial $U$ gives the resolvent as $U(wP_0)\sum_{k\geq0}J(w)^k$. This proves holomorphy across the circle away from $w=1$ by continuity in norm. It also shows exponential decay when acting from a remote set of levels, because the polynomial and each $J$ have uniformly bounded spatial range. At $x=\rho$, \eqref{eq:gf} provides analytic continuation through a slit neighborhood by the local analytic square-root branches, matching the series on the inside. This verifies a dented domain for singularity transfer \cite[Ch.~VI]{fs}. The Puiseux expansion in $\sqrt{1-\lambda x}$ is convergent locally; the next nonanalytic power after the leading square root is $3/2$. Consequently $R_n=\lambda a_0 b_*\lambda^n n^{-3/2}/(2\sqrt{\pi D})\,[1+O_q(n^{-1})]$.
+
+The half-line and strip constants share a single normalization. Write $v^*$ for the positive half-line harmonic vector above. By pair reversal and absolute summability for real $t>\lambda$,
+\begin{equation}\label{eq:green}
+ (t-\lambda)\sum_i w_i v^*_{Ji} f_i=\sum_i w_i v^*_{Ji}g_i=\lambda b_*.
+\end{equation}
+Indeed $v^*_{Ji}=O_q(h+1)$, $f_i=O_{q,t}(z^h+r_t^h)$ and the transfer is of finite range. Thus swapping the sums discards no boundary terms; the reversed vector is a left eigenvector on the half-line itself, and the last equality is the $B_0$ row. As $\eta\downarrow0$, the slow plane has coefficient tending to $a_0$, mode multipliers tending to the bulk coordinates, and $v^*_{Ji}=h v^{\rm bulk}_{Ji}+O_q(1)$. Fast terms are summable uniformly, and $\sum_{h\geq0}h e^{-\eta h}\sim\eta^{-2}$, while the sum of the bounded terms is $O(\eta^{-1})$. The sum in \eqref{eq:green} is therefore asymptotic to $a_0 S/\eta^2$. It follows that $a_0=b_*/(DS)$ and the coefficient constant is $c_0$ as claimed. Substituting \eqref{eq:perron} into \eqref{eq:strip} costs relative $O_q(n/H^4)$ for $n/H^4\leq1$. Dividing by $R_n$ now proves \eqref{eq:match}, since $K/c_0=4\pi^{5/2}D^{3/2}$.
+
+\section{Diffusive heights from the two-wall resolvent}
+We show \eqref{eq:diff} without an invariance principle for independent increments. Denote the normalized generating variable by $w=\lambda x$ throughout the contour argument. On $|w|=1-1/n$, take $H\asymp\sqrt n$ with fixed comparison bounds. Outside a small fixed arc about $w=1$, extend the finite-strip solution by zero. Subtracting the half-line resolvent equation leaves a source supported within a fixed number of levels of the top, of bounded sup norm by the off-axis estimate. The floor value of its resolvent is $O(e^{-cH})$ by the finite-range Neumann expansion. Thus the difference of generating functions is exponentially small on that part of the circle.
+
+On the small arc, $\eta=\sqrt{(1-w)/D}(1+O_q(1-w))$ with positive real part comparable to $|\eta|$. Use the analytic branches of the two reciprocal pairs $z=e^{-\eta},z^{-1},r_t,r_t^{-1}$. They remain distinct there, and $|r_t|\leq r_0<1$. Define
+\[
+ Z=z^{H+2},\quad E=r_t^{H+2},\quad p=\BQ_t(z),\quad m=\BQ_t(z^{-1}),
+ \quad p_r=\BQ_t(r_t),\quad m_r=\BQ_t(r_t^{-1}).
+\]
+Express the diagonal solution as
+$c_h=a z^{h+1}+b z^{H-h+1}+u r_t^{h+1}+v r_t^{H-h+1}$.
+The lower ghost values \eqref{eq:source} give
+\[
+ a+Z b+u+E v=s,\qquad p a+Z m b+p_r u+E m_r v=0.
+\]
+For the upper equations apply height reflection to the full pair vector and read its lower ghosts, with source zero. In the continued bulk equations, subtracting the $E_{H-1}$ row from the $D_H$ row gives $c_{H+1}=t(d_H-e_{H-1})$. With $d_H=0$ and $t\ne0$, the diagonal ghost $c_{H+1}=0$ is therefore equivalent to $e_{H-1}=0$. The reflected $B$ coordinate is the old $D$ with its level shifted by one, not the old $B$ evaluated at the mirrored level. By the uniqueness of the plane reconstruction from $C$, reflection exchanges the $z$ and $z^{-1}$ terms (with their corresponding $B$ multipliers), and likewise the $r_t$ and $r_t^{-1}$ terms. The upper equations are thus the displayed lower equations with $a,b$ and $u,v$ exchanged and with $s=0$. Set $\alpha=p-p_r$, $\beta=m-p_r$ and $s_0=-p_r s$. If $E=0$, eliminating $u,v$ gives $\alpha a+Z\beta b=s_0$ and $\alpha b+Z\beta a=0$. Along the arc, $\alpha$ stays bounded away from zero and $|Z\beta/\alpha|\leq\exp(-c H\Re\eta)\leq c'<1$. The first bound follows from $\beta/\alpha=1+O_q(\eta)$ and the second from $\Re\eta\gtrsim_q n^{-1/2}$. The reduced inverse is uniformly bounded, so restoring $E$ changes all four coefficients by $O(r_0^H)$ via a finite-dimensional inverse perturbation.
+
+With $V_+=zp-r_t p_r$ and $V_-=z^{-1}m-r_t p_r$, subtract the half-line solution from the two-wall solution. Solving the reduced system and evaluating $B_0$ gives
+\begin{equation}\label{eq:diffgf}
+ \mathcal F_H-\mathcal F_\infty
+ =t\frac{s_0}{\alpha}\frac{Z^2\beta/\alpha}{1-Z^2(\beta/\alpha)^2}
+ \left[\frac{\beta}{\alpha} V_+-V_-\right]+O(r_0^H).
+\end{equation}
+For example, with $E=0$, the floor values are $f_H(B_0)=V_+a+ZV_-b+r_t p_r s$ and $f_\infty(B_0)=V_+s_0/\alpha+r_t p_r s$. Here $a=(s_0/\alpha)/(1-(Z\beta/\alpha)^2)$ and $b=-(Z\beta/\alpha)a$. The bracket in \eqref{eq:diffgf} equals $-2b_*\eta+O_q(\eta^2)$, by expanding $p=b_0-b_1\eta+O_q(\eta^2)$, $m=b_0+b_1\eta+O_q(\eta^2)$. Also $Z\beta/\alpha=\exp(-L_H\eta+O_q(\eta^3))$: the logarithm of $\beta/\alpha$ is odd in $\eta$, with linear term $2(1-\delta)\eta$. These identities isolate the slow mode and the contribution of the reflected wall.
+
+For clarity, in the coefficient estimate put $X=L_H/\sqrt{2Dn}$. In the Cauchy integral at $w=(1-1/n)e^{iy/n}$, one has
+$\sqrt{n}\eta=\sqrt{(1-iy)/D}(1+O_q((1+|y|)/n))$ on $|y|\leq n^{1/10}$. Formula \eqref{eq:diffgf} gives a bound $C|\eta|e^{-cH\Re\eta}+Cr_0^H$ over the small arc. Indeed its denominator is uniformly separated from zero, its numerator contains $Z^2$, and the bracket is $O_q(\eta)$. This controls the omitted portion $|y|>n^{1/10}$ by an integrable tail $C(1+|y|)^{1/2}e^{-c\sqrt{1+|y|}}$ after multiplying the integrand by $\sqrt n$, plus the exponentially small fast term. On $|y|\leq n^{1/10}$, the expansions above in \eqref{eq:diffgf} give a scaled integrand error bounded by $C n^{-1/2}(1+|y|)^3e^{-c\sqrt{1+|y|}}$: the linear bracket has $O(\eta^2)$ error, $t s_0/\alpha=\lambda a_0+O(\eta)$, and the exponent error is $O((1+|y|)^{3/2}/n)$ after inserting $\sqrt{(1-iy)/(Dn)}$. Constants in these estimates are uniform on a compact positive interval for $X$. The factor $|w|^{-n}e^{-iy}=e^{1-iy}(1+O(n^{-1}))$ and the angular measure $dy/n$ show that $\lambda^{-n}n^{3/2}(R_{n,H}-R_n)$ is, up to $O(n^{-1/2})$,
+\[
+ -\frac{2\lambda a_0 b_*}{\sqrt D}\,
+ \frac1{2\pi i}\int_{1-i\infty}^{1+i\infty}
+ \frac{e^s\sqrt{s}}{\exp(2\sqrt2 X\sqrt{s})-1}\,ds .
+\]
+The geometric expansion is absolutely integrable on this line. At time one, the inverse Laplace transform of $e^{-b\sqrt s}$ is $b e^{-b^2/4}/(2\sqrt\pi)$ for $b>0$, by the Gaussian integral; differentiating in $b$ gives the transform of $\sqrt{s}e^{-b\sqrt{s}}$. Dividing by the unrestricted amplitude therefore yields
+\[
+ 1-2\sum_{j\geq1}(4j^2 X^2-1)e^{-2j^2 X^2}+O(n^{-1/2}).
+\]
+Poisson summation for the Gaussian, differentiated in $X$, identifies the leading expression with \eqref{eq:brownian}. Equivalently, \eqref{eq:brownian} is the ratio of Dirichlet heat kernels on $(0,X)$ and $(0,\infty)$ as both endpoints tend to zero: the interval uses the sine basis, and the half-line uses a reflected Gaussian. This gives the Brownian-excursion interpretation \cite{kennedy} and finishes \eqref{eq:diff}. In the overlap $X\downarrow0$, the $j=1$ term of \eqref{eq:brownian} dominates; \eqref{eq:match} is a relative estimate there, from the separate finite-strip argument.
+
+\section{Relation to prior work and formal scope}
+Banderier and Nicod\`eme \cite[Thm.~4]{bn} give an exact scalar kernel system between two walls for unrestricted choices of successive jumps. Their Theorem~6 analyzes the height of bridges, and Section~4 explicitly leaves the excursion theta law outside its analysis. Their small and large kernel roots play the same structural role as the plane branches here, but the skip constraint couples successive jumps and creates two ghost conditions per wall. Asinowski, Bacher, Banderier and Gittenberger \cite[Thms.~3.2, 6.4 and Ex.~8.4]{abbg} provide the finite-automaton kernel framework, single-pattern excursion asymptotics, and note finite-height encodings. The forbidden adjacent increment pairs $ab$ with $|a+b|>1$ are within that framework; the finite-state reduction and the excursion exponent alone are not the contribution. Caravenna and Chaumont \cite[Thm.~2.4 and Cor.~2.5]{cc} prove a conditioned bridge invariance principle, including Brownian excursions, for random walks with independent increments. Their result is not invoked for the dependent increments here. Our advance is the explicit evanescent-mode wall shift and boundary amplitude, the correction to the finite-strip rate, and uniform matching of the count to its Brownian small-ceiling term. We make no priority claim for kernel elimination or the continuum maximum law.
+
+\subsection*{Checked statements}
+Lean 4.36.0 checks five ingredients in \texttt{StripSpectrum.lean}:
+\begin{itemize}
+\item the physical transition support, \texttt{PairMode.mem\_destinations};
+\item the equivalence of strip equations and shooting, \texttt{strip\_boundary\_shooting};
+\item the nonzero spectrum test, \texttt{strip\_spectrum\_iff};
+\item the reciprocal plane condition, \texttt{bulk\_plane\_iff};
+\item the floor equations for the shift and decaying mode, \texttt{floor\_match\_iff}.
+\end{itemize}
+The determinant statement works over any field in the indicated nonzero parameters; it is not limited to integer weights or finitely many strip heights. The positivity, spectral estimates, and analytic limits of Theorem~\ref{thm:main} are proved in the article, not formalized.
+
+\subsection*{Earlier exact enumeration}
+The attained pointwise envelope remains in \texttt{Proof.lean}. The module \texttt{Enumeration.lean} checks the weighted count for all natural landing weights $u_h$, natural jump factors $q$, and natural lengths. Attach $u_h$ to each landing at $h$, and optionally set $u_h=0$ above a ceiling. If $a_n,b_n,c_n,d_n,e_n$ are continuation fields in the five modes, then $b_n=a_n+u c_{n-1}$, and the $D,E$ rows express $d_n,e_n$ through earlier $a,b,c$. Substituting into the $A,C$ rows leaves two fields carried over three successive length layers. The count is $b_n(0)$ by the virtual predecessor. This is row elimination, not a two-state first-order transfer or a new complexity bound. The results \texttt{weighted\_ramp\_count} and \texttt{weighted\_ramp\_count\_with\_ceiling} identify it with the enumerated weights. At length four there are 14 ramps; at $q=2$ their weight is 40 without a ceiling and 8 under ceiling 1.
+
+\begin{thebibliography}{9}
+\bibitem{abbg} A. Asinowski, A. Bacher, C. Banderier, and B. Gittenberger. Analytic combinatorics of lattice paths with forbidden patterns, the vectorial kernel method, and generating functions for pushdown automata. \emph{Algorithmica} 82 (2020), 386--428. \href{https://doi.org/10.1007/s00453-019-00623-3}{doi:10.1007/s00453-019-00623-3}.
+\bibitem{bn} C. Banderier and P. Nicod\`eme. Bounded discrete walks. \emph{DMTCS Proceedings} AM (2010), 35--48. \href{https://doi.org/10.46298/dmtcs.2792}{doi:10.46298/dmtcs.2792}.
+\bibitem{cc} F. Caravenna and L. Chaumont. An invariance principle for random walk bridges conditioned to stay positive. \emph{Electronic Journal of Probability} 18 (2013), no. 60, 1--32. \href{https://arxiv.org/abs/1204.6148}{arXiv:1204.6148}.
+\bibitem{fs} P. Flajolet and R. Sedgewick. \emph{Analytic Combinatorics}. Cambridge University Press, 2009. \href{https://ac.cs.princeton.edu/home/AC.pdf}{Author-hosted text}.
+\bibitem{kennedy} D. P. Kennedy. The distribution of the maximum Brownian excursion. \emph{Journal of Applied Probability} 13 (1976), 371--376. \href{https://doi.org/10.1017/S0021900200094468}{doi:10.1017/S0021900200094468}.
+\end{thebibliography}
+\end{document}

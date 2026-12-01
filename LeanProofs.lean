@@ -12,7 +12,7 @@ import LeanProofs.Results.CourierRoutes.Windows
 import LeanProofs.Results.MajorityMask.Proof
 import LeanProofs.Results.MajorityMask.HighDistance
 import LeanProofs.Results.ReversalMargin.Capacity
-import LeanProofs.Results.SkipStepRamp.Proof
+import LeanProofs.Results.SkipStepRamp.StripSpectrum
 import LeanProofs.Research.BoundedRunCompression.CycleExample
 import LeanProofs.Research.ButterflyRewiring.Proof
 import LeanProofs.Research.CausalFiniteInverse.Schedule

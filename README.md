@@ -55,7 +55,7 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 | [Which grid points can the courier reach?](LeanProofs/Results/CourierRoutes/README.md) | Reachability and [exact flat-leg budgets under moving windows (PDF)](LeanProofs/Results/CourierRoutes/paper/flat-leg-spectrum.pdf) | [Endpoint](LeanProofs/Results/CourierRoutes/Proof.lean), [windows](LeanProofs/Results/CourierRoutes/Windows.lean) |
 | [How many true flags can a majority scan miss?](LeanProofs/Results/MajorityMask/README.md) | Sharp weight bound and [Hamming packing at maximum weight (PDF)](LeanProofs/Results/MajorityMask/paper/saturated-majority-codes.pdf) | [Proof.lean](LeanProofs/Results/MajorityMask/Proof.lean), [Packing.lean](LeanProofs/Results/MajorityMask/Packing.lean), [HighDistance.lean](LeanProofs/Results/MajorityMask/HighDistance.lean) |
 | [How large can a reversal of two winning rates get?](LeanProofs/Results/ReversalMargin/README.md) | Exact integer threshold ([paper](LeanProofs/Results/ReversalMargin/paper/reversal-capacity.pdf)) | [Capacity.lean](LeanProofs/Results/ReversalMargin/Capacity.lean) |
-| [How high can a ramp rise under two step limits?](LeanProofs/Results/SkipStepRamp/README.md) | Attained pointwise bound | [Proof.lean](LeanProofs/Results/SkipStepRamp/Proof.lean) |
+| [Where are the walls for skip-step ramps?](LeanProofs/Results/SkipStepRamp/README.md) | Exact strip spectrum and a shifted moving ceiling | [Illustrated paper (PDF)](LeanProofs/Results/SkipStepRamp/paper/skip-step-ramp.pdf), [Lean proof](LeanProofs/Results/SkipStepRamp/StripSpectrum.lean) |
 
 ## Check the proofs
 
