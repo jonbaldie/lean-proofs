@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\chif}{\chi_{\rm f}}
+\newcommand{\one}{\mathbf 1}
+\title{When does a binary inspection audit bound elastic work?\\A sharp fractional-coloring criterion}
+\author{Lean Proofs research notes}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Pairwise loss bounds allow fractional damage profiles that a binary audit can miss. For graph-local rank-one stiffness losses of common leverage $\alpha$ and aggregate loss bound $\rho$, we prove that binary audits are uniformly sound exactly when $(2-\rho)/\chif(G)\ge 1-\alpha$, in the range $0<\alpha\le\rho\le2\alpha$, $\rho<1$, and for finite graphs with an edge. The reverse direction realizes optimal fractional-coloring dual weights using shared edge channels. An exact six-unit example gives binary maximum $9/20$ and full maximum $6/13$, straddling the same work limit. Lean 4 checks the theorem over rational data and trial displacements, including rational coloring duality and the worked example.
+\end{abstract}
+
+\section{Audit model and theorem}
+An inspection unit $i$ has loss $x_i\in[0,1]$. An edge $ij$ encodes an independently justified reading $x_i+x_j\le1$. The feasible set is $P(G)$; its binary profiles are exactly independent sets. Edges do not represent physical proximity alone. They must include every pair whose stiffness loss modes are nonorthogonal in baseline work coordinates.
+
+Write the intact work inner product as $\langle\cdot,\cdot\rangle$, discard zero-metric coordinates, and let $v_i$ be a loss mode with positive scale $d_i$. Set $H_i y=v_i\langle v_i,y\rangle/d_i$ and $a_i(y)=\langle v_i,y\rangle^2/d_i$. The hypotheses are
+\[
+ \|v_i\|^2/d_i=\alpha,\qquad \langle v_i,v_j\rangle=0\quad(i\ne j,\ ij\notin E),
+ \qquad \sum_i a_i(y)\le\rho\|y\|^2.
+\]
+The load functional is $y\mapsto\langle f,y\rangle$. The trial work is
+\[
+ Q_x(y)=2\langle f,y\rangle-\|y\|^2+\sum_i x_i a_i(y).
+\]
+The reserve bound gives $I-\sum_i x_i H_i\succeq(1-\rho)I$. In finite dimensions on the positive metric coordinates this gives unique equilibrium; completing the square gives $\max_y Q_x(y)$ equal to load work at equilibrium. The Lean theorem uses the equivalent all-trials inequality, not a separate eigenvalue or equilibrium solver. For rational data, solving the positive definite system gives rational equilibrium.
+
+A probability lottery on independent sets can have marginal $p=1/\chif(G)$ at every vertex: maximize the minimum marginal and thin by removing vertices. Duality gives a nonnegative weight vector $w$ with $w(V)=1$ and $w(S)\le p$ for every independent $S$. This uses the usual independent-set definition of fractional coloring \cite{su}. Primal and dual witnesses can be checked separately and their existence over the rationals is also checked in Lean.
+
+\begin{theorem}[Sharp binary-audit criterion]
+Let $G$ be finite with an edge and $0<\alpha\le\rho\le2\alpha$, $\rho<1$. In every admissible geometry, for every load and work limit, passing all binary trials implies passing all trials on $P(G)$ if and only if $1-\alpha\le p(2-\rho)$. If this inequality fails strictly, an admissible geometry has every binary trial at or below $\|f\|^2+\rho^2p/(1-\alpha)$, while a feasible all-half trial attains $\|f\|^2+\rho^2/(2-\rho)$.
+\end{theorem}
+The sufficient direction needs only a checked lottery, $\alpha<1$, and $0<\rho<1$. The sharpness range is essential to this statement. For $K_2$, $P(G)$ is a simplex, so each affine trial is bounded by its binary values for any reserve. For example $\alpha=3/10$ and a loose bound $\rho=4/5$ violate the displayed criterion without causing unsoundness. The theorem is a class-wide guarantee, not a prediction of failure for every structure on the strict side.
+
+\section{Why the inequality is sufficient}
+For fixed $y$, $Q_x(y)$ is affine in $x$. The vertex-packing polytope is half-integral \cite{nt}: at a vertex, a non-half-integral coordinate would admit a signed perturbation, positive below $1/2$ and negative above, vanishing on tight boxes and preserving tight edges. Thus for each trial it suffices to dominate a feasible half-integral profile. Let $S$ denote its full cells and $T$ its half cells. Modes in $S$ are pairwise orthogonal and orthogonal to every mode in $T$, since any such edge would violate a pair reading.
+
+On a full-cell mode the exact binary work gain is $a_i(f)/(1-\alpha)$. In the complementary block the half-cell operator is $H_T/2$, where $H_T=\sum_{i\in T}H_i$ has spectrum in $[0,\rho]$. The scalar inequality $\lambda/(2-\lambda)\le\lambda/(2-\rho)$ bounds the gain there by $\sum_{i\in T}a_i(f)/(2-\rho)$. In Lean this bound is proved by completing squares and applying the reserve inequality, without spectral theory.
+
+For each independent set $I$ in the lottery, $S\cup(I\cap T)$ is independent. Its expected binary work equals the intact work plus
+\[
+ {\sum_{i\in S}a_i(f)\over 1-\alpha}+{p\sum_{i\in T}a_i(f)\over1-\alpha}.
+\]
+If the criterion holds, some binary value dominates the given half-integral trial. This argument does not require optimizing the lottery for each load.
+
+\section{Why the reverse inequality can fail on every such graph}
+For independent $S$, exchange it into every lottery member $I$, keeping $I\setminus(S\cup N(S))$ alongside it. The result remains independent. Its expected $w$-weight cannot exceed $p$, but equals $w(S)+p-p(w(S)+w(N(S)))$. Hence $(1-p)w(S)\le p w(N(S))$. As $p\le1/2$ for a graph with an edge, $w(S)\le w(N(S))$. For arbitrary $S$, apply this to $S\setminus N(S)$, whose neighbors lie in $N(S)\setminus S$, and add the intersection back. Weighted Hall now gives a rational transport on two copies of the graph with row and column marginals $w$. Averaging it with its transpose gives a symmetric edge weight $t_{ij}$ whose degrees equal $w_i$. The edge-cone feasibility characterization is known \cite{edgecone}; its role here is to make the dual prices mechanically realizable.
+
+Use one private coordinate at $i$ of metric mass $A_i=(2\alpha-\rho)w_i$, and one shared coordinate per edge $ij$ of mass $C_{ij}=(\rho-\alpha)t_{ij}$. Mode $v_i$ is the indicator of its private coordinate and its incident shared coordinates; its scale is $d_i=w_i$. At zero-weight vertices all incident weights vanish; instead give the private coordinate mass $\alpha$ and scale one. The formal construction stores two oriented copies of each shared coordinate, each with half the mass; this gives the same work on their equal-coordinate subspace, and the antisymmetric displacement has zero response to every loss mode. Zero-mass coordinates are omitted in a physical interpretation.
+
+For positive weight, $A_i+\sum_j C_{ij}=\alpha w_i$, so leverage is exact. Weighted Cauchy--Schwarz with half the shared mass in the displacement-energy factor gives
+\[
+ {\langle v_i,y\rangle^2\over w_i}\le
+ {A_i+2\sum_j C_{ij}\over w_i}
+ \left(A_i y_i^2+\tfrac12\sum_j C_{ij}y_{ij}^2\right).
+\]
+The coefficient is $\rho$; summing gives the reserve. At zero weight the separate coefficient is $\alpha\le\rho$. Nonedge orthogonality follows from disjoint support. Choose $f_i=1$ at positive-weight private coordinates, zero at zero-weight ones, and $f_{ij}=2$ at shared coordinates. Then $\|f\|^2=\rho$, $\sum_i H_if=\rho f$, and $a_i(f)=\rho^2w_i$. The binary peak is exactly $\rho+\rho^2p/(1-\alpha)$ because the dual upper bound $p$ equals its lottery average. The all-half profile is feasible and its equilibrium displacement is $f/(1-\rho/2)$, giving $\rho+\rho^2/(2-\rho)$. This proves the sharp boundary for the model class.
+
+\section{A nonregular inspection example}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,unit/.style={draw,circle,thick,minimum size=8mm,fill=white}]
+\node[unit] (a) at (-2.6,0) {$0$}; \node[unit] (f) at (.1,0) {$5$};
+\node[unit] (b) at (-1.25,1.3) {$1$}; \node[unit] (e) at (-1.25,-1.3) {$4$};
+\node[unit] (c) at (1,1) {$2$}; \node[unit] (d) at (1,-1) {$3$};
+\draw[blue!70!black,thick] (a)--(b) (a)--(e) (f)--(b) (f)--(e);
+\draw[thick] (b)--(c)--(d)--(e);
+\node[anchor=west,align=left] at (1.8,.35) {Blue edges: $t_{ij}=1/20$\\Black edges: $t_{ij}=1/10$\\$w_0=w_5=1/10$; others $1/5$};
+\end{tikzpicture}
+\caption{Split five-cycle. Units $0$ and $5$ jointly replace one course without an edge between them. The edge weights sum to the specified $w_i$ at each vertex.}
+\end{figure}
+Split one five-cycle class into two independent twins. Choose uniformly one of the five two-class independent sets. Marginals are $2/5$; each class has weight $1/5$ and at most two classes can occur, so the price certificate is optimal. With $\alpha=1/4$ and $\rho=3/8$, the construction gives private masses $A_i=w_i/8$, shared masses $C_{ij}=t_{ij}/8$, and $d_i=w_i$. In coordinates ordered by private units and then edges, this specifies the full stiffness matrix and load:
+\[
+ D=\mathrm{diag}((A_i)_i,(C_{ij})_{ij}),\quad
+ b=Df,\qquad K(x)=D-\sum_i x_i (Dv_i)(Dv_i)^\top/w_i.
+\]
+Here $(Dv_i)_k=D_{kk}$ exactly on its private unit and incident edges. Equivalently the nondegradable part $K(\one)$ is positive definite and the remaining contributions $(1-x_i)(Dv_i)(Dv_i)^\top/w_i$ are passive rank-one elastic channels. This is a reduced elastic system, not a vessel-specific finite-element fit or an ordinary pin-jointed truss realization claim.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[->,thick] (-.55,0)--(9.3,0) node[right]{work};
+\foreach \x/\label in {0/{9/20},3.9/{91/200},9/{6/13}} {
+  \draw[thick] (\x,-.12)--(\x,.12); \node[below] at (\x,-.14) {$\label$};}
+\node[above,blue!65!black] at (0,.2) {Binary maximum};
+\node[above] at (3.9,.2) {Decision limit};
+\node[above,red!65!black] at (9,.2) {Full maximum};
+\end{tikzpicture}
+\caption{Exact work comparison, horizontally scaled from the binary to the full maximum. Every binary test passes the indicated limit; the all-half profile fails it.}
+\end{figure}
+The continuous maximum here is also attained at all-half, not merely bounded below by it. At any half-integral profile the rounding proof with weights $w$ gives $w(S)+p w(T)\le p$. Consequently $w(S)/(1-\alpha)+w(T)/(2-\rho)$ is bounded by the convex combination of $p/(1-\alpha)$ and $1/(2-\rho)$ with weights $1-w(T),w(T)$; its larger endpoint is the latter. The intact work is $3/8$, giving the two exact maxima in Figure~2.
+
+\section{Use, scope, and relation to earlier results}
+For a linear-elastic serviceability screen, first form calibrated upper pair readings in normalized stiffness-loss units; if a pair reading is larger than one or its uncertainty allows that, this theorem does not permit using it as an edge. Verify orthogonality for all nonedges from the intact stiffness model, check the common leverage, and upper-bound the aggregate loss (for example, by verifying the matrix inequality against the intact stiffness). Then check a rational independent-set lottery and the sufficient inequality. If that test fails, a binary pass alone is not a class-wide certificate; a half-integral or full robust audit, or a tighter stiffness/reserve analysis, is appropriate. A fractional-coloring certificate can itself be expensive to find; neither the theorem nor the example claims a polynomial-time audit for general graphs. The result does not certify measurements, a ship, or safety against yielding, buckling, fatigue or ultimate failure.
+
+Half-integrality, coloring duality, weighted Hall and the edge cone are classical. Structural robust optimization already uses worst-case compliance under load and stiffness uncertainty \cite{robust,loads}. The distinct claim here is the exact fractional-coloring boundary for this coupled audit model and an arbitrary-graph sharp elastic realization of the reverse direction. We make no worldwide priority claim. The model assumptions and parameter range are part of the result.
+
+\paragraph{Formal artifact.} \texttt{Phase.lean} proves \texttt{sharp\_fractional\_coloring\_phase} and its certificate form \texttt{binary\_audit\_phase}; \texttt{Balance.lean} and \texttt{Flow.lean} prove exchange and realization by edge degrees. \texttt{Example.lean} proves \texttt{split\_cycle\_false\_pass}, including attained exact maxima. The rational computation and all-trials interpretation are explicit; the real spectral explanation is not a Lean dependency.
+
+\begin{thebibliography}{9}
+\bibitem{nt} G. Nemhauser and L. Trotter. Vertex packings: structural properties and algorithms. \emph{Mathematical Programming} 8 (1975), 232--248. \href{https://doi.org/10.1007/BF01580444}{doi:10.1007/BF01580444}.
+\bibitem{su} E. Scheinerman and D. Ullman. \emph{Fractional Graph Theory}. Wiley, 1997.
+\bibitem{edgecone} C. Valencia and R. Villarreal. Explicit representations of the edge cone of a graph. \emph{International Journal of Contemporary Mathematical Sciences} 1 (2006), 53--66.
+\bibitem{robust} A. Ben-Tal and A. Nemirovski. Robust truss topology design via semidefinite programming. \emph{SIAM Journal on Optimization} 7 (1997), 991--1016. \href{https://doi.org/10.1137/S1052623495291951}{doi:10.1137/S1052623495291951}.
+\bibitem{loads} H. Hederberg and C.-J. Thore. Worst-case compliance for independently constrained uncertain loads. \emph{Computers \& Structures} (2023). \href{https://doi.org/10.1016/j.compstruc.2023.107178}{doi:10.1016/j.compstruc.2023.107178}.
+\end{thebibliography}
+\end{document}
