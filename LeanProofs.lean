@@ -7,7 +7,7 @@ import LeanProofs.Results.EraserFork.Proof
 import LeanProofs.Results.CourierRoutes.Proof
 import LeanProofs.Results.MajorityMask.Proof
 import LeanProofs.Results.MajorityMask.HighDistance
-import LeanProofs.Results.ReversalMargin.Proof
+import LeanProofs.Results.ReversalMargin.Capacity
 import LeanProofs.Results.SkipStepRamp.Proof
 import LeanProofs.Research.BoundedRunCompression.CycleExample
 import LeanProofs.Research.ButterflyRewiring.Proof

@@ -7,3 +7,11 @@
 5. For example, with `N = 5`, A has rates `1/1` and `1/4`, while B has rates `3/4` and `0/1`. B wins overall by one success.
 
 [Lean proof: `reversal_iff`](Proof.lean)
+
+## Prescribed local leads
+
+Now allow any number `n` of strata and require A to lead by at least `1/D` in each. The trial allocation and the integer win counts are both free. With `R = N - n`, assigning `m` strata to one team costs that team `ceil(max(0, R - m*(D-1))/D)` beyond the baseline cost. `split_iff` gives the exact test for a positive pooled margin: some split `m, n-m` must fit both extra costs and `2*n + g` within `N`.
+
+`singleton_iff` shows that in each stratum the team with fewer trials can be given one trial without reducing the attainable pooled margin. A balanced split loses at most one pooled win. The four-stratum family in the paper shows that the loss can occur.
+
+[Paper (PDF)](paper/reversal-capacity.pdf) · [LaTeX source](paper/reversal-capacity.tex) · [Lean proof](Capacity.lean) · [Finite cross-check](reproduce.py)

@@ -53,7 +53,7 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 | [How far apart can two erasing orders end up?](LeanProofs/Results/EraserFork/README.md) | Counterexample family | [Proof.lean](LeanProofs/Results/EraserFork/Proof.lean) |
 | [Which grid points can the courier reach?](LeanProofs/Results/CourierRoutes/README.md) | Reachability criterion | [Proof.lean](LeanProofs/Results/CourierRoutes/Proof.lean) |
 | [How many true flags can a majority scan miss?](LeanProofs/Results/MajorityMask/README.md) | Sharp weight bound and [Hamming packing at maximum weight (PDF)](LeanProofs/Results/MajorityMask/paper/saturated-majority-codes.pdf) | [Proof.lean](LeanProofs/Results/MajorityMask/Proof.lean), [Packing.lean](LeanProofs/Results/MajorityMask/Packing.lean), [HighDistance.lean](LeanProofs/Results/MajorityMask/HighDistance.lean) |
-| [How large can a reversal of two winning rates get?](LeanProofs/Results/ReversalMargin/README.md) | Sharp counterexample family | [Proof.lean](LeanProofs/Results/ReversalMargin/Proof.lean) |
+| [How large can a reversal of two winning rates get?](LeanProofs/Results/ReversalMargin/README.md) | Exact integer threshold ([paper](LeanProofs/Results/ReversalMargin/paper/reversal-capacity.pdf)) | [Capacity.lean](LeanProofs/Results/ReversalMargin/Capacity.lean) |
 | [How high can a ramp rise under two step limits?](LeanProofs/Results/SkipStepRamp/README.md) | Attained pointwise bound | [Proof.lean](LeanProofs/Results/SkipStepRamp/Proof.lean) |
 
 ## Check the proofs

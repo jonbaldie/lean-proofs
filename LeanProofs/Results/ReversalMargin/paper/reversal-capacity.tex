@@ -1,0 +1,151 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\cost}{E_D}
+\title{How far can pooled success rates reverse?\\An exact integer capacity theorem}
+\author{github.com/jonbaldie/lean-proofs}
+\date{}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs},
+  pdftitle={How far can pooled success rates reverse? An exact integer capacity theorem}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two teams each make $N$ attempts in $n$ nonempty strata. Team A leads by at least $1/D$ in every stratum, but team B may have more successes in total. We determine every attainable positive lower bound on B's total lead, optimizing over both the trial allocation and the integer outcomes. The proof assigns each stratum to the team with more trials there, then replaces the table by one in which the other team has exactly one trial in that stratum. An exact capacity criterion reduces the search to the number of strata assigned to one team. Balanced assignment counts lose at most one success, and an infinite family of four-stratum tables attains this loss. Lean 4 checks the capacity theorem, its reduction to one integer parameter, the balanced bound for even $n$, and the recovery of the original two-stratum strict reversal result.
+\end{abstract}
+
+\section{Model and result}
+A pooled rate is a weighted average of stratum rates. If two teams face different mixes of strata, they average with different weights, so the sign of a pooled comparison need not match the signs of the local comparisons. The question here is quantitative: how large a reversal is compatible with the trial budget and a guaranteed local lead? Equal team totals make the difference in total wins comparable across allocations. Integer counts matter: a rate requirement can force one extra win even if the corresponding real deficit is small.
+
+In stratum $i$, A has $a_i>0$ trials and $u_i$ wins; B has $b_i>0$ trials and $v_i$ \emph{losses}. All counts are integers and $0\le u_i\le a_i$, $0\le v_i\le b_i$. The lead condition and pooled objective are
+\begin{equation}\label{eq:model}
+ \frac{u_i}{a_i}+\frac{v_i}{b_i}\ge 1+\frac{1}{D},\qquad
+ \sum_i a_i=\sum_i b_i=N,\qquad
+ \text{B wins minus A wins}=N-\sum_i(u_i+v_i).
+\end{equation}
+The denominator $D$ is a positive integer, common to all strata. We seek a pooled lead of \emph{at least} $g>0$ successes, or equivalently at least $g/N$ in the pooled rate when the table exists. No stratum allocation is fixed in advance.
+
+Write $R=N-n$ when $n\le N$, and $C=D-1$. For $m\ge1$ put
+\[
+ \cost(R,m)=\left\lceil\frac{\pos{R-mC}}{D}\right\rceil,
+ \qquad [x]_+=\max(0,x).
+\]
+\begin{theorem}[Exact reversal threshold]\label{thm:exact}
+For positive integers $D,g$, a table satisfying \eqref{eq:model} with $n$ strata and pooled lead at least $g$ exists exactly when $N\ge n$ and there are positive integers $m,\ell$ and nonnegative integers $k,j$ with
+\begin{equation}\label{eq:cap}
+ m+\ell=n,\qquad R\le mC+Dk,\qquad R\le\ell C+Dj,
+ \qquad 2n+k+j+g\le N.
+\end{equation}
+Equivalently, $N\ge n$ and there is an integer $1\le m<n$ such that
+\begin{equation}\label{eq:scan}
+ 2n+\cost(R,m)+\cost(R,n-m)+g\le N.
+\end{equation}
+A witness can be chosen with $m$ strata having $b_i=v_i=1$ and the other $n-m$ having $a_i=u_i=1$.
+\end{theorem}
+
+Every stratum costs at least two in $u_i+v_i$. In \eqref{eq:cap}, $k,j$ allow extra cost beyond that minimum. The two middle inequalities say how many trials that extra cost can support. To find the largest positive pooled lead, evaluate the two ceiling terms for each $m$ and subtract the smallest sum and $2n$ from $N$. A nonpositive answer means no positive reversal. The theorem rules out $n<2$ without requiring a minimum over an empty set.
+
+\section{From a general table to two capacity bounds}
+\begin{lemma}[Local bound]\label{lem:local}
+Fix trial counts $a\ge b>0$. The minimum of $u+v$ subject to the local condition in \eqref{eq:model} is $b+\lceil a/D\rceil$.
+\end{lemma}
+\begin{proof}
+Write $t=b-v$ for B's wins. The local inequality gives $u\ge a/D+(a/b)t\ge a/D+t$. Thus $d=u-t$ is a positive integer with $Dd\ge a$, and $u+v=b+d$. Taking $v=b$ and $u=\lceil a/D\rceil$ is feasible and attains the bound.
+\end{proof}
+For $b\ge a$ the same argument applies after swapping $(a,u)$ with $(b,v)$. This symmetry exchanges A's wins with B's losses, not wins with wins. It preserves the sum in \eqref{eq:model} and the local constraint. If the trial allocations are fixed, the local minima can simply be summed. That observation alone does not solve the trial allocation problem: choosing the longer side in one stratum can move both teams' available trials in other strata.
+
+Assign each row to its longer side, breaking ties arbitrarily. For an A-assigned row, write the cost as
+\[
+ u+v=b+d=2+(d-1)+(b-1),\qquad a\le Dd.
+\]
+Charge $d-1$ to A and $b-1$ to B; for a B-assigned row use the reflected rule. These charges partition the extra cost exactly. In an A-assigned row, A's extras $a-1$ are at most $C+D(d-1)$. In a B-assigned row, A's extras are its short-side trials minus one, exactly the charge to A, hence at most $D$ times that charge. Summing proves $R\le mC+Dk$ for total A charge $k$ and $m$ A-assigned rows. The identical reasoning for B gives the other capacity bound. Since the total cost is $2n+k+j$, a table with pooled lead at least $g$ satisfies the last inequality of \eqref{eq:cap}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw,rounded corners,align=center,minimum height=12mm},>=latex]
+\node[box] (row) at (0,0) {A-assigned row $a\ge b$\\cost $b+d$};
+\node[box,fill=blue!8] (A) at (5,0.85) {A charge $d-1$\\$a-1\le C+D(d-1)$};
+\node[box,fill=orange!14] (B) at (5,-0.85) {B charge $b-1$\\$b-1\le D(b-1)$};
+\draw[->,thick] (row.east) -- (A.west);
+\draw[->,thick] (row.east) -- (B.west);
+\end{tikzpicture}
+\caption{The two charges of an A-assigned row sum to its cost beyond two. Only the assigned side has base capacity $C$. A B-assigned row swaps the roles.}
+\label{fig:charge}
+\end{figure}
+
+Both types of assignment must occur in a positive reversal. If all rows are A-assigned, then $\sum_i(u_i+v_i)=\sum_i(b_i+d_i)>N$, and the analogous inequality holds when all rows are B-assigned. This proves necessity, also for the empty table, whose pooled lead is zero.
+
+\section{Realizing the capacity bounds}
+Take a tuple satisfying \eqref{eq:cap}. Construct $m$ A-assigned rows with B's denominator and loss count both one. For such a row use an A denominator $1+x$. To spend at most $k'$ beyond the baseline cost of two, it suffices that
+\[
+ x\le C+Dk',\qquad u=\min(1+x,1+k').
+\]
+Indeed $1+x\le Du$, so $u/(1+x)\ge 1/D$, while B's win rate is zero. Give one A-assigned row capacity $C+Dk$ for its extra trials and each of the other $m-1$ rows capacity $C$. These integer intervals accept every total from zero through $mC+Dk$: fill the first row up to its capacity or until the target is reached, whichever comes first, and repeat. Thus one can allocate the $R$ extra A trials. All B-assigned rows are obtained by reflection, with $R$ extra B trials and charge at most $j$. The complete table has $N$ trials on each side, cost at most $2n+k+j$, and the required pooled lead. The minimum $k$ satisfying its capacity inequality is $\cost(R,m)$, which proves \eqref{eq:scan}.
+
+In particular, any positive reversal has a witness at least as strong with singleton short sides. This conclusion is global: the construction can change both teams' trial counts in individual strata, but it preserves their pooled totals and does not require a higher cost. It does not assert that every optimal table already has singleton short sides.
+
+\section{The cost of balancing the assignment counts}
+A real relaxation of the two charges suggests balancing $m$ and $n-m$. Rounding can make a different split strictly better.
+\begin{corollary}\label{cor:balance}
+For $n\ge2$ and $R\ge0$, the split $m=\lfloor n/2\rfloor$ has total extra cost at most one more than the minimum in \eqref{eq:scan}.
+\end{corollary}
+\begin{proof}
+The sum of the two unrounded charges is
+\[
+ F(m)=\frac{\pos{R-Cm}+\pos{R-C(n-m)}}{D}.
+\]
+It is convex and symmetric about $n/2$. Therefore it is minimized among integer $m$ at the nearest integer or integers to $n/2$. Every sum of two rounded charges lies between $\lceil F(m)\rceil$ and $\lceil F(m)\rceil+1$. The lower bound at a best integer split is at least the lower bound at balance. The upper bound at balance differs from that lower bound by one.
+\end{proof}
+
+\paragraph{A sharp family.}
+Take $n=4$, $D\ge4$, and $N=2D+3$, so $R=2D-1$. For the balanced split $(2,2)$, each side is one trial above its free capacity, so both charges round up to one. For $(1,3)$, the first side exceeds its free capacity by exactly $D$ and the second side is already within capacity. The total extra cost is one, and zero extra cost is impossible: the combined free capacity $4(D-1)$ is two trials short of $2R$. Thus the best gap is $2D-6$ pooled wins, one more than the balanced split gives. This family exhibits a strict effect of the integer constraints: balance minimizes the unrounded objective, yet no balanced split reaches the exact optimum.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.36cm,y=0.47cm,font=\small]
+\foreach \y/\cap/\label in {3/6/{A: two assigned},2/6/{B: two assigned},0/3/{A: one assigned},-1/9/{B: three assigned}} {
+  \fill[blue!22] (0,\y-.22) rectangle (\cap,\y+.22);
+  \node[anchor=east] at (-.18,\y) {\label};
+  \node[anchor=west] at (9.7,\y) {\cap}; }
+\draw[red!75!black,densely dashed,thick] (7,-1.5)--(7,3.65) node[above] {target $R=7$};
+\node[anchor=west] at (9.7,3.75) {free capacity};
+\end{tikzpicture}
+\caption{Free capacities at $D=4$ in the sharp family. The balanced split pays twice to cross the target line. The unbalanced split pays once, since one charge buys four trials.}
+\label{fig:family}
+\end{figure}
+
+For $D=4$, a table at $N=11$ realizes the gap two:
+\begin{center}
+\begin{tabular}{crrc}
+\toprule
+Stratum & A wins/trials & B wins/trials & A's rate lead\\
+\midrule
+1 & $2/8$ & $0/1$ & $1/4$\\
+2 & $1/1$ & $3/4$ & $1/4$\\
+3 & $1/1$ & $3/4$ & $1/4$\\
+4 & $1/1$ & $1/2$ & $1/2$\\
+\midrule
+Pooled & $5/11$ & $7/11$ & $-2/11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\section{Relation to the strict two-stratum result and prior work}
+If A merely needs a strictly higher rate in every stratum, any finite witness has a positive minimum local lead and hence meets $1/D$ for some positive integer $D$. Conversely any such reciprocal lead is strict. With two strata, \eqref{eq:cap} forces $m=\ell=1$, and gives the upper bound $g+4\le N$. If that bound holds, $D=N-1$ and $k=j=0$ satisfy the capacity inequalities. They give the familiar table with A rates $1/1,1/(N-1)$ and B rates $(N-2)/(N-1),0/1$. The old result is therefore recovered when the reciprocal constraint is allowed to weaken with $N$. At fixed $D$, the ceiling terms quantify what the old bound misses.
+
+The classical work of Simpson \cite{simpson} concerns the interpretation of contingency-table association under pooling. Teuscher \cite[\S2, Eqs.~(8)--(9)]{teuscher} gives an identity for the difference between marginal linkage disequilibrium and its weighted partial counterpart. That identity measures what pooling changes in a given table. Our objective is an attainable extremum of a win-count difference under a prescribed local \emph{rate} gap, with the trial allocation and outcomes both free. The earlier \texttt{MarginReversal} theorem \cite{repo-saturated} is closer: it determines feasible budgets when A has exactly one win and B exactly one loss in every stratum. In that restricted family extra charges vanish, and capacities reduce to $R\le\lfloor n/2\rfloor(D-1)$. The present reduction permits any outcomes and optimizes beyond that saturation point. Neither the fixed-allocation local comparison nor the zero-charge budget interval supplies the two-sided accounting or the rounding effect. This is an extremal result about tables, not a claim about the likelihood of reversal or which comparison should govern a causal decision.
+
+\section{Machine-checked scope}
+\texttt{Capacity.lean} uses natural-number counts and clears denominators in the local lead inequality. Its inductive relation \texttt{Tables} records the stratum count, both trial totals, and the sum of A wins and B losses. \texttt{capacity\_iff} and \texttt{split\_iff} check Theorem~\ref{thm:exact}'s numerical equivalences for $D,g>0$. \texttt{singleton\_iff} checks that restricting to rows with singleton short sides leaves the set of attainable positive margins unchanged. \texttt{even\_split\_within\_one} checks the bound of Corollary~\ref{cor:balance} for even $n$; the convexity argument for odd $n$ is only in this paper. \texttt{four\_strata\_rounding} and \texttt{four\_strata\_balanced\_cost} check the sharp family and balanced charge.
+
+The equivalence with the original strict reversal predicate for two strata and positive $g$ is checked in \texttt{strict\_iff\_exists\_reciprocal}. The ancillary Python check enumerates local outcomes and uses dynamic programming over all trial allocations at bounded sizes; it is a cross-check, not the proof.
+
+\begin{thebibliography}{9}
+\bibitem{simpson} E. H. Simpson, The interpretation of interaction in contingency tables, \emph{J. Roy. Statist. Soc. Ser. B} \textbf{13} (1951), 238--241. \href{https://www.jstor.org/stable/2984065}{JSTOR 2984065}.
+\bibitem{teuscher} F. Teuscher, The quantification of Simpson's paradox and other contributions to contingency table theory, \emph{PLOS ONE} \textbf{17} (2022), e0262502. \href{https://doi.org/10.1371/journal.pone.0262502}{doi:10.1371/journal.pone.0262502}.
+\bibitem{repo-saturated} LeanProofs, \emph{Saturated margin reversal}. \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/MarginReversal}{Lean source and explanation}.
+\end{thebibliography}
+\end{document}
