@@ -1,0 +1,305 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb,amsthm,tikz,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<-> cmex10}{}
+\hypersetup{hidelinks,pdfauthor={github.com/jonbaldie/lean-proofs},
+  pdftitle={A dimension threshold for midpoint defects in lattice self-convolution}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\definecolor{contact}{RGB}{28,90,135}
+\definecolor{defect}{RGB}{161,58,41}
+\title{A dimension threshold for midpoint defects\\ in lattice self-convolution}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the ratio of the squared midpoint mass to the product of the endpoint masses in lattice self-convolution. The input weights are $2^{-E(x)}$, where $E$ is nonnegative and integer-valued and extends to $\phi:\Q^d\to\Q$ with $\phi(x)-\norm{x}_2^2$ convex. For this base and curvature, every planar convolution power of order $m\ge1$ has ratio at least $8^{-4m}$, uniformly over the law and all integral midpoint triples. On the line the classical bound is $1$. In dimension three we construct one symmetric, everywhere-positive law for which the ratio tends to zero along consecutive vertical triples at every fixed order $m\ge2$. The known Reeve tetrahedron obstruction gives a zero midpoint mass for a finite-support law. Here increasing slope jumps in a quartic interpolation force an unbounded relative loss in the tails of a single law while every mass stays positive. Lean~4 checks the planar bound and the three-dimensional tail inequality using suprema of finite rational subsums.
+\end{abstract}
+
+\section{The midpoint ratio}
+
+Suppose $m$ independent samples have the same law $p$ on $\Z^d$, and let $p_m=p^{*m}$. At sites $s_-,s_0,s_+$ with $s_-+s_+=2s_0$, midpoint log-concavity would require
+\[
+  \mathcal R_m(s_-,s_0,s_+)
+  =\frac{p_m(s_0)^2}{p_m(s_-)p_m(s_+)}\ge 1.
+\]
+A positive floor on $\mathcal R_m$ bounds the additive midpoint defect of $-\log p_m$. This is a relative bound on probabilities, so it is meaningful even at sites of very small mass. We ask whether a floor exists when the law and the order are fixed and the sites can vary across the lattice.
+
+Let $E:\Z^d\to\Z_{\ge0}$ and suppose there is a potential $\phi:\Q^d\to\Q$ with $\phi|_{\Z^d}=E$ and with $\phi-\norm{\cdot}_2^2$ convex over rational segments. The coefficient of $\norm{x}_2^2$ is $1$, or modulus $2$ in the convention that subtracts half the modulus times the squared norm. Jensen's inequality for $\phi$ gains $t(1-t)\norm{x-y}_2^2$ at the blend $tx+(1-t)y$. Put
+\begin{equation}
+  Z=\sum_{x\in\Z^d}2^{-E(x)},\qquad
+  W_m(s)=\sum_{\substack{(x_1,\ldots,x_m)\in(\Z^d)^m\\\sum_i x_i=s}}
+              2^{-\sum_i E(x_i)},\qquad
+  p_m(s)=Z^{-m}W_m(s).
+  \label{eq:masses}
+\end{equation}
+The sum is over ordered tuples. Its fiber at $s$ is the set of those tuples. The estimates below give finite $Z$, and $p(x)=2^{-E(x)}/Z$ is a law with full support. The common factor $Z^{-m}$ cancels in $\mathcal R_m$.
+
+On $\Z$, convexity of $E$ gives $p(k)^2\ge p(k-1)p(k+1)$. Since $p$ has no zeros, classical closure under convolution gives the same adjacent-site inequality for $p_m$ \cite{kg}. The successive ratios $p_m(k+1)/p_m(k)$ are then nonincreasing, so $\mathcal R_m\ge1$ at every integral midpoint, regardless of spacing. The weaker line bound below is what our common proof with the planar case certifies in Lean.
+
+\begin{theorem}[Dimension threshold]\label{thm:threshold}
+For $d=1$ or $d=2$, every energy in the class above, every integer $m\ge1$, and every lattice midpoint triple satisfy
+\begin{equation}
+     W_m(s_-)W_m(s_+)\le 8^{2dm} W_m(s_0)^2 .
+     \label{eq:floor}
+\end{equation}
+All three masses are positive. In dimension three there is one even energy $E$ in the same class with the following property. Set $a_N=(2N,2N,2N)$ and $s_j=ma_N+(1,1,j)$ for $j=0,1,2$. For all integers $m\ge2$, $b\ge0$, and $N\ge b+5+6m$,
+\begin{equation}
+     p_m(s_1)^2 < 2^{-b}\, p_m(s_0)p_m(s_2).
+     \label{eq:tail}
+\end{equation}
+\end{theorem}
+
+In \eqref{eq:tail} the energy is fixed before $m$, $b$, and $N$ are chosen. The three sites are consecutive in the third coordinate, and their first coordinate grows with $N$. Dimension three is thus the first dimension in this class where one law can have arbitrarily small ratios at a fixed order. This is a threshold for a positive floor at each fixed order, not a claim about the first failure of the inequality $\mathcal R_m\ge1$.
+
+Nonclosure itself is known. Remark~12 of Fradelizi, Gavalakis, and Rapaport \cite{fgr} gives the same support obstruction in dimension three. Section~\ref{sec:prior} explains why filling its support holes already gives arbitrarily small positive ratios if the law may change with the target ratio. The contributions here are the fixed-law tail construction, which makes that change unnecessary at every order $m\ge2$, and the uniform planar floor. The planar argument does not determine the best floor. For this fixed base and modulus, we do not know whether a planar example with $\mathcal R_m<1$ exists, or whether a single positive floor uniform in the law, the sites, \emph{and} $m$ is possible.
+
+\section{A fixed three-dimensional energy}\label{sec:fixed}
+
+Let $G$ be the continuous piecewise affine interpolation of $s^4$ at the even integers. Write $\sigma_j=((2j+2)^4-(2j)^4)/2$ for the slope of its chord on $[2j,2j+2]$. Then
+\begin{equation}
+  \sigma_j-\sigma_{j-1}=96j^2+16.
+  \label{eq:jump}
+\end{equation}
+The slopes increase, so $G$ is convex and every extended chord line supports its graph. The interpolation is even, nonnegative, and integer-valued on $\Z$. For $u=(x,y,z)$ put
+\begin{align*}
+ (\ell_1(u),\ell_2(u),\ell_3(u),\ell_4(u))
+   &=(2x-z,\ 2y-z,\ z,\ -2x-2y+z),\\
+ E(u)&=\norm{u}_2^2+\sum_{i=1}^4 G(\ell_i(u)).
+\end{align*}
+This formula on $\Q^3$ gives the required potential and on $\Z^3$ gives an even nonnegative integer energy. Since $E(0)=0$ and $E(u)\ge \norm{u}_1$ on the lattice, we have $1\le Z\le 3^3$ by the one-coordinate sum $\sum_{t\in\Z}2^{-|t|}=3$.
+
+\subsection{Subtracting the affine part}
+
+At $a_N$, the first three forms have value $2N$ and the fourth has value $-6N$. Use the chords on $[2N,2N+2]$ for the first three forms and on $[-6N-2,-6N]$ for the fourth. Let $A_N$ be the linear term in the offset $u$ from these chords and from the expansion of $\norm{a_N+u}_2^2$. Let $D_N(u)$ be the sum of the four gaps between $G$ and the chosen extended chord lines, evaluated at the forms of $a_N+u$. We have
+\begin{equation}
+ E(a_N+u)=E(a_N)+A_N(u)+D_N(u)+\norm{u}_2^2,\qquad D_N(u)\ge0 .
+ \label{eq:translate}
+\end{equation}
+Figure~\ref{fig:chord} illustrates why a slope jump gives a positive lower bound on a chord gap at an outside lattice point.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.18cm,y=.67cm,font=\small]
+  \draw[->,gray] (-.45,-.6)--(7,-.6) node[right] {$s$};
+  \draw[contact,thick] (0,-.27)--(6.45,1.34);
+  \draw[black,very thick] (0,.06)--(2,.23)--(4,.73)--(6,2.65);
+  \draw[densely dashed,gray] (2,-.6)--(2,.2) (4,-.6)--(4,.7) (5,-.6)--(5,.97);
+  \draw[<->,defect,thick] (5,1.01)--(5,1.69);
+  \fill[defect] (5,1.69) circle (1.5pt);
+  \node[defect,anchor=west] at (5.07,1.56) {gap};
+  \node at (2.95,1.1) {active chord};
+  \node[contact,anchor=west] at (5.5,.68) {extension};
+  \node[below] at (2,-.6) {$2j$};
+  \node[below] at (4,-.6) {$2j+2$};
+  \node[below] at (5,-.6) {$2j+3$};
+  \node[anchor=west] at (6.03,2.65) {$G$};
+\end{tikzpicture}
+\caption{Schematic of the interpolation at three adjacent chords. One integer step past the right endpoint incurs the entire slope jump $\sigma_{j+1}-\sigma_j$. The first step past the left endpoint incurs $\sigma_j-\sigma_{j-1}$. Farther steps can only increase the gap.}
+\label{fig:chord}
+\end{figure}
+
+The four gaps vanish together precisely when $\ell_i(u)\ge0$ for $i=1,2,3$ and $\ell_1(u)+\ell_2(u)+\ell_3(u)\le2$, since $\ell_4=-\ell_1-\ell_2-\ell_3$. These inequalities define the tetrahedron with vertices
+\[
+   0,\qquad e_1=(1,0,0),\qquad e_2=(0,1,0),\qquad v=(1,1,2).
+\]
+They are also its only lattice points. On the lattice the first three forms all have the parity of $z$. If they were odd their sum would be at least three. If they are even, they must all be zero or exactly one must equal two. Thus every integer offset with odd $z$ leaves an active interval. The gap in that interval is at least the smaller of its two adjacent slope jumps. For indices $j=N$ and $j=-3N-1$, formula \eqref{eq:jump} gives a lower bound of $N^2$ for that minimum for all $N\ge0$. Consequently the residual $D_N(u)+\norm{u}_2^2$ is at least $\norm{u}_1$ everywhere and at least $N^2+\norm{u}_1$ when $z$ is odd.
+
+\subsection{Bounding all tuples at the midpoint}
+
+On the fiber at $ma_N+t$, every list of offsets $(u_i)$ sums to $t$. Thus the affine contribution in \eqref{eq:translate} is $B(t)=mE(a_N)+A_N(t)$ for every tuple in that fiber. At $t_-=(1,1,0)$ and $t_+=(1,1,2)$, the tuples of offsets $(e_1,e_2,0,\ldots,0)$ and $(v,0,\ldots,0)$ have residual energies $2$ and $6$. Their single terms give
+\[
+      W_m(ma_N+t_-)\ge2^{-B(t_-)-2},\qquad
+      W_m(ma_N+t_+)\ge2^{-B(t_+)-6}.
+\]
+For the intervening offset $t_0=(1,1,1)$, the sum of the third coordinates is odd. At least one offset therefore pays the additional $N^2$. For any finite collection of distinct tuples in this fiber, extend the geometric majorant to all $3m$ integer coordinates. Taking the supremum over finite collections gives
+\[
+      W_m(ma_N+t_0)\le
+      2^{-B(t_0)-N^2}\left(\sum_{k\in\Z}2^{-|k|}\right)^{3m}
+      \le 2^{-B(t_0)-N^2+6m}.
+\]
+Since $B(t_-)+B(t_+)=2B(t_0)$, the affine terms cancel in the ratio. In particular,
+\begin{equation}
+   \mathcal R_m(ma_N+t_-,ma_N+t_0,ma_N+t_+)
+       \le 2^{8+12m-2N^2}.
+   \label{eq:ratio}
+\end{equation}
+For $N\ge b+5+6m$, we have $N^2\ge b+5+6m$ and the right side is at most $2^{-2b-2}<2^{-b}$. This is a bound on the infinite sum. A bound on the least energy alone would leave the number and weights of other midpoint tuples uncontrolled.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \coordinate (O) at (0,0);
+  \coordinate (X) at (2,0);
+  \coordinate (Y) at (.65,1.10);
+  \coordinate (V) at (2.65,2.45);
+  \fill[contact!12] (O)--(X)--(V)--(Y)--cycle;
+  \draw[contact,thick] (O)--(X)--(V)--(Y)--cycle (O)--(V);
+  \draw[contact,dashed] (X)--(Y);
+  \foreach \p in {O,X,Y,V} {\fill[contact] (\p) circle (2.1pt);}
+  \node[below] at (O) {$0$};
+  \node[below] at (X) {$e_1$};
+  \node[above left] at (Y) {$e_2$};
+  \node[above] at (V) {$v$};
+  \draw[gray] (5,0)--(5,2.45);
+  \fill[contact] (5,0) circle (2.1pt);
+  \fill[contact] (5,2.45) circle (2.1pt);
+  \draw[defect,thick,fill=white] (5,1.225) circle (2.45pt);
+  \node[anchor=west] at (5.24,0) {$t_- = e_1+e_2$};
+  \node[anchor=west,defect] at (5.24,1.225) {$t_0$: odd third coordinate};
+  \node[anchor=west] at (5.24,2.45) {$t_+ = v+0$};
+\end{tikzpicture}
+\caption{The tetrahedron on the left contains all four lattice offsets with zero chord gap. The right panel shows the three target offsets for the sum. The endpoints admit representations using these four vertices. Every representation at the middle site must use an offset outside the tetrahedron.}
+\label{fig:reeve}
+\end{figure}
+
+\paragraph{Worked example.}
+Take $m=2$ and $N=5$, so $a_N=(10,10,10)$ and the sites are $(21,21,j)$ for $j=20,21,22$. The left site uses $(11,10,10)$ and $(10,11,10)$, giving residual $1+1$. The right site uses $(11,11,12)$ and $(10,10,10)$, giving residual $6+0$. At the middle site some offset has odd third coordinate and pays at least $25$ in addition to the geometric majorant. Formula \eqref{eq:ratio} bounds its squared mass relative to the endpoint product by $2^{-18}$. This calculation uses the squared penalty directly. The linear sufficient threshold in Theorem~\ref{thm:threshold} is looser.
+
+\section{Why the plane has a positive floor}
+
+Write $C(r)=\sum_i E(x_i)$ for the energy of a tuple $r=(x_i)_i$, and let $H_m(s)$ be the least energy on the fiber at $s$. The minimum exists because the fiber contains $(s,0,\ldots,0)$ and the set of possible energies is a nonempty subset of $\Z_{\ge0}$. Two estimates suffice, one for the least energy and one for the total mass.
+
+\subsection{Rounding the mean of two tuples}
+
+Concatenate minimizing tuples at $s_-$ and $s_+$. Their mean is $s_0/m$. There is a rational convex combination of at most three of their lattice sites with this same mean and with cost at most the original mean energy. To see this, when more than three coefficients are positive, choose a nonzero rational affine dependence of their sites. Its coefficients sum to zero. Choose its sign so that moving in that direction does not increase weighted energy, and move until a coefficient becomes zero. This preserves the mean and reduces the support. Repeat to reach three sites.
+
+For a noncollinear triple, triangulate its lattice triangle into triangles of determinant one using lattice points of the original triangle \cite[Proposition~1.2.4]{bgt}. Let $L$ be the affine function through the three energies. Every lattice point in the triangle has energy at most $L$ there by Jensen's inequality. Choose a determinant-one triangle containing $s_0/m$, with vertices $u,v,w$. Since $(v-u,w-u)$ is an integer basis, the coordinates of $s_0-mu$ in that basis are integers. They are the barycentric weights of $v,w$ multiplied by $m$. The remaining multiplicity at $u$ is nonnegative and integer as well. The resulting $m$ points sum to $s_0$ and have total cost at most $mL(s_0/m)$. Figure~\ref{fig:triangle} shows the multiplicities for one such triangle. For a segment, use the same reasoning on consecutive lattice points along its primitive direction and take $L$ through the extreme sites. The single-site case uses $m$ copies. This also proves the least-energy step on the line, where the affine dependence argument reduces the support to two sites. Hence
+\begin{equation}
+     2H_m(s_0)\le H_m(s_-)+H_m(s_+).
+     \label{eq:trop}
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.26cm,y=1.26cm,font=\small]
+  \fill[contact!16] (1,0)--(0,1)--(1,1)--cycle;
+  \draw[thick] (0,0)--(2,0)--(0,2)--cycle;
+  \draw[contact,thick] (1,0)--(0,1)--(1,1)--cycle;
+  \foreach \p in {(0,0),(1,0),(2,0),(0,1),(1,1),(0,2)}
+    {\fill \p circle (1.5pt);}
+  \fill[defect] (.667,.667) circle (2.2pt);
+  \draw[defect,thin] (.69,.66)--(1.66,.66);
+  \node[anchor=west,align=left] at (1.69,.66)
+    {$s_0/m=(2/3,2/3)$\\one copy of each shaded vertex};
+  \node[below] at (0,0) {$(0,0)$};
+  \node[below] at (2,0) {$(2,0)$};
+  \node[left] at (0,2) {$(0,2)$};
+\end{tikzpicture}
+\caption{Rounding with $m=3$ and $s_0=(2,2)$. The outer triangle has determinant four. In the shaded determinant-one triangle, the three barycentric weights of $s_0/3$ are $1/3$. The three integer multiplicities therefore give the required sum, with cost bounded by the affine interpolation over the outer triangle.}
+\label{fig:triangle}
+\end{figure}
+
+\subsection{Counting by parity}
+
+Flatten a tuple into $dm$ integer coordinates and group a finite subset of one fiber by their parities. Within each nonempty class choose a tuple $a$ of least energy in that class. For any $r$ in the class, $c=(r+a)/2$ belongs to the same fiber, and $\delta=(r-a)/2$ is integral. Strong convexity and $\norm{\delta}_2^2\ge\norm{\delta}_1$ give
+\[
+ C(r)+C(a) \ge 2C(c)+2\norm{\delta}_2^2
+               \ge 2H_m(s)+2\norm{\delta}_1 .
+\]
+Since $C(a)\le C(r)$, this shows $C(r)\ge H_m(s)+\norm{\delta}_1$. The map $r\mapsto\delta$ is injective for fixed $a$. Summing $2^{-\norm{\delta}_1}$ gives at most $3^{dm}$ per class, which we relax to $4^{dm}$ to match the formal estimate. There are at most $2^{dm}$ classes. A least-energy tuple supplies the lower bound, so
+\begin{equation}
+           2^{-H_m(s)}\le W_m(s)\le 8^{dm}2^{-H_m(s)}.
+           \label{eq:envelope}
+\end{equation}
+The same parity argument at $m=1$ on a finite subset of the full lattice uses $C(c)\ge0$ in place of $H_m(s)$ and gives $0<Z\le8^d$. To complete the proof of \eqref{eq:floor}, apply the upper bound of \eqref{eq:envelope} twice, use \eqref{eq:trop}, then apply the lower bound at $s_0$.
+
+\section{Relation to earlier work}\label{sec:prior}
+
+\subsection{An exact support hole versus a vanishing positive ratio}
+
+Fradelizi, Gavalakis, and Rapaport define log-concavity by convex extension of the negative log mass, allowing $+\infty$ at zeros (Definition~10 of v4 \cite{fgr}). Thus the support must be hole-free. Remark~12 first recalls Murota's planar example with \emph{different} factors, supported on the two diagonals of the unit square. Their sumset misses a lattice point of its convex hull. For identical factors the remark says: ``if $S_1=S_2=S\subset\Z^2$ is $\Z^2$-convex, then $S+S$ is also $\Z^2$-convex.'' This is a statement about support, not the masses on it. The remark then gives the Reeve set $S=\{0,e_1,e_2,v\}$ from Section~\ref{sec:fixed} and concludes: ``the set $S$ is $\Z^3$-convex, but $S+S$ does not contain the point $(1,1,1)$ and is thus not $\Z^3$-convex.''
+
+For the uniform law on $S$, the two endpoint masses at $t_-$ and $t_+$ are both $1/8$ at order two, and the midpoint mass is exactly zero. Padding the endpoint tuples with zeros works at every order $m\ge2$, and the midpoint stays absent because every vertex has even third coordinate. That finite-support law already has ratio zero at the same triple for every such $m$. It gives neither positive midpoint masses nor triples escaping to infinity.
+
+To obtain full support with arbitrarily small ratios by \emph{changing} the law, penalize the violated tetrahedron inequalities. Define
+\[
+ V(u)=\max\{0,-\ell_1(u),-\ell_2(u),-\ell_3(u),-\ell_4(u)-2\}.
+\]
+Use weights $2^{-\norm{u}_2^2-KV(u)}$ for integer $K\ge0$. The potential has the required curvature, and as $K$ grows the weights converge to the quadratic weights on the four vertices and to zero elsewhere. The summable quadratic majorant gives convergence of the three fiber masses at fixed $m$. The endpoint limits are positive, so the ratio at the same triple tends to zero as $K\to\infty$. By contrast, \eqref{eq:ratio} bounds a \emph{positive} ratio by $2^{8+12m-2N^2}$ as $N\to\infty$ with both the law and $m$ fixed. It does so for every $m\ge2$ with the same even potential.
+
+The quantitative self-convolution result of \cite[Proposition~15]{fgr} preserves bounds of a different kind. Definition~2 controls the maximum mass, an exponential \emph{upper} tail envelope, and the sum of absolute first differences, on a covariance scale. Their Theorem~3 bounds the entropy increment from order $n$ to $n+1$ below by $\tfrac d2\log((n+1)/n)-o(1)$ under that class's hypotheses as the input entropy tends to infinity. Neither estimate compares a midpoint mass to its two endpoint masses. Our limit fixes the input law and its entropy and moves the three observation sites.
+
+\subsection{What the planar bound does and does not say}
+
+Planar polygon normality rules out the Reeve support hole for an identical finite-support factor with hole-free support. Unimodular triangulation also supplies the least-energy step above \cite{bgt}. The probability comparison requires the separate estimate \eqref{eq:envelope}. Its parity argument is related to the same-coset proximity estimate of Aggarwal, Dadush, and Stephens-Davidowitz \cite[Lemma~5.1]{ads}. Here the tuples share a sum and have a general strongly convex energy. The parity class supplies a comparison tuple, while the minimum at its midpoint is over the whole fiber.
+
+Hole-free support by itself does not give $\mathcal R_2\ge1$. The uniform law on $\{0,\pm e_1,\pm e_2\}\subset\Z^2$ has ordered pair counts $5,2,1$ at $0,e_2,2e_2$, so $\mathcal R_2=4/5$. This law has zeros and lacks the required curvature even on its support. If the weight at the origin is $1$ and the other four weights are $a=2^{-\lambda}$, the same finite-support ratio is $4/(1+4a^2)$. For sufficiently small positive $\lambda$ it is below $1$, and adding a growing convex penalty outside the diamond gives full-support approximations with that smaller curvature coefficient and real-valued energies. But at the required coefficient $\lambda=1$ the limiting ratio is $2$, not a violation. This example neither settles exact midpoint log-concavity in our class nor shows that the planar floor must decay with $m$.
+
+\subsection{Other convolution and summation inequalities}
+
+The word convolution denotes different operations in related work. Murota's $M^\natural$-concavity closure is for \emph{supremal} convolution of exchange-concave functions \cite[Theorem~6.1(9)]{murota}, or infimal convolution after changing sign. Moriguchi and Murota likewise study minimum-cost convolution for integrally convex functions \cite{mm}. These results concern optimal costs, not sums of the weights of all tuples. Br\"and\'en and Huh do give coefficient-sum closure for homogeneous polynomials in any number of variables whose factorial-normalized generating polynomials are Lorentzian (Corollary~3.8 of \cite{bh}). This imposes a different condition from convex extension of lattice energies, and those polynomials have finite support on fixed-degree slices.
+
+Discrete Pr\'ekopa--Leindler inequalities also control sums, with hypotheses that account for lattice rounding. Halikias, Klartag, and Slomka require a product inequality at the coordinatewise floor and ceiling of the midpoint \cite[Theorem~1.2 at $\lambda=1/2$]{hks}. An integral midpoint of two output sums does not make the componentwise tuple midpoints integral, and Jensen's inequality at rational midpoints does not give that rounded product inequality. The functional Borell--Brascamp--Lieb inequality of Iglesias, Yepes Nicol\'as, and Zvavitch sums a local supremum of the interpolating function over translates by $(-1,1)^d$ \cite[Theorem~2.2]{iyz}. Such a neighborhood bound does not control the mass at a prescribed output site.
+
+For comparison, a fixed positive definite quadratic energy $Q$ cannot have the tail behavior in \eqref{eq:tail}. Completing the square on the fiber expresses its mass as $2^{-Q(s)/m}$ times a positive factor depending only on $s\bmod m\Z^d$. Indeed translating all entries by the same integer vector leaves the deviations $x_i-s/m$ unchanged. The factor has finitely many positive values and the quadratic part contributes a ratio at least one by convexity. The growing slope jumps in \eqref{eq:jump} remove this restriction. The fixed-law dimension threshold concerns the stated dyadic class. The comparison with the cited work establishes the scope of the contribution.
+
+\section{What Lean checks}
+
+The artifact is in \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/ReeveTails}{\texttt{LeanProofs/Research/ReeveTails}}. \texttt{Geometry.lean} proves the exact contact set, the offset identity, the odd-coordinate penalty, and the two endpoint witnesses. It also proves strong Jensen convexity of the rational potential. \texttt{Convexity.lean} proves the corresponding ordered-field result given a function selecting an even-knot interval for every input. \texttt{Mass.lean} controls all finite subtotals.
+
+In \texttt{Proof.lean}, \texttt{fixed\_normalized\_tail\_counterexample} assumes an ordered field with a rational mass embedding and suprema for inhabited, rationally bounded sets of embedded rational subtotals. It constructs a positive partition mass $Z$, shows the normalized input has total mass one and is positive and even, and constructs $F(m,s)$ on all orders and sites. The defining supremum for $F(m,s)$ scales each subtotal by $(Z^{-1})^m$. For every $m\ge2$, $b\ge0$ and $N\ge b+5+6m$, it proves \eqref{eq:tail} for $F$. The direct estimate \eqref{eq:ratio} and the worked example here use the geometric majorant before imposing the linear threshold.
+
+For the lower-dimensional half, \texttt{Tropical.lean} checks \eqref{eq:trop} in dimension two through a rational mean reduction and determinant descent with Jensen cost control. \texttt{ParityEnvelope.lean} checks the finite-sum upper bound of \eqref{eq:envelope} for coordinate lists of arbitrary dimension. Two theorems in \texttt{PlanarBound.lean} construct positive unnormalized masses at every positive order and prove \eqref{eq:floor}. They are \texttt{planar\_positive\_mass\_floor} and \texttt{line\_positive\_mass\_floor}. In the same ordered-field interface, they assume the rational curvature condition and agreement with a natural-valued lattice energy. The proof of the planar bound uses $8^{4m}$ and the line uses $8^{2m}$. The classical line floor $1$ is not formalized here. Multiplication by the common normalization factor gives the stated probability comparison. Ordinary real sums are the interpretation via the real least-upper-bound property. The artifact does not supply a concrete implementation of real numbers or separately sum the output masses over all sites.
+
+\begin{thebibliography}{9}
+\bibitem{fgr}
+M. Fradelizi, L. Gavalakis, and M. Rapaport.
+On the monotonicity of discrete entropy for log-concave random vectors on $\Z^d$.
+\emph{Discrete \& Computational Geometry} 76 (2026), 1111--1149.
+\href{https://doi.org/10.1007/s00454-025-00813-7}{doi:10.1007/s00454-025-00813-7}.
+Remark~12, Definition~2, and Proposition~15 are cited from \href{https://arxiv.org/html/2401.15462v4}{arXiv:2401.15462v4}, 17 December 2025.
+
+\bibitem{bgt}
+W. Bruns, J. Gubeladze, and N.~V. Trung.
+Normal polytopes, triangulations, and Koszul algebras.
+\emph{Journal f\"ur die reine und angewandte Mathematik} 485 (1997), 123--160.
+\href{https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Bruns/bruns.normalpolytopestriangs.pdf}{Author preprint}.
+
+\bibitem{ads}
+D. Aggarwal, D. Dadush, and N. Stephens-Davidowitz.
+Solving the closest vector problem in $2^n$ time. The discrete Gaussian strikes again!
+\emph{IEEE Symposium on Foundations of Computer Science} (2015), 563--582.
+\href{https://homepages.cwi.nl/~dadush/papers/fastcvp.pdf}{Author preprint}.
+
+\bibitem{mm}
+S. Moriguchi and K. Murota.
+Projection and convolution operations for integrally convex functions.
+\emph{Discrete Applied Mathematics} 255 (2019), 283--298.
+\href{https://doi.org/10.1016/j.dam.2018.08.010}{doi:10.1016/j.dam.2018.08.010}.
+
+\bibitem{murota}
+K. Murota.
+Discrete convex analysis: A tool for economics and game theory.
+\emph{Journal of Mechanism and Institution Design} 1 (2016), 151--273.
+\href{https://arxiv.org/abs/2212.03598}{Author's 2022 revision}.
+
+\bibitem{bh}
+P. Br\"and\'en and J. Huh.
+Lorentzian polynomials.
+\emph{Annals of Mathematics} 192 (2020), 821--891.
+\href{https://doi.org/10.4007/annals.2020.192.3.4}{doi:10.4007/annals.2020.192.3.4}.
+
+\bibitem{hks}
+D. Halikias, B. Klartag, and B.~A. Slomka.
+Discrete variants of Brunn--Minkowski type inequalities.
+\href{https://arxiv.org/abs/1911.04392v4}{arXiv:1911.04392v4}, 2020.
+
+\bibitem{iyz}
+D. Iglesias, J. Yepes Nicol\'as, and A. Zvavitch.
+Brunn--Minkowski type inequalities for the lattice point enumerator.
+\emph{Advances in Mathematics} 370 (2020), 107193.
+\href{https://doi.org/10.1016/j.aim.2020.107193}{doi:10.1016/j.aim.2020.107193}.
+
+\bibitem{kg}
+J. Keilson and H. Gerber.
+Some results for discrete unimodality.
+\emph{Journal of the American Statistical Association} 66 (1971), 386--389.
+\href{https://doi.org/10.1080/01621459.1971.10482273}{doi:10.1080/01621459.1971.10482273}.
+\end{thebibliography}
+\end{document}
