@@ -2,6 +2,8 @@
 
 **Yes.** Imagine choosing a starting cell uniformly from one period of a repeating stiffness record. Read the next ten cells, skip any fixed number of cells, and read ten more. Even if you know the exact distribution of the two readings together for *every* separation, you cannot always tell whether a linear roll oscillation will repeat or grow exponentially. Ten can be replaced by any prescribed finite number. The two records depend on that number; they are not indistinguishable to an observer who sees the whole period in order.
 
+**Research paper:** [Two-window observations do not determine parametric roll stability (PDF)](paper/roll-spectrum.pdf) · [LaTeX source, including the diagrams](paper/roll-spectrum.tex). To rebuild the PDF from the repository root, run `tectonic LeanProofs/Research/RollSpectrum/paper/roll-spectrum.tex`. To replay the main theorems, run `lake build LeanProofs.Research.RollSpectrum.NormalizedRate LeanProofs.Research.RollSpectrum.GuardDamping`.
+
 ## Walkthrough
 
 1. **Specify the physical quantity.** In a small-angle model with fixed effective inertia, the roll angle obeys `θ″ + ω(t)² θ = 0`. The prescribed coefficient is restoring stiffness divided by inertia, not wave elevation. Each cell holds one positive coefficient for the same time `Δ = π/2` in chosen time units. The state comprises angle and angular velocity. For a constant frequency `ω`, the exact solution advances the state by the matrix with rows `(cos(ωΔ), sin(ωΔ)/ω)` and `(−ω sin(ωΔ), cos(ωΔ))`. Multiply matrices in chronological order, with the last one on the left. The product over a period is its *monodromy*; repeating the record raises that matrix to a power.

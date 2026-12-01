@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,tikz,hyperref}
+\definecolor{ink}{HTML}{19495A}\definecolor{pale}{HTML}{E4F0F1}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={Two-window observations do not determine parametric roll stability}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.5em}
+\newcommand{\Id}{\mathrm I}\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\prooflink}[2]{\href{https://github.com/jonbaldie/lean-proofs/blob/2c8286226d13ef51a9705e97d3879418e903ec62/LeanProofs/Research/RollSpectrum/#1.lean}{#2}}
+\newcommand{\figtext}[2]{\par\smallskip{\small\textbf{Figure #1.} #2\par}}
+\begin{document}
+\begin{center}{\small\sffamily MATHEMATICAL PHYSICS \quad / \quad RESEARCH PREPRINT}\par\bigskip
+{\LARGE\bfseries Two-window observations do not determine parametric roll stability\par}\medskip
+{\large A constructive counterexample for periodic stiffness records}\par\medskip
+{\small \href{https://github.com/jonbaldie/lean-proofs}{Lean Proofs project} \quad $\cdot$ \quad Formalization \texttt{2c82862}}
+\end{center}
+\begin{abstract}\noindent
+Can the order information in a pair of short recordings tell us whether a periodic oscillator is stable? We construct two stiffness schedules for which even the complete joint distribution of two bounded-length recordings, at every separation, cannot decide stability: the distributions are identical, but the dynamics differ. One schedule returns every state after three periods. The other has a nonzero state that grows exponentially, with a positive lower bound on the growth rate per cell independent of observation length. The three positive stiffnesses can be fixed arbitrarily close in relative terms before choosing that length. A joint count at three single-cell sites separates the examples. For this family we also obtain a sharp asymptotic damping threshold. The finite observations, matrix dynamics and quantitative inequalities are formalized in Lean~4. The application is a limit on inference in a linear ship-roll model, not a criterion for the safety of a vessel.
+\end{abstract}
+\section{What does a stiffness record tell us?}
+A containership can roll in head seas even when the waves exert little direct roll torque. As different parts of the hull enter and leave the water, the restoring moment changes. A simple model holds effective roll inertia fixed and prescribes the restoring stiffness per unit inertia, $\omega(t)^2$. The resulting equation is
+\begin{equation}\ddot\theta+\omega(t)^2\theta=0.\label{eq:roll}\end{equation}
+The C11 containership investigation documents the physical motivation for this model~\cite{france}. Here the question is an inverse one. Suppose we discard the complete ordering of the input but retain the exact statistics of two stretches of the stiffness record. Can any rule using only those statistics distinguish recurrence from exponential growth?
+
+Unlike a power spectrum, the data in this question retain the \emph{entire ordered contents} of each stretch. The two stretches may overlap, or they may be many cells apart. Their lengths are bounded; their separation is not. Our negative answer turns on a distinction: the observations count pairs, whereas the dynamics multiply matrices in time order. Sections~2--4 construct one pair of schedules exhibiting both facts. Section~5 quantifies the separation and the effect of damping. Section~6 gives the verification boundary and related work.
+\newpage
+\section{Observation model and main theorem}
+Start at cell $b$ in a periodic schedule $w$ of length $L$. The window $W_i(w,b)$ lists the next $i$ cells in order, starting with $w_b$. Indices wrap modulo $L$; $W_0$ is empty. For lengths $i,j\le k$, lag $\ell\ge0$ and any event $E$ on ordered pairs of windows, count
+\begin{equation}
+D_w(i,j,\ell;E)=\#\{0\le b<L:(W_i(w,b),W_j(w,b+\ell))\in E\}.\label{eq:data}
+\end{equation}
+Dividing by $L$ gives the law for a uniformly chosen starting cell. Write $u\sim_k v$ when lengths and all these counts agree. In particular the investigator may apply different nonlinear functions to the two windows before counting. This is not a comparison at the same time origin in both records.
+
+\textbf{Theorem 1 (finite observation does not identify stability).}
+For every $\varepsilon>0$ there exist three positive frequencies, with largest-to-smallest squared-frequency ratio at most $1+\varepsilon$, a number $q>1$, and an integer $N$. For every integer $k\ge0$ and $n\ge\max(N,k+1)$ there are schedules $u\sim_k v$ on these same frequencies, each of length $L=32k+32n+8$. In the undamped oscillator~\eqref{eq:roll} with dwell $\Delta=\pi/2$:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item The period map $M_u$ has order exactly three.
+\item There exist $G>1$ and a nonzero state $x$ such that $M_v^j x=(-G)^j x$ for every $j\ge0$, and $G^{36}\ge q^L$.
+\end{enumerate}
+Thus the growing mode has rate at least $\log(q)/(36\Delta)$ per unit time. The bound need not be uniform in $\varepsilon$. The schedules themselves depend on $k,n$; no fixed finite pair can hide its complete ordered period from windows of unlimited length.
+
+\textbf{The coarse ambiguity.} Start from the cyclic binary words $u_0=00100111$ and $v_0=00011011$. Both contain four ones. Their common one--one counts at lags $0,\ldots,7$ are $4,2,1,2,2,2,1,2$. If such a count is $c$, the counts for $11,10,01,00$ are $c,4-c,4-c,c$. These words are rotations of Patterson's homometric pair~\cite{patterson,jj}; the seed is not new.
+\begin{center}\begin{tikzpicture}[x=.70cm,y=.54cm,font=\small]
+\foreach \bits/\yy/\row in {00100111/1/$u_0$,00011011/0/$v_0$}{\node[left] at (-.5,\yy){\row};}
+\foreach \b [count=\i from 0] in {0,0,1,0,0,1,1,1}{\ifnum\b=1\fill[ink] (\i-.48,.53) rectangle (\i+.48,1.47);\node[white] at (\i,1){1};\else\draw (\i-.48,.53) rectangle (\i+.48,1.47);\node at (\i,1){0};\fi}
+\foreach \b [count=\i from 0] in {0,0,0,1,1,0,1,1}{\ifnum\b=1\fill[ink] (\i-.48,-.47) rectangle (\i+.48,.47);\node[white] at (\i,0){1};\else\draw (\i-.48,-.47) rectangle (\i+.48,.47);\node at (\i,0){0};\fi}
+\draw[very thick] (4.55,1.58)--(4.55,1.83)--(7.45,1.83)--(7.45,1.58);
+\node[right,align=left] at (7.8,1){one run of three ones};\node[right] at (7.8,0){no such run};
+\end{tikzpicture}\end{center}
+\figtext{1}{Read each row cyclically. Pair counts agree at every lag, but the three marked sites in the upper row already distinguish the words at order three.}
+\newpage
+\section{A guard hides the ordering from two windows}
+The binary words are not the physical inputs. Use three cell types $J,C,R$ and replace each coarse bit by one of two equal-length blocks. Superscripts below mean repetition of \emph{words in time order}, not yet matrix products:
+\begin{align*}
+0&\longmapsto J^{4k}\,J^{4n+1},\\
+1&\longmapsto J^{4k}\,(JC)^n R(CJ)^n.
+\end{align*}
+Write $d=4k+4n+1$ for the common length. Let $u,v$ be the expanded words, with physical period of $L=8d$ cells (not necessarily asserted minimal). Why put the same $4k$ cells at the beginning of every block?
+\begin{center}\begin{tikzpicture}[x=.77cm,y=.75cm,font=\small]
+\fill[pale] (0,0) rectangle (2,1);\fill[pale] (6,0) rectangle (8,1);
+\draw (0,0) rectangle (6,1);\draw (6,0) rectangle (12,1);\draw (2,0)--(2,1) (8,0)--(8,1);
+\node at (1,.5){$J^{4k}$};\node at (4,.5){bit $a$ payload};\node at (7,.5){$J^{4k}$};\node at (10,.5){bit $b$ payload};
+\draw[very thick,ink] (4.9,-.12)--(4.9,-.38)--(6.8,-.38)--(6.8,-.12);\node[below,ink] at (5.85,-.4){window of length $\le k$};
+\draw[->] (0,1.38)--(12,1.38) node[left,above]{time};
+\end{tikzpicture}\end{center}
+\figtext{2}{A window starting inside block $a$ may cross the seam. It sees only fixed cells of the next block, never its unknown payload. Widths are schematic.}
+
+\textbf{Guard lemma.} The expanded schedules satisfy $u\sim_k v$.
+
+\emph{Proof.} Fix an offset $0\le t<d$ inside the starting block. A window of length at most $k$ either stays inside that block or ends in the next guard. Its contents are therefore a function of $t$, its length, and just the starting coarse bit. The second window starts at offset $(t+\ell)\bmod d$ in the block $m=\lfloor(t+\ell)/d\rfloor$ blocks later. For fixed $t$, count over the eight coarse starts. Equation~\eqref{eq:data} now asks a question of a pair of bits at lag $m\bmod 8$. Its answer is the same on both circles by Figure~1. Summing over $t$ proves the lemma for every event, including overlapping windows.\hfill$\square$
+
+\textbf{A sharp distinction in observation order.} There is one $R$ in each one-block, always at offset $4k+2n$, and none in a zero-block. Three $R$ samples at lags $0,d,2d$ occur at exactly one physical start in $u$ and at none in $v$. This distinguishes the constructed pair; we do not assert that third-order data classify arbitrary oscillators.
+
+\textbf{What happens to the input spectrum?} Single-cell pair counts agree even without a guard: at fixed within-block offsets, two cells depend on at most two bits. For any numerical assignment to the types, the cyclic autocorrelations agree. Their finite Fourier transforms are the squared Fourier magnitudes of the sampled signals (up to the common normalization). For piecewise-constant holds, a shift by $j+z$ cells, $0\le z\le1$, gives overlap weights $1-z,z$ on lags $j,j+1$. Thus the held stiffness covariance also agrees between the two records at every fractional lag. None of these equalities concern the output roll angle.
+\newpage
+\section{Realizing the blocks and computing both period maps}
+Choose an integer $h\ge0$. In time units with dwell $\Delta=\pi/2$, set the three frequencies to $\omega_J=4h+1$, $\omega_C=4h+3$, $\omega_R=4h+2/3$. Write $q=\omega_C/\omega_J>1$ and $r=\omega_R/\omega_J<1$. The stiffness ratio $q^2/r^2$ tends to one as $h\to\infty$. Fix a sufficiently large $h$ for the specified $\varepsilon$. This choice uses no information about $k$ or $n$.
+
+Use the state $(\theta,\dot\theta/\omega_J)$. At frequency $\rho\omega_J$ the exact cell solution has rows $(\cos\phi,\sin\phi/\rho)$ and $(-\rho\sin\phi,\cos\phi)$, where $\phi=\rho\omega_J\Delta$. Modulo full turns the phases are $\pi/2,3\pi/2,\pi/3$. With $s=\sqrt3$, the matrices (now using the cell names as matrix names) are
+\[
+J=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\quad C=\begin{pmatrix}0&-1/q\\q&0\end{pmatrix},\quad R=\begin{pmatrix}1/2&s/(2r)\\-sr/2&1/2\end{pmatrix}.
+\]
+All have determinant one. In matrix notation $JC=D=\mathrm{diag}(q,1/q)$ and $CJ=D^{-1}$. In \emph{time order}, $J$ then $C$ applies $D^{-1}$. The common guard acts as the identity since $J^4=\Id$. Hence zero acts as $J$, and one as $V=D^n R D^{-n}$. In particular $J^2=V^3=-\Id$.
+\begin{center}\begin{tikzpicture}[font=\small,x=1cm,y=.7cm]
+\foreach \x/\lab/\mat in {0/{read $(JC)^n$}/{$D^{-n}$},4/{read $R$}/{$R$},8/{read $(CJ)^n$}/{$D^n$}}{\draw[fill=pale] (\x,0) rectangle (\x+2.4,1.45);\node at (\x+1.2,.99){\lab};\node at (\x+1.2,.42){apply \mat};}
+\draw[->,thick] (2.5,.72)--(3.9,.72);\draw[->,thick] (6.5,.72)--(7.9,.72);
+\end{tikzpicture}\end{center}
+\figtext{3}{Follow an active payload from left to right. Acting on a column vector, its map is written in reverse order: $D^n R D^{-n}$. The opposite stretches cancel only if the middle operation permits it.}
+
+Read the eight bits of each circle in chronological order and multiply the last operation on the left:
+\begin{align*}
+ M_u&=V^3 J^2 VJ^2=-V, & M_v&=V^2 J V^2 J^3=-(V^2J)^2.
+\end{align*}
+The first has cube $\Id$ but trace $-1$, so has order three. Put $t=q^{2n}$, $b=st/(2r)$ and $e=sr/(2t)$. The rows of $V$ are $(1/2,b)$ and $(-e,1/2)$; $be=3/4$. Squaring replaces both diagonal entries by $-1/2$ and leaves the off-diagonal entries unchanged. Thus $V^2J$ has trace $-H$, with $H=b+e$, and determinant one. When $H>2$ its eigenvalues are $-\lambda,-1/\lambda$, where $\lambda=(H+\sqrt{H^2-4})/2>1$. Consequently $M_v$ has eigenvalues $-\lambda^2,-\lambda^{-2}$ and trace $2-H^2$. A real nonzero vector on the first eigenline realizes the claimed growth at every repetition.
+\newpage
+\section{Growth per unit time and the damping boundary}
+\textbf{Finishing the proof of Theorem 1.} For the chosen $h$, $t=q^{2n}$ grows without bound, so eventually $H>2$. Since $\lambda\ge H/2\ge st/(4r)$, the undamped gain $G=\lambda^2$ is at least $c q^{4n}$ with $c=3/(16r^2)>0$. Pick $N$ large enough that $H>2$ and $cq^{2n}\ge1$ for all $n\ge N$. Then $G\ge q^{2n}$. If $k+1\le n$, the actual length $L=32k+32n+8$ is at most $72n$, whence $q^L\le G^{36}$. The guard lemma and the two matrix reductions complete the proof.\hfill$\square$
+
+\textbf{A numerical scale.} A direct calculation, outside the sufficient range $n\ge k+1$ of Theorem~1, takes $h=0$ and $k=n=1$. Then $q=3$, $r=2/3$, and $L=72$. The two period traces are $-1$ and approximately $-136.191615$. Both records give identical ordered two-cell-type counts at every lag. One can count the separating $R$ triples at lags $0,9,18$ directly. Figure~4 contrasts the states at period boundaries. The number $72$ matters: a large multiplier per period need not imply a large growth rate per unit time. The power inequality above avoids this ambiguity for the whole family.
+
+\begin{center}\begin{tikzpicture}[x=.85cm,y=.60cm,font=\small]
+\node at (0,2.15){\textbf{Recurrent state}};
+\coordinate (A) at (1.12,0);\coordinate (B) at (-.56,{.56*sqrt(3)*.85/.60});\coordinate (C) at (-.56,{-.56*sqrt(3)*.85/.60});
+\draw[->,thick,ink,shorten >=3pt] (A)--(B);\draw[->,thick,ink,shorten >=3pt] (B)--(C);\draw[->,thick,ink,shorten >=3pt] (C)--(A);
+\foreach \x/\lab/\pos in {A/{0,3}/right,B/1/left,C/2/left}{\fill (\x) circle(2pt) node[\pos]{$\lab$};}
+\node at (7,2.15){\textbf{Growing eigenmode}};
+\draw[->] (4.8,-1.2)--(9.4,-1.2) node[right]{$j$};\draw[->] (4.8,-1.2)--(4.8,1.55);
+\node[rotate=90,font=\scriptsize] at (4.45,.12){$\log(\|x_j\|/\|x_0\|)$};
+\draw[ink,thick] (4.8,-1.2)--(8.7,1.2);
+\foreach \j in {0,1,2,3}{\fill ({4.8+1.3*\j},{-1.2+.8*\j}) circle(2pt);\node[below] at ({4.8+1.3*\j},-1.25){$\j$};}
+\end{tikzpicture}\end{center}
+\figtext{4}{Left: in linearly rescaled phase coordinates, $-V$ rotates by $120^\circ$. Labels count periods; state 3 is state 0. Right: on the expanding eigenline the log-amplitude relative to the initial state is $j\log G$. The sign also flips each period. Neither panel depicts motion within a cell.}
+
+\textbf{Theorem 2 (damping threshold for these schedules).}
+Consider the damped family $\ddot\theta+2\gamma\dot\theta+(\omega(t)^2+\gamma^2)\theta=0$ with $\gamma\ge0$. Fix $h,k,\gamma$ and let $a=\exp(-\gamma\Delta)$. For all sufficiently large $n$, the larger multiplier magnitude on $v$ exceeds one if and only if $qa^8>1$. On $u$, after three periods every state is scaled by $a^{3L}$.
+
+\emph{Proof.} Substitution $y=e^{\gamma t}\theta$ gives~\eqref{eq:roll} for $y$. In normalized coordinates this amounts to a fixed shear of the state and a scalar factor $a$ per cell. Similarity does not change multipliers. The larger damped magnitude is therefore $a^L\lambda^2$. As $n\to\infty$ with $h,k$ fixed, $H/t\to s/(2r)$ and $\lambda/H\to1$, so
+\[
+ a^L\lambda^2 \;\sim\; a^{32k+8}\frac{3}{4r^2}(qa^8)^{4n}.
+\]
+This gives both strict sides. At $qa^8=1$ the limiting value is $a^{32k}\,3/(4r^2q)<1$. Indeed, writing $x=(4h+1)^{-1}\in(0,1]$ gives $q=1+2x$, $r=1-x/3$ and
+\[
+4r^2q=4+\tfrac{16}{3}x-\tfrac{44}{9}x^2+\tfrac89x^3>3.
+\]
+On the quiet schedule the cube of the undamped map is the identity; attenuation over $3L$ cells gives $a^{3L}$.\hfill$\square$
+
+\textbf{Recurrence is not a peak-angle bound.} For initial normalized state $(0,1)$ the first component of $-V(0,1)$ is $-st/(2r)$. Its magnitude can be arbitrarily large even though the same state returns exactly after three periods. The distinction proved here concerns long-run repetition, not maximum heel before the return, and the damping threshold is not a global vessel-stability boundary.
+\newpage
+\section{Scope, formal verification and related work}
+\textbf{Physical scope.} The input is a prescribed effective stiffness, not measured wave elevation. Mapping a sea state to stiffness requires a hull, loading condition, heading and speed. Piecewise-constant changes are idealizations; making the contrast small increases the number of oscillations per dwell. The proof neither constructs a pair of wave histories on an actual vessel nor predicts container loss. Its implication is narrower: a classifier given only~\eqref{eq:data} must assign the same answer to two admissible model inputs with opposite long-run behavior.
+
+\textbf{What was known.} Patterson's ambiguity~\cite{patterson,jj} already shows why diffraction cannot in general recover an ordered structure. Fern\'andez and Fritzen~\cite{ff} construct decorated structures with equal two-point correlations and different effective properties. For the Hill potentials $-4b\cos(2t)\pm2b^2\cos(4t)$, changing the sign leaves all Fourier magnitudes unchanged. Yet for real $b\ne0$ the minus sign closes the even gaps while the plus sign opens sufficiently high even gaps~\cite{hv,dm}. A spectral parameter inside such an open gap, away from the other potential's double point, gives opposite stability. Equal input power alone is thus a weaker ambiguity. None of those comparisons requires identical joint laws for two entire ordered windows of arbitrary prescribed length. The contribution here is their simultaneous equality with order-three recurrence versus a positive rate per cell, on an alphabet fixed before the window length. No claim of historical priority rests on machine verification.
+
+\textbf{Proof map.} The following links point to the fixed Lean~4.36 source. The formalization uses ordered fields with the explicitly stated square-root and Archimedean hypotheses where required. The ODE solution, exponential change of variable and logarithmic rate are real-variable interpretations of the checked algebra; the Lean development does not solve a hydrodynamic initial-value problem.
+
+\begin{tabular}{@{}p{.40\linewidth}p{.52\linewidth}@{}}
+Window counts and triples & \prooflink{Proof}{Proof}, \prooflink{LocalObservers}{LocalObservers}, \prooflink{ThirdOrder}{ThirdOrder}\\
+Cell realizations and Theorem 1 & \prooflink{WeakCells}{WeakCells}, \prooflink{NormalizedRate}{NormalizedRate}\\
+Fourier power and held covariance & \prooflink{PhysicalSpectrum}{PhysicalSpectrum}\\
+Damped state and Theorem 2 & \prooflink{Damping}{Damping}, \prooflink{GuardDamping}{GuardDamping}, \prooflink{WeakThreshold}{WeakThreshold}\\
+Transient excursions & \prooflink{Transient}{Transient}
+\end{tabular}
+
+\begingroup\small\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{france} W. N. France et al. \href{https://doi.org/10.5957/mt1.2003.40.1.1}{An investigation of head-sea parametric rolling and its influence on container lashing systems}. \emph{Marine Technology} 40 (2003), 1--19.
+\bibitem{patterson} A. L. Patterson. \href{https://doi.org/10.1103/PhysRev.65.195}{Ambiguities in the X-ray analysis of crystal structures}. \emph{Physical Review} 65 (1944), 195--201.
+\bibitem{jj} F. Jedrzejewski and T. Johnson. \href{https://arxiv.org/abs/1304.6608}{The structure of Z-related sets}. arXiv:1304.6608 (2013).
+\bibitem{ff} M. Fern\'andez and F. Fritzen. \href{https://doi.org/10.1098/rspa.2020.0568}{On the generation of periodic discrete structures with identical two-point correlation}. \emph{Proc. R. Soc. A} 476 (2020), 20200568.
+\bibitem{hv} A. D. Hemery and A. P. Veselov. \href{https://arxiv.org/abs/0906.1697}{Whittaker--Hill equation and semifinite-gap Schr\"odinger operators}. arXiv:0906.1697 (2009).
+\bibitem{dm} P. Djakov and B. Mityagin. \href{https://arxiv.org/abs/math-ph/0509034}{Asymptotics of instability zones of the Hill operator with a two term potential}. arXiv:math-ph/0509034 (2005).
+\end{thebibliography}\endgroup
+\end{document}
