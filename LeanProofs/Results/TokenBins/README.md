@@ -1,5 +1,15 @@
 # Token bins
 
+## Exact workload on a directed ring
+
+A bin spends `pᵢ` tokens and sends `qᵢ` to its successor. Even if a firing creates tokens, every play terminates when the product `P` of the costs exceeds the product `Q` of the sends. Put `D = P - Q`. The longest play from `N` tokens then gains exactly `H` firings when `N` increases by `D` above an explicit cutoff. Here `H` is the largest length of a legal circuit that removes one `D`-token batch from its starting bin. The same circuit gives an exact exchange law at fixed total and identifies which bins can hold a full batch in a maximizing input.
+
+[Illustrated paper (PDF)](paper/ring-workload.pdf) · [LaTeX source](paper/ring-workload.tex) · [Ring proof](Ring.lean)
+
+Check with `lake build LeanProofs.Results.TokenBins.Ring LeanProofs.Results.TokenBins.Proof` from the repository root. Render with `tectonic LeanProofs/Results/TokenBins/paper/ring-workload.tex`.
+
+## Original two-bin puzzle
+
 1. Start with two bins containing natural numbers of tokens. A move exchanges two tokens from the left bin for one in the right, or three from the right for one in the left.
 2. Each move reduces the total number of tokens. So no sequence of available moves can go on forever. A state where no move is available is called terminal.
 3. A state is terminal exactly when the left bin has fewer than two tokens and the right has fewer than three. This gives six possible terminal states.

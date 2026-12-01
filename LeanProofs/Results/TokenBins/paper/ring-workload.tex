@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\one}{\mathbf 1}
+\title{Exact workload increments on directed token rings}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs},pdftitle={Exact workload increments on directed token rings}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A bin on a directed ring fires by spending $p_i$ tokens and sending $q_i$ to its successor. Individual firings can create tokens even when every play terminates. In the terminating regime let $D=\prod_i p_i-\prod_i q_i$. We construct a legal word that removes exactly $D$ tokens from a specified bin, leaving all other bins unchanged, and give its length $W_i$ by a product formula. This gives an exact exchange law between bins at fixed total input. For sufficiently large totals $N$, the worst-case number of firings obeys $M(N+D)=M(N)+\max_i W_i$ with an explicit cutoff. Every maximizing input then has a bin that can fund a full circuit, and every such bin maximizes $W_i$. Lean 4 checks the circuit, exchange, and optimization theorems.
+\end{abstract}
+
+\section{From stabilization to worst-case workload}
+Take a directed cycle of $m\ge2$ distinct bins, with indices read modulo $m$. The rates $p_i,q_i$ are positive integers, without a condition on $q_i/p_i$ at each bin. The stock is $s\in\mathbb Z_{\ge0}^m$. A firing at $i$ is legal if $s_i\ge p_i$; it subtracts $p_i$ there and adds $q_i$ at $i+1$. Write $|s|=\sum_i s_i$. A legal word is complete if it ends in a stable stock $t$, meaning $t_i<p_i$ for all $i$.
+
+The original two-bin puzzle has $p=(2,3)$ and $q=(1,1)$. It asks whether both orders of firing end at the same stock, not which initial allocation makes stabilization take longest. On a general ring, the total stock need not decrease on a legal firing. The workload question is therefore not a bound on how quickly a decreasing token count reaches zero. It is an optimization over initial allocations, with one firing counted as one unit of work even when the number of tokens moved varies.
+
+Set $P=\prod_i p_i$, $Q=\prod_i q_i$, and $D=P-Q$. For a chosen root $a$, list the bins $a_0=a,a_1,\ldots,a_{m-1}$ in firing direction. Define
+\begin{equation}
+ c_{a,j}=\prod_{k<j}q_{a_k}\prod_{k>j}p_{a_k},\qquad
+ W_a=\sum_{j=0}^{m-1}c_{a,j},\qquad H=\max_a W_a .             \label{eq:counts}
+\end{equation}
+Both products range over this rooted list, and an empty product is one. Call a bin \emph{heavy} in $s$ if $s_i\ge P$, and call it a \emph{best source} if $W_i=H$. The former is a condition on the input; the latter depends only on the rates.
+
+\begin{theorem}[Workload and its maximizing inputs]\label{thm:main}
+All legal words from each nonnegative start have bounded length if and only if $D>0$. In this case every start has a complete word, all complete words from $s$ have the same length $F(s)$, and $M(N)=\max_{|s|=N} F(s)$ exists for each integer $N\ge0$. Put
+\[
+ B=P\sum_a W_a,\qquad C=DB+HP .
+\]
+For all $N\ge0$,
+\begin{equation}
+ H(N-P)\le D M(N)\le HN+DB.                              \label{eq:slope}
+\end{equation}
+For every $N>C$,
+\begin{equation}
+ M(N+D)=M(N)+H .                                         \label{eq:recur}
+\end{equation}
+Every maximizing stock at total $N>C$ has a heavy bin, and every heavy bin in it is a best source. If $|s|=N>C$ and $s_b\ge Q$, then $s+De_b$ maximizes at $N+D$ if and only if $s$ maximizes at $N$ and $b$ is a best source.
+\end{theorem}
+
+In particular $M(N)=(H/D)N+O(1)$, but the correction to the linear term is eventually periodic, not just bounded. A maximizing allocation can be reduced to one at a bounded total by removing batches from heavy bins, each time retaining optimality and lowering the workload by exactly $H$. For a residue class modulo $D$, one exact value in the first $D$ totals above $C$ determines all subsequent values in that class. Neither $C$ nor $D$ is asserted to be minimal.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,bin/.style={draw,rounded corners,minimum width=1.3cm,minimum height=.7cm},scale=1]
+\node[bin] (a) at (0,0) {$a_0$};
+\node[bin] (b) at (2.65,0) {$a_1$};
+\node (dots) at (4.65,0) {$\cdots$};
+\node[bin] (c) at (7,0) {$a_{m-1}$};
+\draw[->] (a) -- node[above,scale=.85] {$q_{a_0}c_{a,0}$} (b);
+\draw[->] (b) -- (dots);
+\draw[->] (dots) -- (c);
+\draw[->] (c.south) to[out=-135,in=-45,looseness=.8] node[below,scale=.9] {$Q=q_{a_{m-1}}c_{a,m-1}$} (a.south);
+\node[above=.8cm of a,align=center] (source) {extra $P$ tokens};
+\draw[->] (source) -- (a);
+\end{tikzpicture}
+\caption{A circuit uses the extra stock first at $a_0$. The next bin receives exactly the cost of its block. The last block returns $Q$ to the root, so the net loss is $D$ there and zero elsewhere. The base stock at every bin is untouched by the transfer.}
+\label{fig:circuit}
+\end{figure}
+
+\section{A circuit that preserves the background stock}
+\begin{proposition}[Legal translation and exchange]\label{prop:local}
+Assume $D>0$. For any nonnegative $s$ with $s_a\ge Q$, a legal word of length $W_a$ from $s+De_a$ reaches $s$. Thus the augmented stock has the same stabilized endpoint and $F(s+De_a)=F(s)+W_a$. More generally, if $a\ne b$, $s_a\ge P$, and $s_b\ge Q$, then
+\begin{equation}
+ F(s-De_a+De_b)-F(s)=W_b-W_a .                            \label{eq:exchange}
+\end{equation}
+\end{proposition}
+
+Run $c_{a,j}$ consecutive firings at $a_j$ in order of increasing $j$. The initial $P$ extra tokens pay for all $c_{a,0}$ firings at the root. At each later bin, the incoming amount $q_{a_{j-1}}c_{a,j-1}$ equals $p_{a_j}c_{a,j}$. The block consumes only this amount. The last dispatch returns exactly $Q$ to $a$ (Figure~\ref{fig:circuit}). Every intermediate firing is legal on any nonnegative background. Running the same algebra with a multiplier $k\ge0$ gives a word of length $kW_a$ whose signed effect is $-kDe_a$, even if the initial stock is too small to execute it legally. This follows also by additivity of the firing effects.
+
+If $D\le0$, the root can start with stock $P$ and repeat this circuit without limit. If $D>0$, a signed word that ends in a stable stock bounds all legal words, even if that bounding word itself is illegal. To see why, consider the first firing in a legal word that would exceed the bounding word's count at bin $i$. Just before that firing, the same number of firings at $i$ and at most as many at every other bin have occurred. Off-diagonal effects are nonnegative. Hence the current stock at $i$ cannot exceed its stock after the full bounding word, which is below $p_i$. This contradicts legality. In particular, any two legal complete words have identical counts and the same final stock. For existence, take any integer $k\ge\max_i s_i$ and concatenate one signed circuit of multiplier $k$ rooted at each vertex. Its final stock is $s-kD\one\le0$, so legal words have bounded length. One of maximal length exists and must be complete. This argument gives the smaller uniform bound $F(s)\le B$ whenever all $s_i\le P$, by taking $k=P$.
+
+To prove the transfer, use background $s-Qe_a$. The word starts at $s+De_a$ and restores $s$, so it can be prepended to any complete word from $s$. To exchange a batch, compare both allocations to $t=s-De_a$. It is nonnegative with $t_a,t_b\ge Q$. The original allocation adds a batch at $a$ and the second adds it at $b$. Subtract the two identities for $F$ to get \eqref{eq:exchange}. This is an exact finite-input law; it requires neither a global cutoff nor recurrence of the background stock.
+
+\section{Why the maximizing workload recurs}
+Removing a batch from a heavy bin $i$ costs exactly $W_i$ firings. It lowers the total by $D>0$ and leaves a nonnegative stock. Iterate until no heavy bin remains. The final stock has workload at most $B$. If all initially heavy bins satisfy $W_i\le K$, only such bins can be used throughout: batch removal never increases any coordinate. Charging $K$ per removal yields
+\begin{equation}
+ D F(s)\le K|s|+DB.                                     \label{eq:bound}
+\end{equation}
+With $K=H$ this is the upper bound in \eqref{eq:slope}. For the lower bound, put all $N$ tokens at a best source and remove batches there. The final stock has fewer than $P$ tokens, so the removed batches cost at least $H(N-P)/D$. No claim about which stocks maximize at small totals is needed.
+
+If a maximizer has no heavy best source, its heavy bins have integer weights at most $H-1$. Consequently \eqref{eq:bound} gives $D M(N)\le (H-1)N+DB$. Combining with the lower bound forces $N\le C$. Above $C$ a heavy best source therefore exists. If a maximizer had another heavy bin with weight less than $H$, moving one batch from that bin to the heavy best source would strictly increase its workload by \eqref{eq:exchange}. This rules out inferior heavy bins, though it does not rule out positive stock in them.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={align=center}]
+\node[draw,rounded corners,inner sep=6pt] (tl) at (0,1.05) {maximizer at $N$};
+\node[draw,rounded corners,inner sep=6pt] (tr) at (0,-1.05) {maximizer at $N+D$};
+\node[draw,rounded corners,inner sep=6pt] (br) at (7,1.05) {candidate at $N+D$};
+\node[draw,rounded corners,inner sep=6pt] (bl) at (7,-1.05) {candidate at $N$};
+\draw[->] (tl) -- node[above,scale=.9] {add $D$; gain $H$} (br);
+\draw[->] (tr) -- node[above,scale=.9] {remove $D$; lose $H$} (bl);
+\end{tikzpicture}
+\caption{Both comparisons use a heavy best source. The candidate obtained by adding gives a lower bound at $N+D$; the candidate obtained by removing gives the matching upper bound.}
+\label{fig:exchange}
+\end{figure}
+
+To obtain \eqref{eq:recur}, augment a maximizing stock at $N>C$ at a heavy best source. It gains $H$. Conversely, take any maximizing stock at $N+D$ and remove a batch from a heavy best source. It loses $H$ and is a candidate at $N$ (Figure~\ref{fig:exchange}). For a general eligible stock $s$ at $N$ and bin $b$, the total count after adding the batch is $F(s)+W_b$, with both summands separately bounded by $M(N)$ and $H$. Equality holds exactly when both bounds are equalities. In particular, as long as the total exceeds $C+D$, removing any heavy batch from a maximizer leaves a maximizer. Repetition leads to a total in $(C,C+D]$.
+
+\section{A ring with an expanding firing}
+Take $p=(2,2,2)$ and $q=(3,1,1)$. Firing bin $0$ increases the total stock by one. Here $P=8$, $Q=3$, and $D=5$. The table displays the script order and counts; the length includes all firings, not just those at the root.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Root & Order & Consecutive counts & $W_a$ \\
+\midrule
+0 & $0,1,2$ & $4,6,3$ & 13 \\
+1 & $1,2,0$ & $4,2,1$ & 7 \\
+2 & $2,0,1$ & $4,2,3$ & 9 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Starting at $(8,0,0)$, the root-$0$ blocks give $(0,12,0)$, then $(0,0,6)$, then $(3,0,0)$. From $(3,0,0)$ two more firings give $(1,1,1)$. Thus these two inputs stabilize to the same endpoint in 15 and 2 firings respectively. For a fixed-total example, the stock $(3,8,0)$ meets the exchange thresholds for moving a batch from bin $1$ to bin $0$. The new stock $(8,3,0)$ takes exactly $13-7=6$ more firings, regardless of the order in either run.
+
+The general cutoff is $5\cdot8(13+7+9)+13\cdot8=1264$ here. Hence $M(N+5)=M(N)+13$ for $N>1264$. In this example 5 is the least positive eventual increment in the argument admitting a constant increment in the value: if $M(N+e)=M(N)+f$ eventually, then the limiting slope is $f/e=13/5$. Since $f$ is an integer, $5$ divides $e$. This argument does not imply minimality of the cutoff, and the determinant need not be a least period in other rings.
+
+\section{Relation to prior work and checked scope}
+Bond and Levine's least action and halting dichotomy \cite[Lemmas 4.3--4.4]{bl1} cover order independence, and their spectral halting test \cite[Theorem 5.6]{bl2} gives the product criterion. To place the rules in that framework, a unary processor at $i$ counts incoming tokens modulo $p_i$ and sends $q_i$ tokens upon wrapping around. Its production matrix is a cyclic weighted shift with entries $q_i/p_i$, so its $m$th power is $(Q/P)I$. When $q_i\le p_i$ at every bin the ring is ordinary directed chip-firing with $q_i$ arcs to the successor and $p_i-q_i$ arcs to the sink. Sink stabilization is covered by Holroyd et al.~\cite[Lemmas 2.2 and 2.4]{holroyd}. Their Proposition 4.8 bounds chip moves on bidirected graphs, a different cost and graph class. When a vertex creates tokens the sink realization does not apply, but the matrix is still a nonsingular $M$-matrix for $D>0$, within the framework of Guzm\'an and Klivans \cite[\S2]{gk}.
+
+The leading coefficient is not a novelty claim. Let $Le_i=p_ie_i-q_ie_{i+1}$. With $c_a$ the column of circuit counts, $Lc_a=De_a$, so $L$ is invertible in the halting regime and $W_a/D=\one^\top L^{-1}e_a$. For a complete run with firing count vector $u$ and stable stock $t$, $s-t=Lu$ gives the bounded-error workload directly. At the level of abelian processors, Bond and Levine already prove a bounded-error odometer estimate \cite[Theorem 4.2]{bl3}; converting processed letters to firings changes each coordinate by a bounded remainder and a factor $p_i$. Their critical group gives exact translations on recurrent states \cite[Lemma 4.1 and Theorem 3.11]{bl3}. More generally, finite addition actions already suggest eventual periodicity: powers of each single-bin addition map eventually repeat, and a common power increment works in every background once that coordinate is sufficiently large. We do not claim priority for this mechanism. The ring-specific result here is an explicit legal circuit with a single-coordinate stock threshold, the resulting exact exchange on arbitrary backgrounds obeying those thresholds, and their quantitative consequences for maximizers, including a cutoff and the equality criterion. The proof computes these from the rates without classifying recurrent states or enumerating the addition monoid.
+
+Lean represents stock by an integer function with a nonnegativity hypothesis. A cycle supplies a complete nodup vertex list and, for each start, a successor-following permutation of that list. The no-loop and positive-rate hypotheses are explicit. The old two-bin \texttt{unique\_terminal\_outcome} is unchanged. The new file \href{https://github.com/jonbaldie/lean-proofs/blob/main/LeanProofs/Results/TokenBins/Ring.lean}{\texttt{Ring.lean}} uses the repository's additive least-action theorem. Its public statements include:
+\begin{itemize}
+\item \texttt{halting\_iff}, \texttt{complete\_exists}, and \texttt{complete\_perm} for length bounds, existence, and order independence;
+\item \texttt{script\_end}, \texttt{batch\_prefix}, and \texttt{exchange} for signed, legal, and fixed-total workload shifts;
+\item \texttt{best\_exists}, \texttt{best\_slope}, and \texttt{best\_batch} for the attained maximum, the bounds, and the exact recurrence;
+\item \texttt{optimizer\_has\_best}, \texttt{optimizer\_heavy\_is\_best}, and \texttt{batch\_optimal\_iff} for maximizing inputs, and \texttt{Example.recurrent} for the three-bin recurrence.
+\end{itemize}
+The machine-checked weight is the length of the recursively built word. Equation~\eqref{eq:counts} unrolls that recursion; the inverse-matrix and minimal-period interpretations above are mathematical consequences, not separate Lean claims. The halting equivalence is stated for uniform finite-prefix bounds at each start; in the nonhalting case, repetition of the displayed usable circuit yields an infinite play.
+
+\begin{thebibliography}{9}
+\bibitem{bl1} B. Bond and L. Levine. \emph{Abelian networks I. Foundations and examples}. SIAM J. Discrete Math. 30 (2016), 856--874. \href{https://arxiv.org/abs/1309.3445}{arXiv:1309.3445}.
+\bibitem{bl2} B. Bond and L. Levine. \emph{Abelian networks II. Halting on all inputs}. Selecta Math. 22 (2016), 319--340. \href{https://arxiv.org/abs/1409.0169}{arXiv:1409.0169}.
+\bibitem{bl3} B. Bond and L. Levine. \emph{Abelian networks III. The critical group}. J. Algebraic Combin. 43 (2016), 635--663. \href{https://lionellevine.github.io/abelian-networks-III-critical.pdf}{Author's copy}.
+\bibitem{gk} J. Guzm\'an and C. Klivans. \emph{Chip-firing and energy minimization on $M$-matrices}. J. Combin. Theory Ser. A 132 (2015), 14--31. \href{https://arxiv.org/abs/1403.1635}{arXiv:1403.1635}.
+\bibitem{holroyd} A. E. Holroyd, L. Levine, K. M\'esz\'aros, Y. Peres, J. Propp, and D. B. Wilson. \emph{Chip-firing and rotor-routing on directed graphs}. In \emph{In and Out of Equilibrium 2}, 331--364. Birkh\"auser, 2008. \href{https://arxiv.org/abs/0801.3306}{arXiv:0801.3306}.
+\end{thebibliography}
+\end{document}
