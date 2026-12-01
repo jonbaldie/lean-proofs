@@ -1,5 +1,7 @@
 # How many edges must a butterfly-preserving swap change?
 
+[Illustrated paper (PDF)](paper/butterfly-rewiring.pdf) · [LaTeX source](paper/butterfly-rewiring.tex)
+
 Take four labeled left vertices, each of degree $S$, and $2S$ labeled right vertices, each of degree two. Fix the number $B$ of butterflies, the copies of $K_{2,2}$. The graphs satisfying these conditions form a *fiber*. A move removes distinct edges and permutes their right endpoints. Each new edge must be absent from the old graph, and each intermediate graph must stay in the fiber. The cutoff is the least budget that lets every graph reach every other by a sequence of such moves.
 
 For a nonempty fiber with $S>0$, list all nonnegative integer triples satisfying
@@ -39,9 +41,11 @@ For example, $S=6$ and $B=12$ give exactly $(1,1,4)$ and $(0,3,3)$. The medians 
 
 ## Related work
 
-Giulia Preti, Gianmarco De Francisci Morales, and Matteo Riondato proved that no fixed move size connects every bipartite fiber with prescribed degrees and butterfly count. Their Definition 3 specifies the swap used here. Their Theorem 1 gives a family for which any path requires an arbitrarily large move, even when the target may be relabeled. Appendix C constructs a direct swap of the edges on which two graphs differ. Those results supply the move model and the earlier unboundedness theorem. [*Physical Review E* 109, L053301 (2024)](https://journals.aps.org/pre/abstract/10.1103/PhysRevE.109.L053301) · [Definition 3, Theorem 1, and Appendix C](https://arxiv.org/html/2308.10838v3)
+Giulia Preti, Gianmarco De Francisci Morales, and Matteo Riondato proved that no fixed move size connects every bipartite fiber with prescribed degrees and butterfly count. Their Definition 3 specifies the swap used here. Their Theorem 1 gives a family for which any path requires an arbitrarily large move, even when the target may be relabeled. Appendix C states the direct swap result for the edge difference. The paper gives a self-contained proof by aligning slots by left endpoint, then matching right endpoints to obtain the permutation. Those results supply the move model and the earlier unboundedness theorem. [*Physical Review E* 109, L053301 (2024)](https://journals.aps.org/pre/abstract/10.1103/PhysRevE.109.L053301) · [Definition 3, Theorem 1, and Appendix C](https://arxiv.org/html/2308.10838v3)
 
 The comparison here concerns the value of the least sufficient budget for **each** fiber in the four-left-vertex regular class. The formulas also distinguish the cost of connecting labeled graphs from that of connecting their isomorphism classes. The sharp fraction $1/6$ applies to the quotient throughout this class. It also holds with equality for labeled graphs in the dyadic family. Connectivity gives no mixing-time estimate. Priority for the formulas across the wider literature remains unestablished.
+
+Graham Jameson studies the same sum and sum-of-squares constraints and gives the pair $(1,1,4)$ and $(0,3,3)$ as the complete integer classification at sum six and square sum eighteen, up to permutation. Jameson also proves that the extremes move together and the median moves in the opposite direction. The common sum then makes the sorted arithmetic distance twice the median separation. The rewiring result realizes that distance as the exact swap cost between isomorphism classes and uses the pair as the base case for a family with an exact graph connectivity cutoff. [Jameson, *Mathematical Gazette* 106 (2022), Examples 1–2 and the interweaving argument](https://eprints.lancs.ac.uk/id/eprint/152960/1/equalsums.pdf)
 
 Persi Diaconis and Bernd Sturmfels characterize move sets connecting all fibers of a fixed linear statistic through generators of a toric ideal. In the matching-multiplicity coordinates here, the butterfly constraint fixes a quadratic statistic. The exact budget uses the geometry of its intersection with a plane and the cost of restoring individual graph labels. [Diaconis and Sturmfels, *Annals of Statistics* 26 (1998), §3.1, Theorem 3.1](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Diaconis/Diaconis8.pdf)
 

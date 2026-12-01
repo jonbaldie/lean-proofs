@@ -1,0 +1,253 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\repo}{https://github.com/jonbaldie/lean-proofs}
+\newcommand{\artifact}[2]{\href{\repo/blob/main/LeanProofs/Research/ButterflyRewiring/#1.lean}{\texttt{#2}}}
+\definecolor{inkblue}{RGB}{34,78,126}
+\definecolor{inkred}{RGB}{152,58,40}
+\title{Exact swap budgets for butterfly-preserving rewiring\\with four regular left vertices}
+\author{\href{\repo}{github.com/jonbaldie/lean-proofs}}
+\date{}
+\hypersetup{colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+  pdfauthor={github.com/jonbaldie/lean-proofs},
+  pdftitle={Exact swap budgets for butterfly-preserving rewiring with four regular left vertices}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix four left vertices of common degree $S$ and $2S$ right vertices of degree two in a simple bipartite graph. Among graphs with a prescribed number of butterflies, we determine the least edge budget per swap that connects the space. Up to relabeling, the budget is twice the largest consecutive gap between medians of sorted multiplicity triples with the prescribed sum and sum of squares. For labeled graphs, two additional gaps govern where coordinate ranks can change, and a positive-degree fiber requires at least two edges per nontrivial swap. Below the labeled cutoff, each connected block of medians contributes six, three, or one component when at least two matching multiplicities are positive and the budget is at least two. The quotient cutoff is at most one sixth of the edge count, with equality on an infinite family whose labeled cutoff agrees and whose graphs have connected support. Lean 4 checks both cutoff equivalences, the component classification, and the sharp family.
+\end{abstract}
+
+\section{The rewiring question}
+In a bipartite null model with fixed degrees and fixed butterfly count, a sampler based on swapping edge endpoints can explore only the states reachable by its permitted moves. A butterfly is an unordered copy of $K_{2,2}$. Requiring its count to be exact introduces a quadratic constraint, and a bound on the number of edges changed in one move can disconnect the space. Preti, De Francisci Morales, and Riondato proved that no fixed budget suffices for all such bipartite ensembles \cite{preti}. Here the degree constraints reduce the problem to three integer coordinates. That reduction gives an exact budget for each fiber and identifies the obstructions to connectivity.
+
+Let $L=\{A,B,C,D\}$ and $R=\{1,\ldots,2S\}$. Write $\F_{S,B}$ for the set of simple bipartite graphs on these shores with left degree $S$, right degree two, and exactly $B$ butterflies. A swap of size $n>0$ selects distinct old edges $(\ell_i,r_i)$ for $1\le i\le n$ and replaces them by $(\ell_i,r_{\sigma(i)})$ for a derangement $\sigma$. The new edges are distinct and absent from the starting graph. The destination must lie in $\F_{S,B}$. This is the butterfly-preserving swap of \cite[Definition~3]{preti}. At budget $q\in\N$, allow all sizes $1\le n\le q$. A path may have length zero. In the quotient state space the states are isomorphism classes under independent permutations of the two shores, and a step is an actual swap between some representatives.
+
+Put $H=B+S$ and define
+\[
+ \T_{S,H}=\{(a,b,c)\in\N^3:a\le b\le c,\ a+b+c=S,\ a^2+b^2+c^2=H\}.
+\]
+Each member has a distinct median $b$, as shown below. In ascending median order let $D$ denote the maximum difference between consecutive medians, with $D=0$ when there are fewer than two. When the set is nonempty, let $L_0=\min_{\T_{S,H}}(b-a)$ and $U_0=\min_{\T_{S,H}}(c-b)$. The triples can be enumerated by scanning $a,b$ from zero to $S$ and setting $c=S-a-b$ whenever $a+b\le S$.
+
+\begin{theorem}[Exact budgets]\label{thm:budget}
+For every $S,B,q\in\N$, the quotient state space is connected at budget $q$ if and only if $2D\le q$. When $S>0$ and $\F_{S,B}$ is nonempty, the labeled state space is connected at budget $q$ if and only if
+\[
+ 2\max\{1,D,L_0,U_0\}\le q.
+\]
+If $S=0$ or $\F_{S,B}$ is empty, the labeled space is connected at every budget, using pairwise reachability as the definition of connectivity.
+\end{theorem}
+
+In particular, a large gap between successive medians separates even isomorphism classes. The labeled problem also requires the ability to change which matching carries the smallest multiplicity and which carries the largest. Each such change can be made at the place in the fiber where the relevant adjacent multiplicities are closest.
+
+\section{Multiplicity triples and the cost of a move}
+A right label is determined by its two left neighbors. Regard that label as one copy of the corresponding edge of $K_4$. Let $m_{XY}$ count the labels of type $XY$. Adding the degrees at $A,B$ and subtracting those at $C,D$ gives $2(m_{AB}-m_{CD})=0$. The two analogous partitions give $m_{AC}=m_{BD}$ and $m_{AD}=m_{BC}$. Thus the six counts are encoded by the ordered triple $s=(x,y,z)$ of common multiplicities on the three matchings in Figure~\ref{fig:matchings}. Every left degree is $x+y+z$. Two right labels give exactly one butterfly when their types coincide and give zero otherwise. Therefore
+\[
+ S=x+y+z,\qquad B=2\binom{x}{2}+2\binom{y}{2}+2\binom{z}{2}
+   =x^2+y^2+z^2-S.
+\]
+Conversely, placing the specified number of labels at each of the six types realizes any nonnegative integer triple with these two invariants.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,vertex/.style={circle,draw,fill=white,inner sep=2pt,minimum size=5.8mm}]
+\foreach \shift/\matching/\coord in {0/1/x,3.6/2/y,7.2/3/z} {
+  \begin{scope}[xshift=\shift cm]
+  \draw[gray!45] (0,0)--(1.65,0)--(1.65,1.45)--(0,1.45)--cycle
+                (0,0)--(1.65,1.45) (0,1.45)--(1.65,0);
+  \ifnum\matching=1
+    \draw[inkblue,very thick] (0,1.45)--(1.65,1.45) (0,0)--(1.65,0);
+  \fi
+  \ifnum\matching=2
+    \draw[inkblue,very thick] (0,1.45)--(0,0) (1.65,1.45)--(1.65,0);
+  \fi
+  \ifnum\matching=3
+    \draw[inkblue,very thick] (0,1.45)--(1.65,0) (1.65,1.45)--(0,0);
+  \fi
+  \node[vertex] at (0,1.45) {$A$}; \node[vertex] at (1.65,1.45) {$B$};
+  \node[vertex] at (0,0) {$C$}; \node[vertex] at (1.65,0) {$D$};
+  \node[below] at (.825,-.38) {Multiplicity $\coord$};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{The three perfect matchings of the left-vertex $K_4$. A highlighted pair represents a right-label type. Regularity forces equal counts on the two highlighted types in each panel. Types from different panels share one left endpoint.}
+\label{fig:matchings}
+\end{figure}
+
+A permutation of right labels changes neither the ordered triple nor the type counts. A permutation of left labels permutes the three matchings. Every permutation of the matchings is induced by a left relabeling fixing $A$, since the three types incident with $A$ are $AB,AC,AD$. Hence the isomorphism classes are exactly the sorted triples in $\T_{S,H}$.
+
+\begin{lemma}[Exact edge difference]\label{lem:cost}
+For ordered triples $s,t$ in the fiber, the minimum of $|E(G)\setminus E(G')|$ over realizations of $s,t$ is $\|s-t\|_1$. For $s\ne t$ the same minimum is the least size of a single swap between representatives.
+\end{lemma}
+\begin{proof}
+A type $e$ with surplus $m_e-m'_e>0$ must lose at least that many right labels, each at a cost of at least one edge. The sum of the six positive surpluses equals $\|s-t\|_1$. Indeed each coordinate is repeated on two types, and the positive coordinate surpluses sum to half the $\ell^1$ distance. For equality, keep the common counts at common labels and assign the remaining labels from surplus types to deficit types. The remaining label counts balance. A surplus and a deficit cannot occur in the same matching, so each reassignment retains exactly one edge.
+
+For any two distinct graphs with the same labeled degrees, order the removed and added edges so that corresponding slots have the same left endpoint. The multisets of right endpoints also agree, so a permutation can supply the required right endpoint in every slot. A fixed slot would make its added edge equal to its old edge, which is impossible in the disjoint differences. Thus the permutation gives a swap of precisely the edge difference. This proves the edge-difference swap result stated in \cite[Appendix~C]{preti} by a self-contained construction. If $s=t$, identical representatives attain the zero edge difference.
+\end{proof}
+
+\section{The median determines the quotient metric}
+Jameson's interweaving result \cite[p.~3 of the author manuscript]{jameson} orders the extremes of two sorted triples with equal sums and square sums in the opposite direction to their medians. The sum constraint then gives twice the median separation as their sorted $\ell^1$ distance. We give the short arithmetic proof before translating this distance into the cost of a swap.
+
+Take sorted triples $s=(a,b,c)$ and $t=(a',b',c')$ with the same sum and sum of squares, and suppose $b'\ge b$. For $\delta_a=a'-a$ and the analogous differences in $b,c$, the constraints give
+\begin{align}
+ \delta_a+\delta_b+\delta_c &=0,\notag\\
+ (a'+a)\delta_a+(b'+b)\delta_b+(c'+c)\delta_c &=0.\label{eq:diff-square}
+\end{align}
+If $\delta_a>0$, then $\delta_c<0$. Subtract $(c'+c)$ times the first identity from the second. The $\delta_a$ term is strictly negative, since equality of the corresponding coefficients would force $a=c$ and $a'=c'$ and thus $\delta_a=\delta_c$. The $\delta_b$ term is nonpositive. This contradicts \eqref{eq:diff-square}. In the case $\delta_c>0$, subtract $(a'+a)$ times the first identity and use the same argument with the roles of the extremes exchanged. Thus $a'\le a$ and $c'\le c$. Consequently
+\[
+ \|s-t\|_1=2(b'-b).
+\]
+In particular equal medians imply identical sorted triples. Sorting each vector gives the cheapest relative alignment in $\ell^1$. For $x\le x'$ and $y\le y'$, one has $|x-y|+|x'-y'|\le |x-y'|+|x'-y|$, since $v\mapsto |x-v|-|x'-v|$ is nondecreasing. Repeatedly uncrossing inversions proves the claim. Lemma~\ref{lem:cost} now makes the least cost between distinct classes exactly twice their median separation.
+
+A budget-$q$ path on these classes cannot cross a consecutive gap greater than $q/2$. Every step that crosses the gap has median separation at least its width. Conversely, consecutive medians at distance at most $q/2$ can be joined, so the maximum consecutive gap determines the quotient cutoff in Theorem~\ref{thm:budget}. The same argument partitions the sorted triples into \emph{median blocks} by cutting at each consecutive gap with doubled width greater than $q$.
+
+\section{Coordinate ranks and labeled components}
+The ordered triple retains which matching carries each multiplicity. Within a median block, fix an order of the coordinates. Consecutive sorted triples can be followed in this order by applying the same permutation at every step, since permutations preserve $\ell^1$ distance. Allow a lower transposition in the block if some triple there satisfies $2(b-a)\le q$, and an upper transposition if some triple satisfies $2(c-b)\le q$. An allowed transposition can be realized at any representative triple in the block. Follow the current order to a triple where the corresponding inequality holds, swap the two ranks there, and follow the reverse path in the new order. The rank interchange itself has cost $2(b-a)$ or $2(c-b)$. At a tie it is just a second name for the same ordered state.
+
+Conversely, suppose the lower transposition is unavailable throughout a block. If the minimum changes position from $i$ to $j$ on a step from $v$ to $w$, let $g_v,g_w$ be the lower gaps of the two sorted triples. Then $v_j-v_i\ge g_v$ and $w_i-w_j\ge g_w$. The contribution of coordinates $i,j$ to the step cost is at least $g_v+g_w>q$. Thus the minimum position is invariant. Reversing the inequalities gives invariance of the maximum position when the upper transposition is unavailable. The two adjacent transpositions generate all six orders. Each alone generates the two orders with a given fixed position of the other extreme. With neither, the two extreme positions fix the whole order. This proves the order classification in Figure~\ref{fig:orders}. A repeated coordinate automatically makes its transposition available, so ties respect the same classification.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,order/.style={draw,rounded corners=2pt,fill=white,minimum width=9mm,inner sep=3pt}]
+\node[order] (abc) at (0,1.36) {$abc$};
+\node[order] (bac) at (1.45,.68) {$bac$};
+\node[order] (cab) at (1.45,-.68) {$cab$};
+\node[order] (cba) at (0,-1.36) {$cba$};
+\node[order] (bca) at (-1.45,-.68) {$bca$};
+\node[order] (acb) at (-1.45,.68) {$acb$};
+\draw[thick,inkblue] (abc)--(bac) (cab)--(cba) (bca)--(acb);
+\draw[thick,densely dashed,inkred] (bac)--(cab) (cba)--(bca) (acb)--(abc);
+\draw[thick,inkblue] (2.55,.4)--(3.1,.4);
+\node[anchor=west] at (3.21,.4) {Swap the smallest and median};
+\draw[thick,densely dashed,inkred] (2.55,-.3)--(3.1,-.3);
+\node[anchor=west] at (3.21,-.3) {Swap the median and largest};
+\end{tikzpicture}
+\caption{Connections between coordinate orders of a representative triple within one median block. An available transposition supplies all three edges of its style by traveling to a witness triple and back. Zero, one, or both styles give six, three, or one component, respectively.}
+\label{fig:orders}
+\end{figure}
+
+To pass from orders to labeled graphs, consider any two label assignments realizing the same ordered triple. If at least two matchings occur, transposing labels of different types in different matchings costs two edges. For opposite types $e,f$, take a third label of type $h$ from another matching. On the three selected labels the sequence
+\[
+ (e,f,h)\longrightarrow(h,f,e)\longrightarrow(f,h,e)\longrightarrow(f,e,h)
+\]
+exchanges $e,f$ and restores $h$, using two edges per step. All intermediate states have the same type counts. Transpositions generate every right-label rearrangement. Thus, for $q\ge2$, a path of ordered triples can be lifted between arbitrary labeled representatives by first reaching the starting representative of each optimal swap in Lemma~\ref{lem:cost}. In the other direction, every graph step projects to an ordered step of at most its cost.
+
+For a nonempty fiber, $H<S^2$ holds exactly when at least two matching multiplicities are positive. Indeed $S^2-H=2(xy+xz+yz)$. In this range, the argument above gives the following classification.
+\begin{theorem}[Components at a given budget]\label{thm:components}
+Suppose $B+S<S^2$ and $q\ge2$. Two labeled graphs in $\F_{S,B}$ are in the same component exactly when their sorted triples lie in the same median block and the positions of the extremes agree for every unavailable transposition in that block. Each block contributes six components if neither transposition is available, three if exactly one is available, and one if both are available.
+\end{theorem}
+
+For completeness, if $H=S^2$ and $S>0$, the only sorted triple is $(0,0,S)$. Changing the occupied matching costs $2S$ by Lemma~\ref{lem:cost}. For $S\ge2$ this budget also permits direct exchanges of opposite types in the same matching, at cost four. For $S=1$, the two right labels can exchange their opposite types by passing through a different matching and returning to the original matching with their types reversed. Each of these two steps costs two, since a type from one matching shares exactly one left endpoint with each type from the other.
+
+Finally a positive-degree fiber contains at least two labeled graphs. Some matching occurs, so two labels of opposite types can be interchanged to give distinct realizations. A swap of size one has no derangement. For $q\ge2$ and $H<S^2$, Theorem~\ref{thm:components} gives connectivity precisely when $q\ge2D$ and both types of transposition are available in the single block. The latter conditions are $q\ge2L_0$ and $q\ge2U_0$. Together with the single-matching case and the pairwise convention for a singleton or empty fiber, this finishes the labeled part of Theorem~\ref{thm:budget}.
+
+\section{Worked fibers}
+Take $S=6$ and $B=12$. Jameson's integer classification for sum six and square sum eighteen gives $(1,1,4)$ and $(0,3,3)$ \cite[Examples~1--2]{jameson}. The median gap is two and each transposition is available at a tie in one of the two triples. Both cutoffs are four.
+
+For an explicit crossing, let right labels $1,2,3,4$ start with types $AB,CD,AD,BC$ in that order. Give the other eight labels types $AC,BD$ once each and $AD,BC$ three times each. Swapping the right endpoints of the ordered edge list
+\[
+ ((B,1),(C,2),(A,3),(B,4))
+\]
+by the slot permutation $(1\,2)(3\,4)$ changes those four types to $AC,BD,BD,AC$. The resulting triple is $(0,3,3)$. The butterfly counts are $2\binom{4}{2}$ before the move and $4\binom{3}{2}$ after it. At budget two the sorted triples lie in separate blocks, each with one available transposition and three labeled components.
+
+A second fiber shows why three separate gap tests are needed. Let $S=29$ and $B=452$. The square sum is $481$. The largest multiplicity $c$ satisfies $481\le29c$ and $c^2\le481$, so $17\le c\le21$. For $c\in\{17,18,19\}$, $481-c^2>(29-c)^2$, which excludes those cases. For $c=20$, the other two coordinates sum to nine and have product zero. For $c=21$, they sum to eight and have product twelve. The sorted triples, in median order, are $(2,6,21)$ and $(0,9,20)$. Their lower gaps are four and nine, and their upper gaps are fifteen and eleven. The quotient connects at budget six, the lower transposition becomes available at eight, and the upper transposition becomes available at twenty-two. Table~\ref{tab:example} gives the resulting component counts.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rccc}
+\toprule
+Budget $q$ & Median blocks & Available transpositions & Labeled components \\
+\midrule
+4  & 2 & Neither in either block & 12 \\
+6  & 1 & Neither & 6 \\
+8  & 1 & Lower only & 3 \\
+22 & 1 & Both & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Component counts for $S=29$, $B=452$. Joining the two medians leaves six possible coordinate orders separated. The two subsequent mergers occur at different budgets.}
+\label{tab:example}
+\end{table}
+
+\section{The sharp one-sixth bound}
+\begin{theorem}[Sharp quotient fraction]\label{thm:sharp}
+For every $S,B\in\N$, budget $\lfloor 4S/6\rfloor$ connects $\F_{S,B}$ up to isomorphism. For every $k\in\N$, put $m=2^k$, $S=6m$, and $B=18m^2-6m$. This fiber has $24m$ edges per graph, both cutoffs are exactly $4m$, and every graph in the fiber is connected as an undirected graph.
+\end{theorem}
+\begin{proof}
+Write two sorted triples with medians $x\le y$ as $(a,x,c)$ and $(u,y,w)$. The two sum and square-sum identities imply, by expansion,
+\begin{equation}
+ (x-a)(c-x)+(3y-S-3x)(S-x-y)+(S-y)(S-2y)+uw=0.
+ \label{eq:span}
+\end{equation}
+Here $x,y\le S/2$ by sortedness and nonnegativity. If $3(y-x)>S$, the second term is positive, since $x<y\le S/2$ gives $S-x-y>0$. Every other term is nonnegative. It follows that $y-x\le S/3$, and Theorem~\ref{thm:budget} gives the claimed quotient budget.
+
+For sharpness, set $H=18\cdot 4^k$. For $k>0$, $H$ is divisible by four. Since any square is zero or one modulo four, a sum of three squares divisible by four has all three entries even. Dividing the entries by two reduces $k$ by one, and repeated division reaches the two base triples of the first example. Conversely, multiplying those triples by $m$ gives two realizations of the prescribed invariants. As shown in Figure~\ref{fig:sharp}, their medians differ by $2m$, and both minimum adjacent gaps vanish. Theorem~\ref{thm:budget} gives a cutoff of $4m$ in both spaces.
+
+In these fibers $H<S^2$, so at least two matchings are present. The union of any two is a four-cycle on the left vertices. In the bipartite graph each pair of this cycle is joined by a path of length two through one of its right labels, so all left vertices lie in one component. Every right vertex attaches to that component.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[thick,->] (-.6,0)--(8.1,0) node[right] {median};
+\draw[inkblue,thick,<->] (0,.53)--node[above] {gap $2m$} (7,.53);
+\draw[densely dashed,gray] (0,.45)--(0,0) (7,.45)--(7,0);
+\fill[inkblue] (0,0) circle (2pt) (7,0) circle (2pt);
+\node[below] at (0,-.1) {$m$}; \node[below] at (7,-.1) {$3m$};
+\node[below] at (0,-.54) {$(m,m,4m)$};
+\node[below] at (7,-.54) {$(0,3m,3m)$};
+\node[below,inkblue] at (0,-.99) {Lower tie};
+\node[below,inkblue] at (7,-.99) {Upper tie};
+\end{tikzpicture}
+\caption{The entire quotient fiber in the sharp family. Parity descent rules out any intermediate median. The passage costs $4m$ edges. At each endpoint, a tie makes the two orders for one adjacent rank transposition coincide.}
+\label{fig:sharp}
+\end{figure}
+
+Four left vertices are minimal for an obstruction between isomorphism classes with right degree two. On three left vertices the degree equations determine each type count, since $2m_{AB}=d_A+d_B-d_C$ and the other counts follow by permuting the letters. Equal left degrees vertex by vertex therefore imply that a right relabeling suffices. With two left vertices there is only one possible type.
+
+\section{Relation to earlier work and formal scope}
+Theorem~1 of \cite{preti} gives an unbounded necessary swap size, even when the destination can be any relabeling of the specified target. Their construction uses at least seven left vertices, unequal left degrees, and right vertices of degrees one and two. Definition~3 supplies the move, and Appendix~C states that the edge difference gives a direct swap between two fixed graphs. Our additional step minimizes that known edge-difference cost over label assignments, then identifies exactly which changes can be joined into bounded paths. This yields a necessary and sufficient budget for every fiber in the four-left-vertex regular class, an exact component count in the stated range, and a sharp edge fraction for the quotient in that class.
+
+Multiple-edge switching as a general method for constrained graph sampling predates this analysis \cite{tabourier}. For linear sufficient statistics, Diaconis and Sturmfels relate a move set connecting all fibers to a generating set of a toric ideal \cite[Theorem~3.1]{ds}. The butterfly statistic here is quadratic in the pair multiplicities, and the budget is evaluated separately on each fiber. Jameson gives the interweaving result used in Section~3, and Examples~1--2 give the base pair and its exhaustive integer classification. We use that arithmetic to identify the exact cost of a swap between isomorphism classes, then treat the separate coordinate-order obstructions on labeled graphs. Wider priority for the cutoff formulas remains open. Connectivity addresses reachability for a chain that can propose the permitted swaps. The choice of proposal probabilities, stationary law, and mixing time are separate questions.
+
+\paragraph{Formal artifact.}
+The development is in the \texttt{ButterflyRewiring} namespace and uses the Lean 4.36.0 standard library. Each right label is a position in a list of six possible neighborhood types. The fiber predicate enforces four left degrees and the butterfly count, with list length $2S$ derived from the degrees. The witness in \artifact{Incidence}{Incidence.lean} realizes the positive moves via the lists of removed and added edges. \artifact{Proof}{exact\_cutoff} and \artifact{Isomorphism}{unlabeled\_cutoff} quantify over all natural $S,B,q$ and state both directions of Theorem~\ref{thm:budget}.
+
+\begin{itemize}
+\raggedright
+\item The order and median-block results are in \artifact{Components}{Components.lean}. For $B+S<S^2$ and $q\ge2$, \artifact{ComponentLifting}{ComponentLifting.lean} checks the labeled criterion in \texttt{graph\_component\_iff} and the existence of one reachable representative per component in \texttt{graph\_block\_component\_representatives}.
+\item The one-sixth bound is \texttt{unlabeled\_at\_one\_sixth} in \artifact{Proof}{Proof.lean}. The sharp cutoff equivalences are \texttt{dyadic\_swap\_cutoff} and \texttt{dyadic\_unlabeled\_cutoff} in the same file.
+\item \artifact{Support}{Support.lean} checks connected support in \texttt{dyadic\_graphConnected} and the three-vertex result in \texttt{three\_vertex\_rigidity}.
+\end{itemize}
+The displayed swap and the $S=29$ calculation illustrate the results by hand.
+
+\begin{thebibliography}{9}
+\bibitem{preti}
+G. Preti, G. De Francisci Morales, and M. Riondato.
+Impossibility result for Markov chain Monte Carlo sampling from microcanonical bipartite graph ensembles.
+\emph{Physical Review E} 109 (2024), L053301.
+\href{https://doi.org/10.1103/PhysRevE.109.L053301}{doi:10.1103/PhysRevE.109.L053301}.
+\href{https://arxiv.org/html/2308.10838v3}{Full text with appendices}.
+
+\bibitem{tabourier}
+L. Tabourier, C. Roth, and J.-P. Cointet.
+Generating constrained random graphs using multiple edge switches.
+\emph{ACM Journal of Experimental Algorithmics} 16 (2011), 1.7.
+\href{https://doi.org/10.1145/1963190.2063515}{Publisher record}.
+\href{https://arxiv.org/abs/1012.3023}{Author manuscript}.
+
+\bibitem{ds}
+P. Diaconis and B. Sturmfels.
+Algebraic algorithms for sampling from conditional distributions.
+\emph{Annals of Statistics} 26 (1998), 363--397.
+\href{https://doi.org/10.1214/aos/1030563990}{doi:10.1214/aos/1030563990}.
+
+\bibitem{jameson}
+G. J. O. Jameson. Equal sums, sums of squares and sums of cubes.
+\emph{Mathematical Gazette} 106 (2022), 54--60.
+\href{https://doi.org/10.1017/mag.2022.9}{doi:10.1017/mag.2022.9}.
+\href{https://eprints.lancs.ac.uk/id/eprint/152960/1/equalsums.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}
