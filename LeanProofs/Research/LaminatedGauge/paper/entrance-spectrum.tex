@@ -1,0 +1,335 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,xcolor,hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{14536A}
+\definecolor{wash}{HTML}{EDF6F8}
+\definecolor{warm}{HTML}{A5412B}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={Exact entrance-loss spectra for coupled ring inspections},
+  pdfauthor={Jonathan Baldie and OpenAI}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\grid}{\mathcal S}
+\title{Exact entrance-loss spectra\\for coupled ring inspections}
+\author{Jonathan Baldie and OpenAI}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A stack of $L$ inspection rings has $n+1$ loss cells per ring. Each
+observation bounds a complementary arc in one ring plus a reference cell
+in the next. We classify, over all integer-band records, the possible
+maxima of the first reference loss. The spectrum is exactly the union of
+grids with denominators $\prod_{r=1}^L k_r$, $1\le k_r\le n$. Every
+fraction in that union is attained by a feasible record with all bands
+of width one. For $n\ge2$ the closest distinct maxima are exactly
+$[n(n-1)]^{-L}$ apart. At half this spacing two records can give the
+same error-bounded summary while requiring opposite decisions at a
+common static compliance limit. Lean 4 checks the rational classification,
+spacing and compliance example without Mathlib.
+\end{abstract}
+
+\section{Inspection model and scope}
+A thickness survey can retain aggregate observations rather than a
+trustworthy loss for every cell. Consider equally scaled circumferential
+cells in consecutive inspection courses around a tubular member. A gauge
+reports a band for the sum over all but one cell of its course, plus a
+specified cell in the next course. The first term is a contiguous arc
+around the ring; the last course has no forward contribution. Such data
+can be formed by aggregating an appropriate scan in software. We do not
+assume that a physical thickness probe directly measures this compound
+quantity. Losses and reading caps must use the same unit; if measurement
+uncertainty is present, the bands must conservatively contain the actual
+readings in the model. In particular, the unit-box bound and integrality
+of the caps are hypotheses, not consequences of recording to a given
+number of digits.
+
+Number courses $r=1,\ldots,L$ and their cells $i=0,\ldots,n$.
+Write $x_{ri}\in[0,1]$ for normalized loss, $a_r=x_{r0}$, and
+$a_{L+1}=0$. Each optional lower and upper bound is an integer and
+applies to the reading
+\begin{equation}
+  g_{ri}(x)=\sum_{j\ne i}x_{rj}+a_{r+1}.\label{eq:read}
+\end{equation}
+Bounds can coincide, and either bound can be absent. Write $P$ for a
+record's feasible set. Only nonempty records enter the classification.
+Its entrance maximum is $A(P)=\max_{x\in P}a_1$. The maintained rational
+formalization uses a feasible witness and an upper bound for this maximum.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+  \foreach \c/\name in {0/{course $r$},4.3/{course $r+1$}} {
+    \draw[thick,ink!40] (\c,0) circle (0.9);
+    \node[draw=ink,fill=wash,circle,inner sep=3pt] (a\c) at (\c,0.9) {$0$};
+    \node[draw=ink,fill=white,circle,inner sep=3pt] at (\c-0.9,0) {$1$};
+    \node[draw=ink,fill=white,circle,inner sep=3pt] at (\c,-0.9) {$2$};
+    \node[draw=ink,fill=white,circle,inner sep=3pt] at (\c+0.9,0) {$3$};
+    \node[below] at (\c,-1.16) {\name};
+  }
+  \draw[warm,very thick] (34:1.15) arc (34:-214:1.15);
+  \node[warm,align=right,left] at (-1.22,0.28) {complement\\of cell $0$};
+  \draw[ink,->,thick] (1.2,0.65) to[bend left=17] node[above] {add next reference} (4.04,0.93);
+\end{tikzpicture}
+\caption{A four-cell schematic of $g_{r0}$. The arc covers cells $1,2,3$
+of one course; the link adds only cell $0$ of its successor. All the
+readings in a course share the same forward contribution.}
+\label{fig:layout}
+\end{figure}
+
+\section{Exact spectrum and report resolution}
+For $n,L\ge1$ let
+\[
+  \mathcal D_{n,L}=\left\{\prod_{r=1}^L k_r:1\le k_r\le n,\ k_r\in\Z\right\},\qquad
+  \grid_{n,L}=\bigcup_{d\in\mathcal D_{n,L}}\{0,1/d,\ldots,1\}.
+\]
+These are alternative denominators, not an assertion that every fraction
+is on the grid with denominator $n^L$. For example, $\mathcal D_{3,2}$
+is $\{1,2,3,4,6,9\}$.
+
+\begin{theorem}[Exact entrance spectrum]\label{thm:spectrum}
+For $n,L\ge1$ the set of entrance maxima of nonempty integer-band records
+is exactly $\grid_{n,L}$. The set is unchanged if every reading must have
+a lower and upper bound exactly one unit apart. Moreover, for each
+nonempty record and any score bounded above on the interior of each
+feasible chord by the larger endpoint score, every feasible score is
+matched or exceeded at a feasible profile lying entirely on one grid
+from $\mathcal D_{n,L}$.
+\end{theorem}
+\begin{theorem}[Sharp report resolution]\label{thm:gap}
+For $n\ge2$ and $L\ge1$, the minimum positive difference between two
+entrance maxima is
+\[\Delta_{n,L}=[n(n-1)]^{-L}.\]
+The minimum is attained by width-one band records. A scalar report with
+unknown additive error of magnitude at most $\varepsilon$ uniquely
+identifies the maximum among such records if and only if
+$2\varepsilon<\Delta_{n,L}$.
+\end{theorem}
+The last claim is about compressing a computed worst-case maximum into
+one approximate number, not about recovering a profile or inferring
+which record generated the report. It does not say that one must estimate
+every raw thickness observation to this tolerance. A conservative audit
+can retain the band record or a certified interval and report an
+unresolved threshold comparison rather than issue a pass.
+
+\section{Upper inclusion: one factor per course}
+The edge of a band that is at equality gives an active row. At a
+nonvertex, there is a nonzero direction preserving all active rows. The
+boxes bound both ends of the feasible line segment in that direction.
+Move to the endpoint with no smaller score. At least one new row becomes
+active at either endpoint and none is lost. After finitely many such
+moves the active equalities uniquely determine a vertex, without
+assuming a continuous score or a full-dimensional feasible set.
+
+\paragraph{Local normal form.}
+At a fixed vertex set $H_r=\sum_i x_{ri}+a_{r+1}$. A tight box fixes a
+cell to an integer. A tight gauge with cap $c$ fixes it to $H_r-c$.
+A cell with both types of equality fixes $H_r$ to an integer. Among the
+nonreference cells there can be at most one with neither type: two could
+be perturbed in opposite directions without affecting other equations.
+Thus, after substitution, the course balance is
+\begin{equation}
+ (1-q_r)H_r=a_r+a_{r+1}+u_r+b_r,\label{eq:balance}
+\end{equation}
+where $q_r$ counts gauged, non-box-fixed nonreference cells, $b_r$ is an
+integer, and $u_r$ is the free nonreference cell if there is one, or zero.
+\begin{itemize}
+\item If $H_r$ is fixed to an integer or fixed relative to $a_r$ by an
+active reference gauge, the one free nonreference cell, if present,
+is reconstructed without division. If none is free, the balance gives
+one link $k_r a_r+a_{r+1}=c_r$ with $0\le k_r\le n$: the slope is $1$
+for integer $H_r$, and $q_r$ for $H_r=a_r+\text{integer}$.
+\item If $H_r$ is not fixed in either way, a free nonreference cell, or
+$q_r=1$, would leave an undetectable internal motion with both references
+held. Hence $u_r=0$ and $q_r\ne1$. Recover $H_r$ by dividing by
+$1-q_r$. There is no link from this balance. Its factor is
+$|1-q_r|\in[1,n]$.
+\end{itemize}
+A tight reference box gives an integer anchor. So does combining a fixed
+$H_r$ with a tight reference gauge. These are all the surviving local
+conditions. Conversely, any pair of references satisfying them can be
+lifted to the local active equalities. That converse matters: otherwise
+extra reference solutions might be artefacts of elimination.
+
+\paragraph{An open path of references.}
+The reference-only system has at most one link and one anchor per
+course, and a zero successor at its end. It is uniquely solvable, since
+any alternative can be lifted to another solution of all active
+rows. Eliminate from the entrance. An anchored reference converts its
+own link into an integer anchor for the next one. An unanchored reference
+must have a positive slope: an absent or zero-slope row would permit
+varying the reference at fixed successor after eliminating the earlier
+courses. With positive slope, the reference is recovered from the
+successor by at most one division. A common grid for the references is
+given by the product of the nonzero slopes (using $1$ in place of zero
+or absent slopes). Reconstructing the other cells costs at most the
+product of the internal divisors in \eqref{eq:balance}. A course that
+uses a slope never requires an internal divisor. Therefore the common
+grid of the entire vertex has one factor in $[1,n]$ per course, rather
+than two. This proves the upper inclusion and the score statement.
+
+\section{Reverse inclusion: unit-band witnesses}
+Fix allowed factors $k_1,\ldots,k_L$ and any target
+$a_1=m/\prod k_r\in[0,1]$. Prescribe the next reference by
+\begin{equation}
+ a_{r+1}=\lceil k_r a_r\rceil-k_r a_r.\label{eq:digit}
+\end{equation}
+This stays in $[0,1]$ and removes one factor from the available
+denominator, so $a_{L+1}=0$. In each course choose cell $0$ and $k_r$
+nonreference cells as the selected cells. Set their witness losses to
+$a_r$. Set unselected losses to zero on odd courses and one on even
+courses. Denote the unselected loss sum at an arbitrary profile by $W_r$.
+The observation design uses the identity
+\begin{equation}
+ k_r a_r+a_{r+1}+W_r
+ =\sum_{i\text{ selected},\ i\ne0}g_{ri}-(k_r-1)g_{r0}.
+ \label{eq:contrast}
+\end{equation}
+The selected gauges all have the same integer reading $C_r$ on the
+witness: $\lceil k_ra_r\rceil$ plus the witness's unselected sum. For an
+odd course, make $C_r$ the upper end of the selected nonreference bands
+and the lower end of the reference band. This gives a uniform upper
+bound on the contrast. Use the opposite choices on even courses to
+obtain a lower bound. All unselected gauges also admit bands of width one:
+their witness reading is $C_r+a_r$ on odd courses and $C_r+a_r-1$ on even
+courses. Thus every band contains its witness reading. By the box bounds
+on $W_r$, the resulting inequalities are
+\[
+   k_r y_{r0}+y_{r+1,0}\ \begin{cases}\le b_r,&r\text{ odd},\\
+                                             \ge b_r,&r\text{ even},\end{cases}
+   \qquad b_r=\lceil k_ra_r\rceil.
+\]
+The witness attains equality. Subtract those equalities and start at the
+terminal zero. Backward induction alternates the sign of the difference:
+$y_{r0}\le a_r$ on odd courses and $y_{r0}\ge a_r$ on even courses.
+In particular no feasible profile exceeds the target entrance value.
+This constructs every point in the spectrum as a maximum, not merely as
+a vertex coordinate or an entry of an inverse matrix.
+
+\section{Sharp spacing and a compliance decision}
+The difference of distinct fractions with grid denominators $d,e$ is at
+least $1/\operatorname{lcm}(d,e)$. In their factor lists, suppose the first
+has $j$ occurrences of the maximum factor $n$ and the second has at least
+$j$. Write $d=n^j r$ with $r\le(n-1)^L$. Then $d\mid er$, so
+$\operatorname{lcm}(d,e)\le er\le n^L(n-1)^L$. The reverse ordering is
+symmetric. The denominators $n^L$ and $(n-1)^L$ are coprime. B\'ezout,
+with the numerators normalized to their respective unit grids, gives
+$a/n^L$ and $b/(n-1)^L$ at exactly this distance. The reverse inclusion
+realizes them with unit bands. Two intervals of radius $\varepsilon$
+around the distinct values overlap exactly when their centers are at
+most $2\varepsilon$ apart. The midpoint of the sharp pair gives the
+ambiguity at equality.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.35cm,y=0.82cm,>=Latex,font=\small]
+  \draw[->,ink] (-2.5,0) -- (2.5,0) node[right] {loss};
+  \draw[line width=3pt,ink] (-2,0.53) -- (0,0.53);
+  \draw[line width=3pt,warm] (0,1.05) -- (2,1.05);
+  \draw[dashed,gray] (0,-0.15) -- (0,1.35);
+  \foreach \x/\y/\lab in {-1/0.53/{2/9},1/1.05/{1/4}} {
+    \fill[white,draw=black] (\x,\y) circle (2pt);
+    \draw (\x,-0.06)--(\x,0.06);
+    \node[below] at (\x,-0.12) {$\lab$};
+  }
+  \node[below] at (0,-0.12) {$17/72$};
+  \node[above,ink] at (-1.05,0.62) {passing record};
+  \node[above,warm] at (1.04,1.12) {failing record};
+\end{tikzpicture}
+\caption{Two exact worst-case losses for $n=3,L=2$ are $1/36$ apart.
+Both can give the report $17/72$ at error radius $1/72$. The intervals
+are possible reports, not sets of local measurements.}
+\label{fig:alias}
+\end{figure}
+
+Take four cells in each of two courses. For factors $(3,3)$ target
+$a_1=2/9$, with successor $1/3$. For factors $(2,2)$ target $1/4$, with
+successor $1/2$. On the latter plan one nonreference cell is unselected
+in each course. Here are all the bands; $j$ denotes any selected
+nonreference cell and a dash means there is no unselected cell.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Target & Course & Reference & Selected $j$ & Unselected\\
+\midrule
+$2/9$ & 1 &[1,2]&[0,1]&---\\
+      & 2 &[0,1]&[1,2]&---\\
+$1/4$ & 1 &[1,2]&[0,1]&[1,2]\\
+      & 2 &[1,2]&[2,3]&[1,2]\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let a unit-load elastic spring have rigidity $2-a_1$. For admissible
+loss it is positive, equilibrium is unique, and the load work
+$1/(2-a_1)$ increases with $a_1$. The exact maxima give $9/16$ and $4/7$,
+respectively. These lie on opposite sides of $72/127$ even though the two
+worst-case losses can share the rounded report in Figure~\ref{fig:alias}.
+A separate two-course, three-cell example has a nonempty binary grid and
+a true worst-case load work $4/7$ at lead loss $1/4$. Checking every
+feasible profile with denominator below $4$ yields at most $1/2$ and
+incorrectly passes an $8/15$ gate. Both examples use explicit model
+limits; neither claims these are limits for a real vessel. A stiffness
+law, loads, bands, and discretization need engineering validation.
+Yield, fatigue, buckling and ultimate strength are outside the model.
+
+\section{Relation to prior work and checkable claims}
+Circular-ones constraints and graph-based cyclic staffing have long been
+studied \cite{bartholdi}; circuit methods for circular covering matrices
+are also established \cite{bianchi}. The previous single-ring
+formalization uses winding and the convex compliance argument to give a
+finite candidate set \cite{cyclicgauge}. The present geometry concerns
+between-course links. A generic sparse $0$--$1$ determinant bound, such
+as \cite{araujo}, does not by itself classify the attainable maxima.
+Rational regularity studies when all nonsingular submatrices have
+inverses on a prescribed grid \cite{appa}; it addresses the denominator
+question from a different direction. The link elimination is a special
+case of elimination on two-variable rows \cite{hochbaum}, and the digit
+recurrence resembles alternating Cantor expansions \cite{serbenyuk}.
+The contribution here is the exact extremum spectrum for an entire
+family of band records, including the width-one reverse inclusion and
+sharp loss-report resolution. Neither the general vertex argument nor
+the familiar arithmetic of a single bidiagonal system is claimed as new.
+
+The Lean development uses pinned Lean 4.36 and Std only. See
+\texttt{entrance\_spectrum} for the classification and
+\texttt{entranceMaximum\_realize} for the width-one witnesses.
+The spacing and report claims are
+\texttt{entrance\_resolution} and \texttt{entrance\_reports}.
+The general finite score certificate is
+\texttt{grid\_audit\_iff}. The proof treats rational profiles, caps and
+scores; the geometric argument in the text also gives the real-valued
+maximum classification, since eliminating a full-rank active system
+with integer data yields rational vertices. An exact-arithmetic replay
+checks the explicit compliance examples independently. Plans with no
+feasible profile have no entrance maximum; a threshold-only check must
+not treat an inconsistent record as an engineering pass.
+
+\begin{thebibliography}{9}
+\bibitem{bartholdi} J. J. Bartholdi III, J. B. Orlin, and H. D. Ratliff.
+Cyclic scheduling via integer programs with circular ones.
+\emph{Operations Research} 28 (1980), 1074--1085.
+\href{https://doi.org/10.1287/opre.28.5.1074}{doi:10.1287/opre.28.5.1074}.
+\bibitem{bianchi} S. Bianchi, G. Nasini, P. Tolomei, and L. M. Torres.
+Circuits and circulant minors.
+\href{https://arxiv.org/abs/1902.03115}{arXiv:1902.03115}.
+\bibitem{cyclicgauge} J. Baldie and OpenAI. Winding-selected corrosion
+profiles for exact elastic compliance audits. \emph{LeanProofs}, 2026.
+\href{https://github.com/jonbaldie/lean-proofs/tree/d839a46/LeanProofs/Research/CyclicGauge}{Repository and paper}.
+\bibitem{araujo} I. Araujo, J. Balogh, and Y. Wang.
+Maximum determinant and permanent of sparse $0$--$1$ matrices.
+\href{https://arxiv.org/abs/2011.01892}{arXiv:2011.01892}.
+\bibitem{appa} G. Appa and B. Kotnyek. Rational and integral $k$-regular
+matrices. \emph{Discrete Mathematics} 275 (2004), 1--15.
+\href{https://doi.org/10.1016/S0012-365X(03)00095-5}{doi:10.1016/S0012-365X(03)00095-5}.
+\bibitem{hochbaum} D. S. Hochbaum and J. Naor. Simple and fast algorithms
+for linear and integer programs with two variables per inequality.
+\emph{SIAM Journal on Computing} 23 (1994), 1179--1192.
+\href{https://doi.org/10.1137/S0097539793251876}{doi:10.1137/S0097539793251876}.
+\bibitem{serbenyuk} S. Serbenyuk. Representation of real numbers by the
+alternating Cantor series. \emph{Integers} 17 (2017), A15.
+\href{https://math.colgate.edu/~integers/r15/r15.pdf}{Article}.
+\end{thebibliography}
+\end{document}
