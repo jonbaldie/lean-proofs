@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
 \usetikzlibrary{arrows.meta}
 \definecolor{ink}{HTML}{163749}\definecolor{accent}{HTML}{007A70}
-\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=ink,pdftitle={One order for two walls: shortest signed firings in integer boxes}}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=ink,pdftitle={One order for two walls: shortest signed firings in integer boxes},pdfauthor={github.com/jonbaldie/lean-proofs}}
 \newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\Z}{\mathbb Z}\newcommand{\A}{\mathbf 1_A}\newcommand{\mass}{\lVert c\rVert_1}
 \newcommand{\paperhead}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
@@ -13,10 +13,10 @@
 \begin{center}
 {\Large\bfseries One order for two walls}\par\smallskip
 {\large Shortest signed firings in integer boxes}\par\medskip
-{\small Triple Move Reachability $\cdot$ Research release candidate}
+{\small \href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
 \end{center}
 \begin{abstract}
-A signed firing at a vertex transfers one unit to each neighbor, or undoes that transfer. Given independent lower and upper bounds on every entry, when can one always retain the unrestricted shortest distance? On a grounded graph, with endpoint margins at least degree minus one at active vertices and half the number of active neighbors rounded down at passive vertices, a single test pair decides the question. Its shortest paths give precisely the vertex orders that resolve simultaneous rounding events for \emph{every} signed script. Recognition reduces to classical $st$-numbering. On a path, the result gives a geodesic of adjacent triple moves with one unit of slack at each interior entry and none at the ends. Lean checks the graph equivalence in both directions, the single-pair test, the path theorem, and its interior sharpness. The reduction to classical numbering and the reference implementation are separate from the formal proof.
+A signed firing at a vertex transfers one unit to each neighbor, or undoes that transfer. Given independent lower and upper bounds on every entry, when can one always retain the unrestricted shortest distance? On a grounded graph, with endpoint margins at least degree minus one at active vertices and half the number of active neighbors rounded down at passive vertices, a single test pair decides the question. Its shortest paths inside the test box give precisely the vertex orders that resolve simultaneous rounding events for \emph{every} signed script. Recognition reduces to classical $st$-numbering. On a path, the result gives a geodesic of adjacent triple moves with one unit of slack at each interior entry and none at the ends. Lean checks the graph equivalence in both directions, the single-pair test, the path theorem, and its interior sharpness. The reduction to classical numbering and the reference implementation are separate from the formal proof.
 \end{abstract}
 \section{States live in a different space from moves}
 A move can look short in one coordinate system and large in another. Firing the middle of $(0,0,0)$ gives $(1,-2,1)$: one unit step in the firing count, but a change of two in the middle entry. With sufficient lower padding alone one can join two states by following positive firings from each to a common state, reversing the second leg. An upper bound can make this very route illegal. We ask about bounds on the \emph{current state}, not on how many times a site may fire.

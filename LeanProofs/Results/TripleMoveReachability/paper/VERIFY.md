@@ -1,11 +1,11 @@
-# Exact release candidate: One order for two walls
+# Verification: One order for two walls
 
 | File | SHA-256 |
 |---|---|
-| [`box-geodesics.tex`](box-geodesics.tex) | `1f8a29e9ba006bb487856364c6c1411fddd99dc36e77e5c99f67a72f77379ea1` |
-| [`box-geodesics.pdf`](box-geodesics.pdf) | `557765def5da09614745cb70dccafea7367d91dd64a016f4219c172ee072c278` |
+| [`box-geodesics.tex`](box-geodesics.tex) | `829abbeec99cd3836482f7dd4a5a93e465db756b38f75ed05c62142c4bb07335` |
+| [`box-geodesics.pdf`](box-geodesics.pdf) | `73ebe0b585b0f41f80078e0d07cbfbc536c98278b6559dfcbc65c456d6d6ee09` |
 
-The PDF is eight pages (90,990 bytes). The diagrams on pages 4 and 5 show an actual tie prefix that breaks the upper wall and a cut vertex repaired by changing one margin.
+The PDF is eight pages (91,057 bytes). The diagrams on pages 4 and 5 show an actual tie prefix that breaks the upper wall and a cut vertex repaired by changing one margin.
 
 From the repository root:
 
