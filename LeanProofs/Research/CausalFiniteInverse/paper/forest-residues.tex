@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\D}{\mathop{\mathrm D}}
+\title{Forest-supported remainders for uniform-capacity network loading}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{hidelinks,pdftitle={Forest-supported remainders for uniform-capacity network loading},
+  pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose an integer shipment on an undirected edge costs one unit per capacity module opened. A module has the same positive integer capacity $q$ on every edge. The objective is a staircase in the net shipment, so ordinary min-cost flow does not solve the problem directly. We show that every feasible shipment can be changed, without increasing any edge's module count, so that the edges with nonzero remainder modulo $q$ form a forest. Each spanning forest then determines one candidate remainder vector. After fixing it, two charged arcs and at most one free reverse unit per edge give an exact ordinary min-cost flow problem. A graph of cycle rank $\beta$ needs at most $\binom{m}{\beta}$ such problems, with no iteration over the numerical capacity or demand. We also give a sharp $3/2$ bound for the cost of discarding a cycle on a unicyclic graph. Lean verifies the forest normalization and the fixed-remainder cost reduction, including their composition with a finite second-difference inverse.
+\end{abstract}
+
+\section{Problem and result}
+Choose an orientation of each edge of a finite undirected graph $G=(V,E)$. Parallel edges and loops are allowed. Write $m=|E|$, let $c$ be the number of components (including isolated vertices), and let $\beta=m-|V|+c$. The signed net flow is $f\in\Z^E$ and $\D f\in\Z^V$ is its incoming-minus-outgoing balance. Given a prescribed $x\in\Z^V$ and an integer $q>0$, minimize
+\begin{equation}\label{eq:cost}
+  \cost_q(f)=\sum_{e\in E}\left\lceil |f_e|/q\right\rceil,
+  \qquad \D f=x.
+\end{equation}
+An event transfers an integer amount of magnitude at most $q$ along one edge in either direction. Only final balances matter. There are no intermediate stock constraints. The triangle inequality forces at least $\lceil|f_e|/q\rceil$ events on edge $e$, even if events cancel. Full events and one remainder event attain that bound. Thus a solution can be returned as a vector of signed flows and module counts, rather than as a list that may be exponentially long in the bit size of the input.
+
+\begin{theorem}[Capacity-independent branching]\label{thm:main}
+If a component sum of $x$ is nonzero, \eqref{eq:cost} is infeasible. Otherwise its exact integral optimum and an optimal signed flow can be computed using at most
+\[
+  \min\{q^\beta,\ \text{number of spanning forests of }G\}
+    \ \le\ \min\{q^\beta,\binom{m}{\beta}\}
+\]
+ordinary integral min-cost flow instances of at most $|V|$ vertices and $3m$ arcs, plus polynomial work per candidate. Spanning forests mean one spanning tree in each connected component. In particular, for each fixed $\beta$, the running time is polynomial in the binary input size. The forest branch never enumerates the integers below $q$.
+\end{theorem}
+
+Here the decisive restriction is on the \emph{remainders}, not on the edges carrying flow. Even on a single cycle, requiring one edge to carry zero can lose optimality. Section~\ref{sec:cycle} quantifies that loss.
+
+\section{Why only forests of remainders matter}
+\begin{lemma}[Normalization in the original capacity box]\label{lem:push}
+For any $f\in\Z^E$ and positive integer caps $q_e$, there is an integer $g$ with $\D g=\D f$ and $\lceil|g_e|/q_e\rceil\le\lceil|f_e|/q_e\rceil$ for every edge. The edges on which $q_e$ does not divide $g_e$ are acyclic.
+\end{lemma}
+\begin{proof}
+Set $L_e=q_e\lceil |f_e|/q_e\rceil$ and work inside the fixed box $[-L_e,L_e]$ on every edge. Start at $f$. If the edges carrying nonmultiples contain a cycle, orient that cycle and take its signed circulation $d$, with entries $+1$ or $-1$ on the cycle and zero elsewhere. A loop by itself has a one-edge circulation. Push in direction $d$ by the smallest distance to the corresponding box wall over the cycle edges. Every such distance is a positive integer because both walls are multiples of the cap. The push preserves the balance and the box. It changes no edge previously at a multiple and makes at least one more edge a multiple, so at most $m$ pushes suffice. Membership in the original box gives the asserted edgewise cost bounds.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.54cm,>=Latex]
+\foreach \y/\f/\g/\lab in {2/2/5/$e_1$,1/3/6/$e_2$,0/1/4/$e_3$}{
+  \node[left] at (-3,\y) {\lab};
+  \draw[gray] (-2.6,\y)--(2.6,\y);
+  \draw (-2.5,\y-.15)--(-2.5,\y+.15);
+  \draw (2.5,\y-.15)--(2.5,\y+.15);
+  \fill[blue] ({\f*.416667},\y) circle (2pt);
+  \draw[->,very thick,blue] ({\f*.416667},\y)--({\g*.416667},\y);
+}
+\node[below] at (-2.5,-.23) {$-6$};
+\node[below] at (2.5,-.23) {$6$};
+\node[above] at (0,2.4) {Push by $3$ on the oriented cycle};
+\node[right] at (2.6,1) {$e_2$ hits its wall};
+\end{tikzpicture}
+\caption{With $q=6$ and three edges oriented around a cycle, add the same integer to flows $(2,3,1)$. The first wall hit is on $e_2$. The balance is unchanged, each edge still costs one module, and the nonzero remainders now lie on a path.}
+\label{fig:push}
+\end{figure}
+
+Now return to the common cap $q$. The component-sum condition is necessary by cancellation and sufficient by routing on a spanning forest: remove a leaf, place its outstanding balance on its only forest edge with the required sign, and update its neighbor. The last vertex has zero outstanding balance. The same calculation works in the additive group $\Z/q\Z$. In particular, for every spanning forest $T$ there is exactly one vector $\rho^T\in\{0,\ldots,q-1\}^E$ such that
+\begin{equation}\label{eq:resid}
+  \D\rho^T\equiv x\pmod q,\qquad \rho^T_e=0\quad(e\notin T).
+\end{equation}
+For uniqueness, the difference of two solutions has zero balance modulo $q$; at a forest leaf, its only incident forest edge must carry zero modulo $q$. Repeat until the forest is exhausted. The proof works for composite $q$ and for $q=1$; it uses no field structure.
+
+A normalized flow from Lemma~\ref{lem:push} has its nonzero remainders on a forest. Extend this forest to a spanning forest $T$ by adding edges between its components. The flow's remainder vector must be $\rho^T$ by \eqref{eq:resid}. Conversely, any feasible lift of a candidate is a feasible flow for \eqref{eq:cost}. Thus taking the best lift over the forest candidates loses nothing. A spanning forest omits exactly $\beta$ edges, so there are at most $\binom{m}{\beta}$ candidates. To enumerate just the forests, process edges in a fixed order, branching on inclusion or exclusion. Prune a branch if its required edges contain a cycle or its allowed edges no longer connect some original component. These two tests are sufficient: a required forest extends greedily in any allowed graph with the original components. Thus each surviving search node has a solution descendant, and the traversal takes polynomial time per output, including the initial and final steps.
+
+Alternatively, fix one spanning forest and assign arbitrary remainders to its $\beta$ chords; the same leaf calculation with the chord contributions subtracted determines the remaining remainders. That option covers \emph{all} flows and gives the $q^\beta$ branch count. To choose the smaller branch count without knowing the number of forests, enumerate forests without solving any flow problems until enumeration ends or produces $q^\beta+1$ forests, whichever comes first. Then run the smaller search. The preliminary traversal is polynomial work per candidate of the smaller search.
+
+\section{An ordinary flow problem for each candidate}
+For an admissible remainder vector $\rho$, write $f_e=qk_e+\rho_e$ with $k_e\in\Z$, even if $f_e$ is negative. Then $\D k=(x-\D\rho)/q$ and the numerator is divisible by $q$ at every vertex. The price of $k_e$ is
+\begin{equation}\label{eq:price}
+  \left\lceil |qk_e+\rho_e|/q\right\rceil
+  =\begin{cases}
+      |k_e| &\rho_e=0,\\
+      \max(-k_e,k_e+1)&0<\rho_e<q.
+    \end{cases}
+\end{equation}
+Indeed for $k_e\ge0$ the price is $k_e$ plus a unit if $\rho_e\ne0$. For $k_e\le-1$ it is $-k_e$ regardless of the remainder. The sign asymmetry is why replacing the price by $|k_e|+\mathbf{1}_{\rho_e\ne0}$ would be wrong.
+
+Replace each edge by two arcs of unit cost, one per direction. When $\rho_e>0$, also add a zero-cost reverse arc of capacity one and add a constant one to the objective. A net amount $k_e\ge0$ can use $k_e$ charged forward units; negative $k_e$ uses the free reverse unit if present, then charged reverse units. Opposite paid units can only increase cost. Equivalently, for paid amounts $p,a\ge0$ and free amount $0\le z\le\delta_e:=\mathbf{1}_{\rho_e\ne0}$, the net is $p-a-z$. Then $p+a+\delta_e\ge\max(-k_e,k_e+\delta_e)$ and the allocations just given attain equality. This is precisely \eqref{eq:price}. The network balances couple the edge choices only through $k$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Latex]
+  \node[draw,circle] (a) at (0,0) {$u$};
+  \node[draw,circle] (b) at (5.2,0) {$v$};
+  \draw[->] (a) to[bend left=38] node[above] {cost $1$ per unit} (b);
+  \draw[->] (b) to[bend left=25] node[below] {cost $1$ per unit} (a);
+  \draw[->,thick,blue] (b) -- node[above] {free reverse capacity $1$} (a);
+\end{tikzpicture}
+\caption{Quotient network for a nonzero remainder. Add one unit to the objective before charging for the arcs. The free arc makes $k=-1$ cost the same as $k=0$. For zero remainder, omit both the free arc and the constant.}
+\label{fig:arcs}
+\end{figure}
+
+Set $U$ to the sum of positive quotient balances. Finite capacity $U$ suffices on the paid arcs: remove directed cycles from a minimum-cost nonnegative arc flow, which cannot increase cost, and decompose what remains into supply-to-demand paths of total amount $U$. This also covers $U=0$, when the zero arc flow attains the minimum. All balances, bounds, and costs have polynomial bit size. The integral min-cost flow algorithm can be chosen strongly polynomial \cite{orlin}; the leaf calculations and reconstruction use integer arithmetic with polynomial bit size. This proves Theorem~\ref{thm:main}. On a forest one can skip the quotient solve and use the unique signed flow. More generally the bound is polynomial for fixed rank, not a claim of fixed-parameter tractability in rank alone.
+
+\section{Why deleting a cycle can cost more}\label{sec:cycle}
+On a single cycle, take a coherent orientation and cap $5$. List the flows as $(-5,-5,-2,2,5,5)$ around the cycle. The balances in cyclic order are $(10,0,-3,-4,-3,0)$. All flows with these balances differ by adding a common integer $t$. At $t=0$, the cost is six. If no edge is zero, at least six modules are needed. The only shifts giving a zero edge are $t\in\{-5,-2,2,5\}$; direct substitution gives cost seven at all four. Thus six is optimal, and any solution restricted to a spanning forest requires seven.
+
+\begin{proposition}[Sharp cycle deletion bound]\label{prop:cycle}
+On a connected unicyclic graph with feasible balances, the best flow with forest support costs at most $3/2$ times the unrestricted optimum. For every integer $s\ge 2$ there is a cycle instance with optimum $2s$ and best forest-supported cost $3s-1$.
+\end{proposition}
+\begin{proof}
+Bridges carry fixed flows and can be omitted from the comparison. On the coherently oriented cycle, choose optimal edge flows. If some edge is zero there is nothing to show. If all flows have the same sign, shift by the negative of the smallest-magnitude flow; no magnitude increases and at least one becomes zero.
+
+Otherwise let $a,b$ be the numbers of positive and negative flows, and $u,v$ the smallest module counts among the positive and negative flows, respectively. Shift to zero a positive flow of cost $u$. Positive magnitudes cannot increase if it is chosen to have the smallest positive magnitude, and the price of each negative edge rises by at most $u$ by subadditivity of $\lceil |\cdot|/q\rceil$. This adds at most $bu-u$ to the optimum. Shifting to zero the negative flow of smallest magnitude adds at most $av-v$. If $C$ is the cycle cost of the optimum, then $C\ge au+bv$ and
+\[
+    \min(bu,av)\le \sqrt{(au)(bv)}\le (au+bv)/2\le C/2.
+\]
+In fact, the two shifts guarantee an increase of at most $C/2-1$ in the mixed-sign case. Adding back the fixed bridge contribution proves the bound.
+
+For the family take $q\ge 2s$ and specify the target balances as the divergence of a cycle flow whose entries are the $s$ distinct values $-q,-q+1,\ldots,-q+s-1$ and the $s$ distinct values $q-s+1,\ldots,q$, in any order. Its cost is $2s$. A shift to zero any edge leaves $s-1$ nonzero within-group differences of magnitude below $q$, and $s$ cross-group differences of magnitude strictly greater than $q$ and at most $2q$. Its cost is therefore exactly $3s-1$. All other shifts use $2s$ edges and cannot improve on the specified flow. The ratio tends to $3/2$.
+\end{proof}
+
+\section{Second differences, prior work, and checkable scope}
+For the motivating inverse problem put the graph on coordinates $0,\ldots,n-1$, and require the final balance sequence, extended by zero, to have $x_0=x_1=0$ and $x_{k+2}-2x_{k+1}+x_k=r_k$. The recurrence determines $x$ by two prefix sums. For $r$ zero from $n$ onward, $x$ vanishes from $n$ onward exactly when $\sum_{k<n}r_k=\sum_{k<n}kr_k=0$. For instance the six-cycle above can occupy coordinates $2$ through $7$ with $r=(10,-20,7,2,2,2,-3,0)$ and zero tail. The moments vanish, but still do not guarantee a transfer schedule: each component's required net balance must separately sum to zero.
+
+Magnanti, Mirchandani and Vachani \cite[Section 1, constraints (1)--(3)]{magnanti} formulate the uniform-facility network-loading model. Equation~\eqref{eq:cost} is their capacity-installation model in net-balance form for one fungible commodity with unit installation costs. A supersource and supersink with fixed-flow connector arcs give the usual single-source/single-sink representation of a net-balance problem. These arcs are bookkeeping, not modular edges. Cancelling opposite flow on a modular edge preserves balances and cannot increase installed capacity. The cited article studies convex hulls for one arc and three nodes, not the forest-indexed reduction.
+
+In single-source buy-at-bulk with a concave edge cost, Goel and Post \cite[Section 1]{goelpost} restrict the optimum to a tree of actual flows. The staircase at $q>1$ is not discretely concave: its marginal increments at $q$ and $q+1$ are respectively zero and one. Proposition~\ref{prop:cycle} quantifies the difference for one cycle, with arbitrary net balances. The box push itself is the usual cycle cancellation for bounded network flows. The contribution here is using the lattice of walls to index a capacity-independent list of quotient-flow problems and separating that construction from restriction to trees of actual flows. The vanishing-moment mechanism is also classical; for a related use of repeated factors in finite masks see Daubechies \cite[Section 4.B and p.~984]{daubechies}. Neither the base model nor these proof ingredients are claimed as new.
+
+\paragraph{Lean scope.} The Lean 4.36.0 kernel checks the transfer-list aggregation and the second-difference budget interface in \texttt{Transfers.lean}. It checks the capacity-box argument for heterogeneous positive caps in \texttt{Forest.lean}, using absence of a nonzero signed unit circulation as the forest definition. In \texttt{Residues.lean}, \texttt{fixed\_residue\_budget\_iff} establishes the paid/free allocation equivalence, and \texttt{inverse\_forest\_quotient\_budget\_iff} composes it with aggregation, moment obstructions and forest normalization. \texttt{Example.lean} checks the six-cycle costs and the exact transfer-list budget. \texttt{ForestResidue.lean} proves uniqueness of the canonical remainder vector for a supplied leaf-peeling certificate. The identification with ordinary graph forests, existence and computation by leaf stripping, the enumerator and bit complexity in Theorem~\ref{thm:main}, and Proposition~\ref{prop:cycle} are mathematical arguments in this paper, not kernel-checked algorithms or theorems. No min-cost flow solver is implemented in Lean.
+
+{\raggedright
+\begin{thebibliography}{9}
+\bibitem{magnanti} T. L. Magnanti, P. Mirchandani and R. Vachani. The convex hull of two core capacitated network design problems. \emph{Mathematical Programming} 60 (1993), 233--250. \href{https://hdl.handle.net/1721.1/5164}{MIT technical report OR 217-90}; \href{https://doi.org/10.1007/BF01580612}{journal version}.
+\bibitem{orlin} J. B. Orlin. A faster strongly polynomial minimum cost flow algorithm. \emph{Operations Research} 41 (1993), 338--350. \href{https://doi.org/10.1287/opre.41.2.338}{DOI}; \href{https://archive.org/details/DTIC_ADA457044}{technical report}.
+\bibitem{goelpost} A. Goel and I. Post. An oblivious $O(1)$-approximation for single source buy-at-bulk. \href{https://arxiv.org/abs/0908.3740}{arXiv:0908.3740}.
+\bibitem{daubechies} I. Daubechies. Orthonormal bases of compactly supported wavelets. \emph{Communications on Pure and Applied Mathematics} 41 (1988), 909--996. \href{https://sites.math.duke.edu/~ingrid/publications/cpam41-1988.pdf}{Author PDF}.
+\end{thebibliography}
+}
+\end{document}

@@ -13,6 +13,8 @@ import LeanProofs.Results.SkipStepRamp.Proof
 import LeanProofs.Research.BoundedRunCompression.CycleExample
 import LeanProofs.Research.ButterflyRewiring.Proof
 import LeanProofs.Research.CausalFiniteInverse.Schedule
+import LeanProofs.Research.CausalFiniteInverse.Example
+import LeanProofs.Research.CausalFiniteInverse.ForestResidue
 import LeanProofs.Research.CoupledCycleCalibration.Matching
 import LeanProofs.Research.CoupledCycleCalibration.Precision
 import LeanProofs.Research.CyclicGauge.Elastic

@@ -21,3 +21,15 @@ Check the proofs with `lake env lean LeanProofs/Research/CausalFiniteInverse/Pro
 10. The initial values and second differences force every realizing schedule to give the unique inverse. When the residual vanishes from `n` onward, that inverse has the required zero tail exactly when both moments vanish. Thus `schedule_budget_iff` says that a schedule of length at most `B` exists exactly when both moments vanish and `need r caps n ≤ B`.
 
 Build the schedule theorem and its dependencies with `lake build +LeanProofs.Research.CausalFiniteInverse.Schedule`.
+
+## Signed transfers on a graph
+
+An event now moves a signed amount between the endpoints of one edge. Only the final vertex balances matter. With a common cap `q > 0`, every feasible flow can be changed so that the edges carrying nonzero remainders modulo `q` form a forest. This does not require a forest of nonzero flows. A six-cycle needs six events, but needs seven if any edge is unused.
+
+The [paper (PDF)](paper/forest-residues.pdf) and its [LaTeX source](paper/forest-residues.tex) give the exact spanning-forest algorithm, the binary-input complexity bound, and a sharp bound on the cost of deleting a cycle. [Forest.lean](Forest.lean) proves normalization even for different positive caps. [Residues.lean](Residues.lean) proves `inverse_forest_quotient_budget_iff`, which combines both moments, forest-supported remainders and the exact ordinary-flow budget. [Example.lean](Example.lean) proves the six-cycle costs. The graph enumeration, complexity bound, and general cycle-deletion ratio are proved in the paper, not in Lean.
+
+Build the transfer results, worked example, and leaf-peeling uniqueness proof:
+
+```sh
+lake build +LeanProofs.Research.CausalFiniteInverse.Example +LeanProofs.Research.CausalFiniteInverse.ForestResidue
+```
