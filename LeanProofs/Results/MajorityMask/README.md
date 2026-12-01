@@ -8,3 +8,15 @@
 6. Choose a payload with every flag true. Its encoded row has exactly `n` true flags and still returns false in every window. That reaches the upper bound.
 
 [Lean proofs: `bound_of_length`, `encode_quiet`, `encode_injective`, and `all_true_attains`](Proof.lean)
+
+## Error-correcting codes at maximum weight
+
+[Research paper (PDF)](paper/saturated-majority-codes.pdf) · [LaTeX source](paper/saturated-majority-codes.tex)
+
+A quiet row of length `3*n` and weight `n` is determined by two breakpoints. Its Hamming distance from another such row is twice their Lee distance after subtracting an explicit gap correction. [The distance formula](Distances.lean) shows why a planar Lee code need not be a valid binary Hamming code near the diagonal.
+
+For minimum Hamming distance `2*d`, [`maximum_packing`](Packing.lean) proves two-sided finite bounds with leading term `n² / (d² + (d mod 2))` when `d = o(n)`. The lower bound comes from an explicit coloring after removing a strip of width `floor(d/2)`. [`unsafe_strip_iff`](Packing.lean) characterizes exactly which strip widths fail to preserve separation.
+
+[`four_iff`](HighDistance.lean) proves that four codewords exist exactly when `3*d ≤ 2*n`, for positive `d`. If `2*n < 3*d` and `d ≤ n`, the maximum is exactly three.
+
+Verify the Lean modules with `lake build LeanProofs.Results.MajorityMask.HighDistance`.

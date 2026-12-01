@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\hypersetup{hidelinks,pdfauthor={github.com/jonbaldie/lean-proofs}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\ham}{d_{\mathrm H}}
+\newcommand{\lee}{d_{\mathrm L}}
+\newcommand{\words}{\mathcal W}
+\newcommand{\tri}{T}
+\title{Hamming packing of saturated majority-quiet words}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary word is quiet if no consecutive triple contains two ones. A quiet word of length $3n$ contains at most $n$ ones. We study the largest code of words that attain this weight and have minimum Hamming distance at least $2d$. Two breakpoints describe each word. The Hamming distance divided by two is their Lee distance minus an explicit gap correction. We characterize exactly when the gap correction can spoil separation at a prescribed distance. We prove two-sided finite bounds, giving the leading term $n^2/(d^2+(d\bmod 2))$ uniformly when $d=o(n)$. At large distance, there is room for a fourth codeword exactly when $3d\le 2n$. Lean 4 checks the distance identity, the finite bounds, the sharp strip threshold, and the four-word criterion.
+\end{abstract}
+
+\section{Saturation leaves two breakpoints}
+A majority detector outputs one on a window of three bits if at least two bits are one. We read consecutive windows from left to right, without wrapping or imposing endpoint fillers. Let $\words_n$ be the quiet words of length $3n$ and weight $n$. The $n$ disjoint triples show that weight $n$ is maximal. Saturation forces exactly one one per triple, so write a word as a sequence of offsets in $\{0,1,2\}$. An offset $i$ means that the one occupies position $i$ within its triple, with indexing starting at zero. Adjacent ones with offsets $i,j$ are $3+j-i$ apart. Silence is equivalent to $i\le j$ at each boundary. Indeed, for a word of length at least three, any pair of ones within distance two occurs together in some window. The empty word is the sole word at $n=0$.
+
+Every nondecreasing offset sequence therefore has the form
+\[
+        0^a1^{b-a}2^{n-b},\qquad (a,b)\in \tri_n:=\{(a,b)\in\mathbb Z^2:0\le a\le b\le n\}.
+\]
+Write $w_n(a,b)$ for the binary word obtained by replacing each offset with its one-hot triple. This is a bijection, and $|\tri_n|=(n+1)(n+2)/2$. The polynomial size of the saturated layer is in contrast to the $2^n$ quiet words obtained by placing an arbitrary payload bit before two zeros. That padded family does not in general have weight $n$.
+
+\section{The Hamming metric and its boundary correction}
+For $p=(a,b)$, $q=(c,e)$ in $\tri_n$, put $L=\lee(p,q)=|a-c|+|b-e|$. For a real number $x$, put $x_+=\max(x,0)$.
+\begin{proposition}[Exact distance]\label{prop:distance}
+The binary Hamming distance is
+\begin{equation}\label{eq:distance}
+\frac{\ham(w_n(p),w_n(q))}{2}=L-\pos{c-b}-\pos{a-e}.
+\end{equation}
+In particular, the half-distance is at most $L$. It equals $L$ when the breakpoint intervals overlap or meet.
+\end{proposition}
+\begin{proof}
+At triple index $i\in\{0,\ldots,n-1\}$, the offset of $p$ is $\mathbf 1_{i\ge a}+\mathbf 1_{i\ge b}$. The first indicator differs between $p$ and $q$ on the half-open interval between $a$ and $c$. The second differs on the interval between $b$ and $e$. If these intervals intersect, the indicators change in the same direction on the intersection. In fact, opposite directions imply either $a\le c\le e\le b$ or $c\le a\le b\le e$, and the two mismatch intervals are then disjoint. Thus the offsets differ on the union of the two intervals. Their total length, counted with multiplicity, is $L$. The intersection has length $\pos{c-b}+\pos{a-e}$. A change of offset flips two binary coordinates in its triple.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.66cm,font=\small]
+  \fill[orange!19] (3,-0.2) rectangle (5,2.55);
+  \draw[->] (0,0) -- (8,0) node[right] {triple index};
+  \foreach \x/\s in {1/a,3/b,5/c,7/e} {
+    \draw (\x,0.09)--(\x,-0.09) node[below] {$\s$};
+    \draw[densely dotted] (\x,0.13)--(\x,2.45);
+  }
+  \draw[line width=1.2pt,blue!70!black] (1,1.9)--(5,1.9);
+  \draw[line width=1.2pt,teal!70!black] (3,0.9)--(7,0.9);
+  \node[left] at (0.9,1.9) {first};
+  \node[left] at (2.9,0.9) {second};
+  \node at (4,2.91) {count once};
+\end{tikzpicture}
+\caption{The two indicator mismatches for $a<b<c<e$. In the shaded gap $[b,c)$, the offset jumps directly between $0$ and $2$. Hamming distance charges one changed triple there, not two.}
+\label{fig:gap}
+\end{figure}
+
+\begin{proposition}[Sharp safe strip]\label{prop:strip}
+Fix integers $d\ge1$ and $t\ge0$. There are two points in $\tri_n$ of width at least $t$ whose Lee distance is at least $d$ but whose Hamming distance is less than $2d$ if and only if
+\[
+                     t<\lfloor d/2\rfloor\qquad\text{and}\qquad n\ge\lceil d/2\rceil+t.
+\]
+In particular, retaining widths at least $\lfloor d/2\rfloor$ always preserves the required separation. For $n\ge d-1$ this cutoff is optimal.
+\end{proposition}
+\begin{proof}
+A failing pair must have a positive gap. By symmetry, take $b<c$ and write $M=e-a$ for the half-distance. Then $L=2M-(b-a)-(e-c)\le 2M-2t$. Since $d\le L$ and $M<d$, we have $\lceil d/2\rceil+t\le M\le \min(n,d-1)$. For the converse put $z=\lceil d/2\rceil$ and take $p=(0,t)$ and $q=(z,z+t)$. The gap is positive, their widths are $t$, and $L=2z\ge d$. Their half-distance is only $z+t<d$.
+\end{proof}
+
+\section{Finite packing bounds for every distance}
+Let $A(n,d)$ be the maximum cardinality of a subset of $\words_n$ whose distinct words have Hamming distance at least $2d$. The minimum distance condition is vacuous for a singleton. Define
+\[
+   s=\lfloor d/2\rfloor,\qquad m=s+d-1,\qquad
+   K=\lceil d/2\rceil^2+\lfloor d/2\rfloor^2.
+\]
+\begin{theorem}[Uniform finite bounds]\label{thm:bounds}
+For integers $d\ge1$ and $n\ge s$,
+\begin{equation}\label{eq:bounds}
+    (n-s+1)(n-s+2)\ \le\ 2K A(n,d)\ \le\ (n+m+1)(n+m+2).
+\end{equation}
+The upper bound holds also for $n<s$. The lower bound is constructive: at least one of $K$ explicit color classes on the retained triangle has the required size.
+\end{theorem}
+Since $2K=d^2+(d\bmod 2)$, the leading term for fixed $d$ follows at once. In particular, for minimum Hamming distance six, $d=3$ gives $(n)(n+1)\le 10A(n,3)\le(n+4)(n+5)$ for $n\ge1$. The constants can also be taken uniform. For $1\le d\le n$, the lower product is at least $(n-d)^2$, while the upper product is at most $(n+3d)^2$. Consequently,
+\[
+   A(n,d)=\frac{n^2}{d^2+(d\bmod2)}+O(n/d+1),
+\]
+with absolute implied constant. In the regime $d=o(n)$ the relative error is $O(d/n)$. These are consequences of integer inequalities; no limit formalism is needed for the checked theorem.
+
+\subsection{Upper bound by translating a small-diameter set}
+Use $u=a+b$ and $v=b-a$. The image of the integer lattice under this change of coordinates consists of the pairs of equal parity, and
+\begin{equation}\label{eq:rotated}
+               L=\max(|\Delta u|,|\Delta v|).
+\end{equation}
+The square $0\le u,v<d$ contains $K$ integer pairs of equal parity. For each such pair $(u',v')$, form a point in the original coordinates by taking the inverse image of $(u'+2s,v')$. The shift $2s$ preserves parity. Since $2s\ge d-1$, all these points have $0\le a\le b\le s+d-1=m$. Denote their set by $B$. Its Lee diameter is at most $d-1$ by~\eqref{eq:rotated}.
+
+Translate $B$ by each point of a code of size $A(n,d)$. If two translates meet, the difference between their centers is a difference of two members of $B$, so the centers have Lee distance less than $d$. This contradicts Proposition~\ref{prop:distance} and the Hamming separation condition. Every translated point belongs to $\tri_{n+m}$. Counting the disjoint translates proves the upper bound.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.68cm,y=0.68cm,font=\small]
+  \begin{scope}
+    \draw[->] (-0.45,0)--(3.02,0) node[right] {$u'$};
+    \draw[->] (0,-0.45)--(0,3.02) node[above] {$v'$};
+    \draw[dashed] (-0.19,-0.19) rectangle (2.19,2.19);
+    \foreach \x/\y in {0/0,0/2,1/1,2/0,2/2} \fill[blue!70!black] (\x,\y) circle (2.4pt);
+    \foreach \x/\y in {1/0,0/1,1/2,2/1} \draw[gray] (\x,\y) circle (2pt);
+    \node at (1,-0.8) {parity square};
+  \end{scope}
+  \draw[->] (4,1.12)--(6.55,1.12) node[midway,above] {inverse map};
+  \begin{scope}[shift={(8,0)}]
+    \draw[->] (-0.45,0)--(3.55,0) node[right] {$a$};
+    \draw[->] (0,-0.45)--(0,3.55) node[above] {$b$};
+    \draw[gray,dotted] (0,0)--(3.15,3.15);
+    \draw[dashed] (1,1)--(2,2)--(1,3)--(0,2)--cycle;
+    \foreach \x/\y in {1/1,0/2,1/2,2/2,1/3} \fill[blue!70!black] (\x,\y) circle (2.4pt);
+    \node at (1,-0.8) {translated Lee cross};
+  \end{scope}
+\end{tikzpicture}
+\caption{The five-point set $B$ for $d=3$. Filled dots in the square have equal parity. The inverse uses the even shift $u=u'+2$ and $v=v'$. The shift places the whole set inside $\tri_m$.}
+\label{fig:tile}
+\end{figure}
+
+\subsection{Lower bound by an interior coloring}
+Retain points with $v=b-a\ge s$. Subtracting $s$ from $b$ identifies this set with $\tri_{n-s}$. By Proposition~\ref{prop:strip}, it suffices to color so that equal colors at distinct points force Lee distance at least $d$. Use least nonnegative residues in both formulas.
+\begin{itemize}
+\item If $d=2s$, use color $(u\bmod d)s+\lfloor(v\bmod d)/2\rfloor$. The two mixed-radix components have ranges of sizes $d$ and $s$, so there are at most $K=ds$ colors. Equal colors give equal $u$ residues and hence equal parity of the $v$ residues. Equal quotients by two and equal parity give equal $v$ residues. Two such points at Lee distance less than $d$ agree in both coordinates.
+\item If $d$ is odd, use color $((du+v)/2)\bmod K$. The numerator is even because $u$ and $v$ have equal parity. If Lee distance is less than $d$, then $|d\Delta u+\Delta v|\le d(d-1)+(d-1)<2K$. Color equality forces $d\Delta u+\Delta v=0$. Since $|\Delta v|<d$, this forces $\Delta v=\Delta u=0$.
+\end{itemize}
+A largest class has at least $|\tri_{n-s}|/K$ points. This proves the lower bound and specifies a code without searching for a maximum independent set.
+
+\section{An exact threshold at large distance}
+The finite bounds are asymptotically sharp when $d=o(n)$. A different argument is needed when $d$ is comparable to $n$.
+\begin{theorem}[Fourth codeword threshold]\label{thm:threshold}
+For $d\ge1$, a code of at least four words exists if and only if $3d\le2n$. If $2n<3d$ and $d\le n$, then $A(n,d)=3$. If $d>n$, then $A(n,d)=1$.
+\end{theorem}
+\begin{proof}
+If $d>n$, two words cannot differ in $d$ triples. Otherwise suppose $3d>2n$ and set $t=n-d+1$. Then $3t\le n+2$. Partition $\tri_n$ into three regions. First take $a\ge t$, then take $a<t$ and $b+t\le n$, and put all remaining points in the third region (Figure~\ref{fig:zones}). Within the first region all words share at least the first $t$ zero offsets. Within the second, all words share at least the last $t$ offsets equal to two. In the third, $a\le t-1$ and $b\ge n-t+1$. All words there have offset one throughout $[t-1,n-t+1)$, which has length $n-2t+2\ge t$. Thus two words in the same region differ in at most $n-t=d-1$ triples. There is room for at most one codeword in each region. The three constant offset words give equality for all $d\le n$.
+
+For the converse assume $3d\le2n$, and put $z=(2d-n)_+$. Use
+\[
+                 (0,0),\quad (0,d),\quad (d,d),\quad (z,n).
+\]
+The first three are pairwise at half-distance $d$. The fourth is at half-distances $n$, $z+n-d$, and $n-z$ from them in that order. The inequalities $z\le d$, $z\le n-d$, and $z\ge2d-n$ give separation at least $d$ using~\eqref{eq:distance}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.41cm,y=0.41cm,font=\small]
+  \fill[blue!15] (3,3)--(9,9)--(3,9)--cycle;
+  \fill[orange!20] (0,0)--(3,3)--(3,6)--(0,6)--cycle;
+  \fill[teal!20] (0,6) rectangle (3,9);
+  \draw[thick] (0,0)--(9,9)--(0,9)--cycle;
+  \draw[dashed] (3,3)--(3,9);
+  \draw[dashed] (0,6)--(3,6);
+  \draw[->] (0,0)--(9.8,0) node[right] {$a$};
+  \draw[->] (0,0)--(0,10.1) node[above] {$b$};
+  \node at (5.0,7.66) {$0$};
+  \node at (1.5,7.55) {$1$};
+  \node at (1.5,4.17) {$2$};
+  \node[below] at (3,0) {$t$};
+  \node[left] at (0,6) {$n-t$};
+  \node[left] at (0,9) {$n$};
+\end{tikzpicture}
+\caption{The three regions for the upper bound, illustrated with $n=9$ and $d=7$, so $t=3$. The labels $0,1,2$ denote the common offset. Grid points on the vertical cut belong to the $0$ region. Points on the horizontal cut to its left belong to the $2$ region.}
+\label{fig:zones}
+\end{figure}
+
+\section{Worked example}
+At $n=7$ and $d=3$, the odd-distance formula reduces to color $a+2b\pmod 5$. Retain width at least one and take color zero. It gives the six rows in Table~\ref{tab:witness}. Each entry changes to a binary word by the substitution $0\mapsto100$, $1\mapsto010$, $2\mapsto001$. For example, the entries for $(1,2)$ and $(2,4)$ differ in the second, third, and fourth triples (counting from one), giving Hamming distance six. The lower bound of Theorem~\ref{thm:bounds} guarantees at least six words here, but neither the construction nor the theorem claims that six is optimal at $n=7$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{cc@{\qquad}cc}
+\toprule
+Breakpoints & Offsets & Breakpoints & Offsets \\
+\midrule
+$(1,2)$ & \texttt{0122222} & $(3,6)$ & \texttt{0001112} \\
+$(2,4)$ & \texttt{0011222} & $(1,7)$ & \texttt{0111111} \\
+$(0,5)$ & \texttt{1111122} & $(6,7)$ & \texttt{0000001} \\
+\bottomrule
+\end{tabular}
+\caption{The six members of color zero at $n=7$ and $d=3$. The displayed sequences are triple offsets, not binary codewords.}
+\label{tab:witness}
+\end{table}
+
+Without a strip restriction the Lee color alone does not suffice. The points $(0,0)$ and $(1,2)$ also have color zero and Lee distance three, but their Hamming distance is four. Conversely, at $n=6$ and $d=4$, the four-word threshold is attained with breakpoints $(0,0),(0,4),(4,4),(2,6)$. Increasing $d$ to five leaves room for only three words.
+
+\section{Prior work and scope of the verification}
+The local spacing constraint is the standard $(2,\infty)$ run-length constraint with free endpoints. Kova\v{c}evi\'c~\cite[Sections I--II and IV]{kovacevic} studies run-length constrained constant-weight codes for shift errors. His symmetric shift metric is the sum of the absolute differences of indexed one positions. On this saturated layer those differences are the absolute differences of offsets, which sum to $L$. Thus the shift metric agrees with the metric used for the packing comparison, not in general with the Hamming distance divided by two. Equation~\eqref{eq:distance} gives the precise discrepancy on this layer.
+
+The upper bound uses classical Lee anticodes. For odd $d$ the parity square maps to a Lee sphere; for even $d$ it maps to the union of two adjacent spheres of radius $d/2-1$. Golomb and Welch~\cite{golomb} established the classical planar perfect Lee construction, and Horak and AlBdaiwi~\cite[Sections I--II]{horak} give the diameter-perfect extension and the sphere and double-sphere framework. We make no claim of a new planar Lee code or anticode. The results here are the transfer to binary Hamming distance at saturation, the optimal cutoff for this transfer rule, and the exact large-distance threshold. The comparison is specific to these results and does not establish bibliographic priority for all equivalent formulations.
+
+Lean 4.36.0 checks the Boolean-list model in \texttt{Proof.lean} and the breakpoint bijection and metric formula in \texttt{Distances.lean}. In \texttt{LeePacking.lean}, \texttt{lee\_upper} counts disjoint translates and \texttt{color\_separates} checks both parity cases. In \texttt{Packing.lean}, \texttt{maximum\_packing} quantifies over lists of distinct saturated binary words, proves that a maximum is attained, and gives~\eqref{eq:bounds} for that maximum. The independent upper inequality is \texttt{packing\_upper}. The constructive lower bound is \texttt{packing\_lower}. The exact cutoff criterion is \texttt{unsafe\_strip\_iff}. The six-row example is checked by computation in Lean. In \texttt{HighDistance.lean}, \texttt{four\_iff} proves the threshold and \texttt{exact\_three} checks attainment and the bound on the three-word interval. The theorem \texttt{exact\_one} checks the maximum when $d>n$. The uniform asymptotic notation in this text is derived from the checked finite inequalities. The work does not cover cyclic scans, unsaturated weights, or insertion and deletion errors.
+
+\begin{thebibliography}{9}
+\bibitem{golomb} S. W. Golomb and L. R. Welch.
+Perfect codes in the Lee metric and the packing of polyominoes.
+\emph{SIAM Journal on Applied Mathematics}, 18(2):302--317, 1970.
+\href{https://doi.org/10.1137/0118025}{doi:10.1137/0118025}.
+\bibitem{horak} P. Horak and B. F. AlBdaiwi.
+Diameter perfect Lee codes.
+\emph{IEEE Transactions on Information Theory}, 58(8):5490--5499, 2012.
+\href{https://arxiv.org/abs/1109.3475}{arXiv:1109.3475}.
+\bibitem{kovacevic} M. Kova\v{c}evi\'c.
+Runlength-limited sequences and shift-correcting codes: Asymptotic analysis.
+\emph{IEEE Transactions on Information Theory}, 65(8):4804--4814, 2019.
+\href{https://arxiv.org/abs/1803.06117}{arXiv:1803.06117}.
+\end{thebibliography}
+\end{document}
