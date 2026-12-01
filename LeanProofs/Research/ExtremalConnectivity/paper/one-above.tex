@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\src}[2]{\href{https://github.com/jonbaldie/lean-proofs/blob/main/LeanProofs/Research/ExtremalConnectivity/#1.lean}{\texttt{#2}}}
+\newcommand{\Z}{\mathbb Z}
+\definecolor{inkblue}{RGB}{24,82,123}
+\definecolor{inkorange}{RGB}{157,68,26}
+\tikzset{vertex/.style={circle,draw,minimum size=6.3mm,inner sep=0pt,fill=white},
+  omitted/.style={inkorange,densely dashed,thick}, residue/.style={draw=black!28,
+  minimum width=6.8mm,minimum height=5.8mm,inner sep=0pt,fill=white}}
+\title{The minimum size of a graph one vertex above\texorpdfstring{\\}{} the connectivity boundary}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\date{}
+\hypersetup{pdftitle={The minimum size of a graph one vertex above the connectivity boundary},
+  pdfauthor={github.com/jonbaldie/lean-proofs}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $f(n,a,k)$ be the least number of edges in an $n$-vertex simple graph with independence number $a$ and vertex connectivity at least $k$. The minimum-degree bound can be strict at $n=k+a$. We show that it is sharp at $n=k+a+1$ for $k\ge3$ and $2\le a\le k+1$. The contribution is the range $3\le a\le k$, with the same construction also covering the known cases $a=2$ and $a=k+1$. The construction joins an independent set to a cyclic addition graph, omitting one edge per independent vertex. The omitted edges correct the degrees, and a bound on cross sums in a cyclic interval controls vertex cuts. Lean~4 checks the minimum and the construction's attainment, exact degree sequence, and connectivity.
+\end{abstract}
+
+\section{The first order with room to omit an edge}
+
+A graph with vertex connectivity at least $k$ survives the deletion of any set of fewer than $k$ vertices. Each vertex needs at least $k$ neighbors. Requiring a largest independent set of size $a$ constrains where those neighbors can lie. At order $k+a$, each vertex of such a set has exactly $k$ possible neighbors, so all edges between the set and its complement are forced. Das and Gupta show that the forced edges can make the minimum strictly larger than $\lceil kn/2\rceil$ \cite[Theorem~3.1]{dasgupta}.
+
+At order $k+a+1$, every vertex of the independent set has one more possible neighbor than it needs. For $k\ge3$ and $2\le a\le k+1$, one omission per vertex gives a graph attaining the degree bound. The choice of omitted edges also has to preserve the independence number and keep the graph connected after vertex deletions.
+
+For a finite simple undirected graph $G$, write $\alpha(G)$ for its independence number and $\kappa(G)$ for its vertex connectivity. Here $\kappa(G)\ge k$ means $|V(G)|>k$ and every deletion of fewer than $k$ vertices leaves a connected induced graph. Define
+\[
+ f(n,a,k)=\min\{\,|E(G)|:|V(G)|=n,\ \alpha(G)=a,\ \kappa(G)\ge k\,\}
+\]
+when the class is nonempty.
+
+\begin{theorem}\label{thm:minimum}
+For every pair of integers $k\ge3$ and $2\le a\le k+1$, set $n=k+a+1$. Then
+\[
+                  f(n,a,k)=\left\lceil\frac{kn}{2}\right\rceil .
+\]
+The graph defined in Section~\ref{sec:construction} attains this value with $\kappa(G)=k$. Every vertex has degree $k$, except when $k$ and $a$ are both odd. In that case just one vertex, the residue $(k+a)/2$ in the remainder, has degree $k+1$.
+\end{theorem}
+
+The construction covers the interior range $3\le a\le k$. The endpoints $a=2$ and $a=k+1$ give, respectively, the value attained by a cycle complement and the value at $n=2a$ already established by Bougard and Joret. Section~\ref{sec:prior} gives the comparison and its limits.
+
+To see the lower bound, suppose $G$ is $k$-connected and a vertex $v$ has degree less than $k$. Deleting its neighbors leaves both $v$ and at least one other vertex, since $n>k$. This deletion disconnects $G$, a contradiction. Thus $2|E(G)|=\sum_v \deg(v)\ge kn$. Attainment is the content of the construction.
+
+\section{The cyclic construction}\label{sec:construction}
+
+Put $L=k+1$ and write $[z]_L$ for the representative of $z$ in $\{0,\ldots,L-1\}$. Take a disjoint union of vertex sets
+\[
+ S=\{s_0,\ldots,s_{a-1}\},\qquad R=\Z/L\Z.
+\]
+Place no edges inside $S$. On $R$, join distinct $x,y$ when $[x+y]_L\ge a$. The interval $I_a=\{0,\ldots,a-1\}$ consists of sums that give nonedges. To attach $S$ to $R$, join $s_i$ to every residue except $p(i)$, where
+\begin{equation}\label{eq:omission}
+ b=\left\lceil\frac a2\right\rceil,\qquad c=\left\lceil\frac L2\right\rceil,\qquad
+ p(i)=
+ \begin{cases}
+ i & 0\le i<b,\\
+ c+i-b & b\le i<a.
+ \end{cases}
+\end{equation}
+The image consists of the disjoint integer intervals $[0,b)$ and $[c,c+\lfloor a/2\rfloor)$. They lie in $[0,L)$ because $a\le L$. In particular, each residue is omitted at most once.
+
+In the complement $\overline G$, the vertices in $S$ form a clique, the edges from $S$ to $R$ form a matching, and two distinct residues are adjacent exactly when their sum lies in $I_a$. The proof shows that $\overline G$ has clique number $a$ and is $a$-regular except for one vertex of degree $a-1$ when $k$ and $a$ are both odd. Every complete bipartite subgraph $K_{s,t}$ with $s,t\ge1$ satisfies $s+t\le a+1$. Its sides have no edges between them in $G$, so this last condition is the vertex-cut bound in complementary form.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+ \node[anchor=west] at (-.3,1.75) {Edges in the remainder};
+ \foreach \v [count=\j from 0] in {4,0,3,1,2}
+   \node[vertex] (p\j) at (.79*\j,.55) {$\v$};
+ \draw[thick] (p0)--(p1)--(p2)--(p3)--(p4);
+ \node[anchor=west] at (4.2,1.75) {Edges between the two parts};
+ \foreach \r in {0,...,4} \node at (5+.66*\r,1.12) {$\r$};
+ \foreach \i/\miss in {0/0,1/1,2/3} {
+   \node at (4.48,.64-.42*\i) {$s_{\i}$};
+   \foreach \r in {0,...,4} {
+     \ifnum\r=\miss
+       \node[text=inkorange] at (5+.66*\r,.64-.42*\i) {$\times$};
+     \else
+       \node[text=inkblue] at (5+.66*\r,.64-.42*\i) {$\bullet$};
+     \fi
+   }
+ }
+ \draw[black!30] (4.75,.93)--(7.87,.93) (4.74,.05)--(4.74,1.28);
+\end{tikzpicture}
+\caption{The $(k,a)=(4,3)$ construction. The path shows all edges inside $R$. Each dot in the array is an edge, and each cross is the omitted edge in that row. The vertices $s_0,s_1,s_2$ are independent.}
+\label{fig:example}
+\end{figure}
+
+For $(k,a)=(4,3)$, the remainder is the path $4,0,3,1,2$ and $p$ omits $0,1,3$ in that order (Figure~\ref{fig:example}). Those three residues have two path neighbors and gain two neighbors in $S$. The path endpoints gain three neighbors each. All eight vertices have degree four, and the edge count is $4+3\cdot4=16$. The largest independent set on the path has size three. Any independent set meeting both parts has size at most two, since each $s_i$ omits a different residue. The cut argument below proves that these sixteen edges suffice for $4$-connectivity. It covers, in particular, deleting all three vertices of $S$, which leaves the displayed path.
+
+\section{Degrees and independent sets}\label{sec:degrees}
+
+For a fixed residue $x$, exactly $a$ choices of $y$ have $[x+y]_L\in I_a$. Define $D=\{x:[2x]_L<a\}$. When $x\in D$, those $a$ choices already exclude $x$ from its own neighbor set. When $x\notin D$, we also discard $y=x$ to avoid a loop. Consequently,
+\begin{equation}\label{eq:degree}
+ \deg_R(x)=L-a-1+\mathbf{1}_{D}(x),
+ \qquad
+ \deg_G(x)=k+\mathbf{1}_{D}(x)-\mathbf{1}_{p([0,a))}(x).
+\end{equation}
+This identifies which residues need to lose a cross edge. The construction chooses the omission image from $D$.
+
+For $2x<L$, the inequality $[2x]_L<a$ selects exactly $[0,b)$. For $2x\ge L$, write $x=c+j$ with $j\ge0$. The condition becomes $2j+(2c-L)<a$. If $L$ is odd, it selects $\lfloor a/2\rfloor$ consecutive residues from $c$. If $L$ is even, it selects $\lceil a/2\rceil$ such residues. Thus $D$ is precisely the omission image except when $L$ is even and $a$ is odd, when it also contains $c+\lfloor a/2\rfloor$. This residue equals $(k+a)/2$ in that case. Each $s_i$ has degree $L-1=k$. The resulting degree sum is $kn$ when $kn$ is even and $kn+1$ when it is odd, since $kn$ is odd exactly when $k$ and $a$ are both odd. For instance, $(k,a)=(5,3)$ gives $D=\{0,1,3,4\}$ and omission image $\{0,1,3\}$. Residue $4$ has degree six, and the eight other vertices have degree five, giving $23$ edges.
+
+To bound independence in $R$, suppose $T\subseteq R$ is independent and $|T|>a$. For each $x\in T$ we must have $T\setminus\{x\}\subseteq I_a-x$, a set of size $a$. The sizes force equality. In particular the reflections $x\mapsto -x$ and $x\mapsto 1-x$ send every $x\in T$ into $T\setminus\{x\}$, since $0,1\in I_a$. Their composition sends $x$ to $x+1$. Its iterates visit all residues, so $0\in T$. But the first reflection fixes $0$, contrary to its image belonging to $T\setminus\{0\}$. Hence every independent set within $R$ has size at most $a$.
+
+An independent set meeting both $S$ and $R$ can contain only the omitted residue of any $s_i$ that it contains. Two distinct $s_i$ have distinct omissions, so a mixed set has one vertex in each part. Since $a\ge2$ and $S$ itself is independent of size $a$, we have $\alpha(G)=a$.
+
+\section{Vertex cuts}\label{sec:cuts}
+
+For a graph of order $n>k$, the deletion condition is equivalent to the following inequality for every pair of disjoint nonempty vertex sets $A,B$ with no edge between them:
+\begin{equation}\label{eq:cut}
+                              |A|+|B|\le n-k.
+\end{equation}
+Indeed, $A\cup B$ induces a disconnected graph. Conversely, if a deletion disconnects the survivors, take one surviving component as $A$ and the remaining survivors as $B$. For the graph here, $n-k=a+1$.
+
+\begin{lemma}[Cross sums in an interval]\label{lem:interval}
+Let $1\le a<L$. For any nonempty subsets $A,B\subseteq\Z/L\Z$, if $A+B\subseteq I_a$, then $|A|+|B|\le a+1$.
+\end{lemma}
+
+\begin{proof}
+Start with $A_a=A$. Suppose $A_j+B\subseteq I_j$ and $j<L-1$. Then $A_j$ is proper, since its sum with any one element of $B$ would otherwise fill the group. As a nonempty proper set, $A_j$ contains some $x$ with $x+1\notin A_j$. Adjoin $x+1$ to obtain $A_{j+1}$. Every new sum is one more than a residue in $I_j$, so it lies in $I_{j+1}$. Repeat until $j=L-1$, as in Figure~\ref{fig:interval}. The terminal sumset $A_{L-1}+B$ omits $L-1$, so $A_{L-1}$ is disjoint from $(L-1)-B$. Reflection preserves cardinality. Thus
+\[
+ |A|+(L-1-a)+|B| = |A_{L-1}|+|(L-1)-B|\le L.
+\]
+Subtracting the number of adjunctions proves the bound.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+ \foreach \j/\y in {3/3,4/2,5/1,6/0} {
+   \node[anchor=west] at (0,.77*\y) {$A_\j+B\subseteq I_\j$};
+   \foreach \x in {0,...,6} \node[residue] at (3.12+.69*\x,.77*\y) {$\x$};
+   \foreach \x in {2,...,\j}
+     \node[residue,draw=inkblue,fill=inkblue!13] at (3.12+.69*\x,.77*\y) {$\x$};
+ }
+ \node[anchor=west] at (0,3.22) {Fixed set $B$};
+ \foreach \x in {0,...,6} \node[residue] at (3.12+.69*\x,3.22) {$\x$};
+ \foreach \x in {5,6}
+    \node[residue,draw=inkorange,fill=inkorange!10] at (3.12+.69*\x,3.22) {$\x$};
+ \foreach \x in {0,1}
+    \node[residue,draw=inkorange,densely dashed,fill=inkorange!10] at (3.12+.69*\x,0) {$\x$};
+ \draw[-{Stealth[length=2mm]},inkblue,thick] (5.38,2.09)--(5.69,1.77);
+ \node[anchor=west,text=inkblue] at (0,-.65) {$A_j$ (solid blue)};
+ \node[anchor=west,text=inkorange] at (3.65,-.65) {$6-B$ (dashed orange)};
+\end{tikzpicture}
+\caption{Interval enlargement modulo $7$ with $A_3=\{2,3\}$ and fixed $B=\{5,6\}$, shown in the top row. The arrow marks the first adjunction, from $3$ to its successor $4$. The terminal row shows $A_6=\{2,3,4,5,6\}$ disjoint from the reflected set $6-B=\{0,1\}$. The original sets attain $|A_3|+|B|=4$.}
+\label{fig:interval}
+\end{figure}
+
+We now prove \eqref{eq:cut}. If either side is a singleton, its vertex has at least $k$ neighbors outside $A\cup B$, so the bound holds. If both sides lie in $R$ and $a<L$, their cross sums belong to $I_a$ by the adjacency rule. Lemma~\ref{lem:interval} applies. If $a=L$, disjointness alone gives $|A|+|B|\le L$ for sides in $R$.
+
+It remains to consider sides of size at least two with some vertex in $S$. Suppose $A$ contains $s_i$. The absence of cross edges forces $B\cap R\subseteq\{p(i)\}$, so $B$ must also meet $S$. The same reasoning bounds $|A\cap R|$ by one. If at most one vertex of $R$ occurs across both sides, then $|A|+|B|\le a+1$. If each side contains one residue, injectivity of $p$ allows only one vertex of $S$ on each side. The resulting total of four satisfies the bound for $a\ge3$.
+
+When $a=2$, those four vertices would violate the bound. The forced omissions pair the two independent vertices with the residues on the opposite sides, as shown in Figure~\ref{fig:cut}. By \eqref{eq:omission} the residues are $0$ and $c$. Since $L=k+1\ge4$, we have $2\le c<L$, and their sum residue $c$ gives an edge between the sides. This excludes the remaining cut.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+ \fill[black!4,rounded corners] (0,-.15) rectangle (1.8,1.95);
+ \fill[black!4,rounded corners] (4.55,-.15) rectangle (6.35,1.95);
+ \node at (.9,1.72) {Side $A$};
+ \node at (5.45,1.72) {Side $B$};
+ \node[vertex] (s0) at (.9,1.12) {$s_0$};
+ \node[vertex] (c) at (.9,.29) {$c$};
+ \node[vertex] (s1) at (5.45,1.12) {$s_1$};
+ \node[vertex] (z) at (5.45,.29) {$0$};
+ \draw[thick] (s0)--(c) (s1)--(z);
+ \draw[omitted] (s0)--(z);
+ \draw[omitted] (s1)--(c);
+ \draw[inkblue,very thick] (c)--node[below=2pt] {$[0+c]_L=c\ge2$} (z);
+\end{tikzpicture}
+\caption{The candidate four-vertex split when $a=2$. Thin black lines show the edges $\{s_0,c\}$ and $\{s_1,0\}$ inside the two sides. Dashed lines show the missing cross edges $\{s_0,p(0)\}$ and $\{s_1,p(1)\}$. The thick blue edge between the two residues rules out the split.}
+\label{fig:cut}
+\end{figure}
+
+The graph therefore has connectivity at least $k$. Removing the $k$ neighbors of any $s_i$ isolates it and leaves $a$ other vertices. Thus the connectivity is exactly $k$. Together with the degree calculation and the universal lower bound, this proves Theorem~\ref{thm:minimum}.
+
+\section{Relation to earlier results}\label{sec:prior}
+
+Harary attains the degree bound at prescribed order and vertex connectivity without an independence constraint \cite{harary}. Bougard and Joret give the minimum for connectivity one and two \cite[Sections~3--4]{bougardjoret}, so we focus on $k\ge3$. Their Conjecture~1 predicts the degree bound for $2a\le n\le ka$ with $n\ge k+a$, $a\ge2$, and $k\ge3$ \cite[Section~6]{bougardjoret}. Our parameters satisfy those inequalities, since $a\le k+1$ gives $2a\le n$ and $(k-1)(a-1)\ge2$ gives $n\le ka$.
+
+Bougard and Joret's construction at $n=2a$ already gives the endpoint $a=k+1$, attained here by $K_{a,a}$ with a perfect matching removed. Their $n=ka$ construction includes $(n,a,k)=(6,2,3)$, where Das and Gupta also exhibit the triangular prism \cite[Proposition~4.1]{dasgupta}. The entire $a=2$ subfamily also follows by taking the complement of a cycle on $n=k+3$ vertices. The cycle is triangle-free and has no $4$-cycle. Its maximum degree is two, so every complete bipartite subgraph has at most three vertices. Those subgraphs correspond to the candidate splits with all cross edges absent in the complement. By \eqref{eq:cut} the complement is $(n-3)$-connected. It has degree $n-3$ and independence number two.
+
+For $a=k-1$ and $k\ge4$, Das and Gupta give $f(2k-1,k-1,k)=k^2-1$, attained by the join of an independent set and a tree \cite[Corollary~3.3]{dasgupta}. Theorem~\ref{thm:minimum} gives
+\[
+                        f(2k,k-1,k)=k^2\qquad(k\ge4).
+\]
+The degree bound rises by $\lfloor k/2\rfloor$ between these orders, while the true minimum rises by one. Its excess over the degree bound therefore drops from $\lfloor k/2\rfloor-1$ to zero. Didin's September 2026 preprint proves $|E(G)|\ge t(n,a)+\lceil ka/2\rceil$ for $k$-connected graphs with $k\ge3$, $a\ge2$, and $n>ka$ \cite[Theorem~9]{didin}, where $t(n,a)$ counts the edges in a balanced union of $a$ cliques on $n$ vertices. Bougard and Joret supply the matching upper bound in that range \cite[Section~6]{bougardjoret}.
+
+Grynkiewicz, Lev, and Serra determine vertex connectivity for addition Cayley graphs on finite abelian groups \cite{gls}. Their Theorem~3 implies the connectivity bound $L-a-1$ for our remainder when $a<L$. Indeed, if the allowed interval of length $L-a$ misses a coset of a subgroup $H$, its residues occupy $L-a$ distinct cosets in the cyclic quotient. The term in their minimum is then $(L-a-1)|H|$. Our interval argument gives a direct proof for the remainder. The matching of omitted edges and the mixed cut proof handle the full graph.
+
+The works compared above do not give this construction or the full formula at $n=k+a+1$ for $3\le a\le k$. A citation and arXiv search on 1 December 2026 found no overlapping proof in the material examined. Didin and Malyshev's separate 2026 note \cite{didinmalyshev} states the same main bound as Didin's preprint on its accessible first page. The page with its corollaries was not accessible, so their scope is unchecked. We make no priority claim for the formula.
+
+\section{The next orders}
+
+For $k\ge3$ and $3\le a\le k$, a question left open by this construction is whether the degree bound is sharp throughout $k+a+2\le n<ka$. Bougard and Joret settle $n=ka$ \cite[Section~6]{bougardjoret}.
+
+To see where the degree calculation stops working, put $n=k+a+j$ with $j\ge2$, take $L=k+j$, and keep the same interval $I_a$ for nonedges inside $R$. Start with all edges between $S$ and $R$. Each $s_i$ can lose at most $j$ edges while retaining degree at least $k$, so at most $aj$ cross edges can be omitted. Before omissions, each residue $x$ has degree $k+j-1+\mathbf 1_D(x)$ by the count in \eqref{eq:degree}. The total degree in $R$ after omissions therefore exceeds $kL$ by at least
+\[
+ (j-1)L+|D|-aj=(j-1)(L-a)+|D|-a\ge2,
+\]
+since $|D|\ge a$ by the same count of residues with $[2x]_L<a$ and $L-a\ge j\ge2$. Attainment of $\lceil kn/2\rceil$ permits at most one unit of degree above $k$ in the entire graph. Any extension of this construction to those orders must change the remainder as well as the cross-edge omissions.
+
+\section{Scope of the Lean formalization}
+
+In the namespace \texttt{ExtremalConnectivity}, \src{Proof}{minimum\_edges} quantifies over natural numbers $k,a$ with $3\le k$ and $2\le a\le k+1$. With $n=k+a+1$ and $m=(kn+1)/2$ in natural-number arithmetic, it proves
+\[
+ \mbox{\texttt{Attainable}}\ n\ a\ k\ m\ \land\
+ \forall e,\; \mbox{\texttt{Attainable}}\ n\ a\ k\ e\ \to\ m\le e.
+\]
+Here \src{Proof}{Attainable} quantifies over a vertex type \texttt{V : Type}, symmetric loopless adjacency, and a complete, duplicate-free list enumerating $V$. The list has length $n$. Independence requires both a witness of size $a$ and an upper bound for every independent list. The edge count counts each unordered adjacent pair once. \src{Graph}{Graph.KConnected} uses \eqref{eq:cut} and $k<n$. The accompanying equivalence \src{Graph}{Graph.kConnected\_iff\_reach} gives reachability on every surviving vertex list of size greater than $n-k$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{.55\linewidth}@{}}
+\toprule
+Lean declaration & Checked statement \\
+\midrule
+\src{Graph}{Graph.edge\_lower\_bound} & Handshaking lower bound for every admissible graph. \\
+\src{Interval}{Cyclic.cut\_bound} & Bound for disjoint nonempty sides in the cyclic remainder. \\
+\src{Join}{join\_connected} & Cut bound after attaching the independent set. \\
+\src{Proof}{construction\_spec} & Attainment by the specified graph on \texttt{Fin a} $\sqcup$ \texttt{Fin (k+1)}. \\
+\src{Proof}{construction\_degree} & Exact degree at each vertex, including the odd-parity case. \\
+\src{Proof}{construction\_survives} & A walk joining any two survivors of a deletion list of length below $k$. \\
+\src{Proof}{construction\_connectivity\_exact} & $k$-connectivity and failure of $(k+1)$-connectivity. \\
+\src{Proof}{one\_above\_counterfamily} & Exact minimum at $(n,a,k)=(2k,k-1,k)$ for $k\ge4$. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The repository pins Lean~4.36.0. The Lean development checks the universal optimization and the graph construction. The comparison with the preceding order, the later-order obstruction, and the numerical illustrations are mathematical exposition.
+
+\begin{thebibliography}{9}
+\bibitem{bougardjoret}
+N. Bougard and G. Joret.
+Tur\'an's theorem and $k$-connected graphs.
+\emph{Journal of Graph Theory} 58 (2008), 1--13.
+\href{https://doi.org/10.1002/jgt.20289}{doi:10.1002/jgt.20289}.
+
+\bibitem{dasgupta}
+J. Das and S. Gupta.
+Counterexample to the Bougard--Joret conjecture.
+Preprint, 19 August 2026. \href{https://arxiv.org/abs/2608.18828v1}{arXiv:2608.18828v1}.
+
+\bibitem{didin}
+M. Didin.
+A generalization of Tur\'an's theorem for graphs with a given independence number.
+Preprint, 18 September 2026. \href{https://doi.org/10.5281/zenodo.22831382}{doi:10.5281/zenodo.22831382}.
+
+\bibitem{didinmalyshev}
+M. Didin and D. Malyshev.
+A generalization of Tur\'an's theorem and some of its corollaries.
+\emph{Uspekhi Matematicheskikh Nauk} (2026), 181--182.
+\href{https://doi.org/10.4213/rm10305}{doi:10.4213/rm10305}.
+
+\bibitem{gls}
+D. Grynkiewicz, V. F. Lev, and O. Serra.
+Connectivity of addition Cayley graphs.
+\emph{Journal of Combinatorial Theory, Series B} 99 (2009), 202--217.
+\href{https://doi.org/10.1016/j.jctb.2008.06.003}{doi:10.1016/j.jctb.2008.06.003}.
+
+\bibitem{harary}
+F. Harary.
+The maximum connectivity of a graph.
+\emph{Proceedings of the National Academy of Sciences} 48 (1962), 1142--1146.
+\href{https://doi.org/10.1073/pnas.48.7.1142}{doi:10.1073/pnas.48.7.1142}.
+\end{thebibliography}
+
+\end{document}

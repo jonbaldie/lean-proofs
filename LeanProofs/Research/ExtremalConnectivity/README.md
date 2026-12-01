@@ -1,6 +1,8 @@
 # The fewest edges one vertex above the connectivity boundary
 
-Let $f(n,\alpha,k)$ be the fewest edges in a finite simple undirected graph on $n$ vertices that stays connected after any $k-1$ vertex deletions and whose largest independent set has exactly $\alpha$ vertices. For every $k\ge 3$ and $2\le\alpha\le k+1$, Lean proves
+[Illustrated paper (PDF)](paper/one-above.pdf) · [LaTeX source](paper/one-above.tex)
+
+For $n>k\ge1$, let $f(n,\alpha,k)$ be the fewest edges in a finite simple undirected graph on $n$ vertices that stays connected after deleting any set of fewer than $k$ vertices and whose largest independent set has exactly $\alpha$ vertices. For every $k\ge 3$ and $2\le\alpha\le k+1$, Lean proves
 
 $$
 f(k+\alpha+1,\alpha,k)=\left\lceil\frac{k(k+\alpha+1)}{2}\right\rceil.
@@ -38,9 +40,9 @@ $$
 ## Related literature and scope
 
 - Bougard and Joret's Conjecture 1 proposes the same edge count for the larger range $2\alpha\le n\le k\alpha$ under its admissibility conditions. Section 6 already treats $n\le2\alpha$, which includes the entire endpoint $\alpha=k+1$ here. It also covers $n=k\alpha$, giving the numerical minimum for $(n,\alpha,k)=(6,2,3)$. [*Turán's theorem and k-connected graphs*, §6](https://gjoret.be/papers/turan.pdf)
-- Das and Gupta determine the preceding order $n=k+\alpha$. Their Theorem 3.1 forces every vertex in a maximum independent set to join to all $k$ vertices outside it. Here there are $k+1$ outside vertices, which is exactly what permits an omission. Their Proposition 4.1 also gives the triangular prism for $(n,\alpha,k)=(6,2,3)$, an overlap with the present slice. [*Counterexample to the Bougard–Joret Conjecture*, §§3–4](https://arxiv.org/html/2608.18828)
+- Das and Gupta determine the preceding order $n=k+\alpha$ for $k\ge3$ and $2\le\alpha\le k$. Their Theorem 3.1 forces every vertex in a maximum independent set to join to all $k$ vertices outside it. Here there are $k+1$ outside vertices, which is exactly what permits an omission. Their Proposition 4.1 also gives the triangular prism for $(n,\alpha,k)=(6,2,3)$, an overlap with the present slice. [*Counterexample to the Bougard–Joret Conjecture*, §§3–4](https://arxiv.org/html/2608.18828)
 - Harary constructs minimum-size graphs of prescribed connectivity without a prescribed independence number. Grynkiewicz, Lev and Serra determine the connectivity of addition Cayley graphs on finite abelian groups. The internal graph on $R$ is a loopless instance of their adjacency rule. The present proof couples it to a prescribed independent set and counts the effect of every omitted edge. [Harary, 1962](https://pmc.ncbi.nlm.nih.gov/articles/PMC220921/) · [Grynkiewicz, Lev and Serra, 2009](https://doi.org/10.1016/j.jctb.2008.06.003)
-- A September 2026 preprint reports the lower bound for the branch $n>k\alpha$. Every parameter pair here satisfies $k+\alpha+1\le k\alpha$. The sources checked establish overlaps and neighbouring results. Priority for the full slice remains unverified. [Preprint record and statement](https://zenodo.org/records/22831382)
+- Didin's September 2026 preprint proves the lower bound $t(n,\alpha)+\lceil k\alpha/2\rceil$ for $n>k\alpha$, where $t(n,\alpha)$ is the edge count of a balanced union of $\alpha$ cliques. The cyclic construction handles the interior slice $n=k+\alpha+1$, $3\le\alpha\le k$. The endpoint $\alpha=2$ follows from cycle complements, and $\alpha=k+1$ is Bougard and Joret's $n=2\alpha$ case. Didin and Malyshev's separate note states the same main bound on its accessible first page. Its corollaries were not available to check, so the paper does not assert priority for the formula. [Didin, Theorem 9](https://zenodo.org/records/22831382) · [Didin and Malyshev](https://doi.org/10.4213/rm10305) · [Paper](paper/one-above.pdf)
 
 ## Exact Lean statements and verification
 
