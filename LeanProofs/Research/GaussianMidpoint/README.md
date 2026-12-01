@@ -1,5 +1,7 @@
 # A full-support discrete Gaussian can lose log-concavity after three summands
 
+[Illustrated paper (PDF)](paper/gaussian-midpoint.pdf) · [LaTeX source](paper/gaussian-midpoint.tex)
+
 1. **What fails.** For every dimension $d\ge 5$ and every number of summands $m\ge 3$, choose the centered discrete Gaussian below and add $m$ independent copies. If $P$ is the mass of their sum, there are lattice points $u,h,v$ with $2h=u+v$ and
    $$
    P(h)^2 < P(u)P(v).

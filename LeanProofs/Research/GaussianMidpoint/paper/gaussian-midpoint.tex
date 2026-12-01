@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Latt}{\Lambda_d}
+\newcommand{\mass}{F_{t,m}}
+\title{A full-support discrete Gaussian can lose\\log-concavity under self-convolution}
+\author{github.com/jonbaldie/lean-proofs}
+\date{}
+\hypersetup{hidelinks,pdfauthor={github.com/jonbaldie/lean-proofs},
+pdftitle={A full-support discrete Gaussian can lose log-concavity under self-convolution}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every \(d\ge5\) and \(m\ge3\), we construct a centered discrete Gaussian on \(\Z^d\) whose \(m\)-fold convolution violates log-concavity at a lattice midpoint. All three masses are positive. A parity constraint forces an energy penalty at the midpoint, and a geometric majorant bounds the entire midpoint fiber. Lean 4 checks the strict comparison through rational finite subsums and a bounded-supremum interface. Counting the minimizing decompositions gives the leading coefficient and decay rate of the midpoint ratio at high precision.
+\end{abstract}
+
+\section{The problem and the explicit Gaussian}
+
+Convolution preserves log-concavity for continuous densities. For lattice laws, Fradelizi, Gavalakis, and Rapaport ask whether an i.i.d.\ sum still admits a log-concave extension \cite{fgr}. Any such extension gives \(P(h)^2\ge P(u)P(v)\) when \(2h=u+v\). A hole in the support can violate this test. We give a strict violation when the input and the convolution both have full support.
+
+For \(d\ge5\), use the index-\(16\) sublattice
+\[
+ \Latt=\{x\in\Z^d:x_1\equiv \cdots\equiv x_5\pmod 2\}.
+\]
+Identify \(\Z^d\) with \(\Latt\) by the linear map \(B\) given by \(x_i=2a_i+a_5\) for \(i\le4\) and \(x_i=a_i\) for \(i\ge5\). Its inverse sends the first four coordinates to \((x_i-x_5)/2\). The map is invertible over \(\R\) and preserves the existence of log-concave extensions.
+
+Let \(S(x)=\sum_{i=1}^5 x_i\) and \(Q(x)=\|x\|_2^2+S(x)^2\). For \(t>0\), set
+\[
+ g_t(x)=2^{-tQ(x)},\qquad Z_t=\sum_{x\in\Latt}g_t(x),
+ \qquad p_t(x)=Z_t^{-1}g_t(x).
+\]
+The bound \(Q(x)\ge\|x\|_2^2\) gives positive definiteness and summability. The same formula for \(p_t\) on real arguments is log-concave and strictly positive. In ordinary integer coordinates the sampled Gaussian has quadratic \(Q\circ B\).
+
+\begin{theorem}[Explicit midpoint failure]\label{thm:failure}
+For every pair of integers \(d\ge5\) and \(m\ge3\), take \(t=2dm+22\) and let \(P=p_t^{*m}\). With \(e_i\) the coordinate unit vectors, put
+\[
+ u=2e_1+2e_2,\qquad v=2e_3+2e_4+2e_5,\qquad
+ h=e_1+e_2+e_3+e_4+e_5.
+\]
+Then \(u,h,v\in\Latt\), \(2h=u+v\), and
+\[
+ P(h)^2<P(u)P(v).
+\]
+In particular \(P\) has no log-concave extension. The same conclusion holds on \(\Z^d\) after pulling \(p_t\) and the three witnesses back through \(B\).
+\end{theorem}
+
+\section{Parity forces an energy penalty}
+
+For \(z\in\Latt\), write
+\[
+ \mathcal F_m(z)=\{(x^{(1)},\ldots,x^{(m)})\in\Latt^m:
+                 \textstyle\sum_{j=1}^m x^{(j)}=z\}.
+\]
+The rows in this fiber are ordered. For a row \(r\), let \(E(r)=\sum_j Q(x^{(j)})\) be its energy and \(D(r)=\sum_j\|x^{(j)}\|_1\) its sum of absolute coordinate values. We compare the unnormalized sums
+\[
+ \mass(z)=\sum_{r\in\mathcal F_m(z)} 2^{-tE(r)}, \qquad
+ P(z)=Z_t^{-m}\mass(z).
+\]
+The row \((z,0,\ldots,0)\) gives strict positivity. The probability identity follows by summing the product masses of independent inputs over the fiber. Since all terms are nonnegative, summing over all disjoint fibers also gives total output mass one.
+
+The two endpoints have rows consisting of the indicated doubled coordinate vectors and enough zeros to make \(m\) entries. Each doubled coordinate vector has energy \(8\). Thus \(\mass(u)\ge2^{-16t}\) and \(\mass(v)\ge2^{-24t}\).
+
+Subtracting \(4S(x)\) from each atom energy removes an affine contribution that is constant on each fiber. Since \(2S(h)=S(u)+S(v)\), that contribution cancels from the midpoint ratio. Completing the square gives
+\begin{equation}\label{eq:tilt}
+ T(x):=Q(x)-4S(x)=\|x\|_2^2+(S(x)-2)^2-4.
+\end{equation}
+In the even class, either all five leading coordinates vanish, in which case the completed square contributes \(4\), or at least one leading coordinate contributes \(4\) to the norm squared. Both cases give \(T(x)\ge0\). In the odd class the five leading squares already contribute at least \(5\), so \(T(x)\ge1\). Every row summing to \(h\) has at least one odd-class entry because the first coordinate of \(h\) is odd. Since \(\sum_j S(x^{(j)})=5\), the sum of the original energies is at least \(4\cdot5+1=21\). Figure~\ref{fig:parity} gives the three energy comparisons used in Lean.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm,
+  box/.style={draw,rounded corners,minimum width=3.05cm,minimum height=.65cm,align=center}]
+  \draw[thick] (-4.75,0)--(4.75,0);
+  \foreach \x in {-4.1,0,4.1} {\fill (\x,0) circle (2.1pt);}
+  \node[above=4pt] at (-4.1,0) {\(u=(2,2,0,0,0)\)};
+  \node[above=4pt] at (0,0) {\(h=(1,1,1,1,1)\)};
+  \node[above=4pt] at (4.1,0) {\(v=(0,0,2,2,2)\)};
+  \node[box,fill=blue!7] at (-4.1,-.73) {\(2e_1+2e_2\)};
+  \node[box,fill=orange!13] at (0,-.73) {requires an odd point};
+  \node[box,fill=blue!7] at (4.1,-.73) {\(2e_3+2e_4+2e_5\)};
+  \node at (-4.1,-1.38) {witness energy \(16\)};
+  \node at (0,-1.38) {all energies \(\ge21\)};
+  \node at (4.1,-1.38) {witness energy \(24\)};
+\end{tikzpicture}
+\caption{The three targets on their common line, with trailing zeros omitted. Endpoint witnesses use only even points. The affine term \(4S\) has value \(20\) at the midpoint, and choosing at least one odd point raises the row energy above \(20\).}
+\label{fig:parity}
+\end{figure}
+
+\section{Bounding every finite subsum}
+
+A bound on the energy of each individual row does not by itself bound the total midpoint mass. We reserve one copy of the energy to control the number of possible rows. Indeed \(E(r)\ge D(r)\) because \(j^2\ge|j|\) for every integer \(j\). For a midpoint row and \(n=dm\), this gives
+\begin{equation}\label{eq:majorant}
+ t E(r)\ge (t-1)21 + D(r)=20t+1+2n+D(r).
+\end{equation}
+
+For any finite set \(H\) of distinct rows, concatenate their \(m\) lattice points into vectors in \(\Z^n\). Choose \(N\) so that all these vectors fit in the box \([-N,N]^n\).
+
+Dropping the lattice congruences and the sum constraint within that box gives the upper bound
+\[
+ \sum_{r\in H} 2^{-D(r)}
+ \ \le\ \left(\sum_{j=-N}^N 2^{-|j|}\right)^n
+ \ =\ (3-2\cdot 2^{-N})^n
+ \ \le\ 4^n.
+\]
+The last, looser bound pairs with the factor \(2^{-2n}\) in \eqref{eq:majorant}. Thus for any such \(H\subseteq\mathcal F_m(h)\),
+\[
+ \sum_{r\in H} 2^{-tE(r)}
+ \le 2^{-(20t+1+2n)}4^n
+ =2^{-(20t+1)}.
+\]
+Taking the supremum over \(H\) proves \(\mass(h)\le 2^{-(20t+1)}\), as summarized in Figure~\ref{fig:sum}. The two endpoint witnesses then give
+\[
+ \mass(h)^2 \le 2^{-(40t+2)}
+  =\tfrac14\,2^{-16t}2^{-24t}
+  \le \tfrac14\,\mass(u)\mass(v).
+\]
+Multiplying by \(Z_t^{-2m}\) gives the stronger quarter bound \(P(h)^2\le P(u)P(v)/4\), and the single-row witness gives \(P(h)>0\). These consequences of the written proof sharpen the strict inequality stated in Theorem~\ref{thm:failure} and checked in Lean.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm,
+  box/.style={draw,rounded corners,minimum height=.66cm,align=center}]
+  \node[box,fill=blue!7] (row) at (0,0) {\(tE(r)\)};
+  \node[box,fill=orange!13] (gap) at (3.35,.78) {\((t-1)E(r)\ge 20t+1+2n\)};
+  \node[box,fill=blue!7] (tail) at (3.35,-.78) {\(E(r)\ge D(r)\)};
+  \node[box,fill=blue!7] (box) at (8.15,-.78) {\(\displaystyle\sum_{r\in H}2^{-D(r)}\le 4^n\)};
+  \draw[->,thick] (row.east) -- (gap.west);
+  \draw[->,thick] (row.east) -- (tail.west);
+  \draw[->,thick] (tail.east) -- (box.west);
+  \node[box,fill=green!9] (bound) at (8.15,.78) {\(\displaystyle\sum_{r\in H}2^{-tE(r)}\le 2^{-(20t+1)}\)};
+  \draw[->,thick] (gap.east) -- (bound.west);
+  \draw[->,thick] (box.north) -- (bound.south);
+\end{tikzpicture}
+\caption{Splitting the row energy gives a penalty uniform over midpoint rows and a summable majorant. The box may depend on the finite set \(H\). The resulting bound is uniform in \(H\), so it passes to the supremum.}
+\label{fig:sum}
+\end{figure}
+
+\paragraph{Worked example.}
+Take \(d=5\) and \(m=3\), so \(t=52\). The two endpoint rows contribute \(2^{-832}\) and \(2^{-1248}\). All midpoint rows together contribute at most \(2^{-1041}\). Squaring the bound gives \(2^{-2082}\), one quarter of the product \(2^{-2080}\) of the two witnessed masses. In ordinary integer coordinates the targets are
+\[
+ B^{-1}u=(1,1,0,0,0),\qquad B^{-1}h=(0,0,0,0,1),\qquad B^{-1}v=(-1,-1,0,0,2).
+\]
+
+\section{The exact leading midpoint ratio}
+
+The proof above uses bounds chosen for a short rational certificate. For the same fixed \(d,m\), the integer energies allow a sharper calculation as \(t\) tends to infinity.
+
+\begin{proposition}\label{prop:sharp}
+Fix \(d\ge5\) and \(m\ge3\). As \(t\to\infty\),
+\[
+ \frac{p_t^{*m}(h)^2}{p_t^{*m}(u)p_t^{*m}(v)}
+   = \frac{25(2m-3)^2}{m-2}\,2^{-4t}\bigl(1+O(2^{-t})\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Equation \eqref{eq:tilt} shows that the zero set of \(T\) is \(\{0,2e_1,\ldots,2e_5\}\). In the even class a nonzero leading coordinate can give equality only when it is the sole nonzero coordinate and \(S(x)=2\). In the odd class \(S(x)\) is odd, hence \((S(x)-2)^2\ge1\) and \(T(x)\ge2\). Equality there requires leading coordinates in \(\{-1,1\}\), zero trailing coordinates, and \(S(x)\in\{1,3\}\).
+
+For each endpoint, the displayed witness has total tilted energy zero. Every minimizing row therefore uses exactly its specified doubled vectors, each once, and zeros elsewhere. The midpoint minimum is \(22\). A row attains it by using one odd entry with a \(1\) or \(2\) element set of negative coordinates, adding \(2e_i\) once at each negative coordinate, and filling the remaining positions with zero. Conversely, total tilted energy \(2\) forces exactly one odd entry of tilted energy \(2\), with all other entries in the zero set. The target \(h\) then fixes the required doubled vectors. The minima and their multiplicities are
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Target & Minimum \(E\) & Count of ordered minimizing rows \\
+\midrule
+\(u\) & \(16\) & \(m(m-1)\) \\
+\(h\) & \(22\) & \(5m(m-1)+10m(m-1)(m-2)\) \\
+\(v\) & \(24\) & \(m(m-1)(m-2)\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+For the midpoint count, an odd entry with one negative coordinate has five choices, and one with two has ten choices. Each such entry and its required doubled vectors are distinct and go in distinct positions.
+
+For a minimum \(E_*\) and its count \(c_*\), the remaining terms have \(E\ge E_*+1\). For \(t\ge1\) their sum is bounded above by \(2^{-(t-1)(E_*+1)}\sum_r 2^{-E(r)}\), with the latter sum bounded by \(4^{dm}\) using \(E\ge D\). Thus \(\mass(z)=2^{-tE_*}(c_*+O(2^{-t}))\). Squaring the midpoint expression and dividing by the two endpoint expressions gives \(\,2^{-t(44-16-24)}=2^{-4t}\) times the stated leading coefficient.
+\end{proof}
+
+\section{Two summands and the scope of the counterexample}
+
+There is a different conclusion for two copies of the same Gaussian. Consider a positive definite symmetric bilinear form \(A\) and \(b>1\) on any full-rank lattice. Write \(W(x,y)=b^{-A(x,x)-A(y,y)}\) and \(F_2(z)=\sum_{x+y=z}W(x,y)\). Given \(x+y=w\), put \(\delta=w-z\). Shifting either \(x\) or \(y\) by \(-\delta\) produces two rows summing to \(z\). Their weights have geometric mean \(b^{A(z,\delta)}W(x,y)\), by bilinearity and symmetry. Each shift is injective on the set of ordered pairs. The arithmetic mean bounds the geometric mean, so summing the two shifted weights and taking the supremum over finite sets gives
+\begin{equation}\label{eq:twofold}
+  \log_b F_2(w)\le \log_b F_2(z)-A(z,w-z).
+\end{equation}
+Consequently, the infimum over lattice \(z\) of the right-hand affine functions, evaluated at real \(w\), defines a concave extension of \(\log_b F_2\). It agrees at lattice positions by \eqref{eq:twofold} and the term \(z=w\). At any real position a finite convex combination of lattice points supplies a finite lower bound on every affine function, so the infimum is finite. Exponentiation and normalization give the log-concave extension of the two-fold mass.
+
+The affine inequality also follows from the shifted-mass identities of Regev and Stephens-Davidowitz \cite[Section 3, equations (6)--(7)]{rsd}. After scaling to the metric \(A\), the logarithm of shifted mass plus its quadratic term is convex. At a half-lattice shift the logarithm has zero gradient by symmetry; its quadratic tangent bound yields \eqref{eq:twofold}. The direct shift proof here works with finite rational subsums and is the one formalized in Lean.
+
+The three-or-more construction chooses \(t\) for each \(d,m\). It neither classifies dimensions two through four for higher convolutions nor gives a single fixed precision with failure at every order. Proposition~\ref{prop:sharp} takes \(t\) large at fixed \(d,m\). Its constants need not bound the error uniformly in \(m\).
+
+\section{Relation to earlier work}
+
+\begin{samepage}
+Question 40 in the journal article of Fradelizi, Gavalakis, and Rapaport asks about log-concavity under i.i.d.\ summation \cite{fgr}. Their Example 41 proves preservation for the centered isotropic Gaussian on the standard integer lattice by separating coordinates. The authors' arXiv revision v4 omits the question and example. Its Remark 12 gives the Reeve tetrahedron obstruction to closure of lattice-convex supports under doubling \cite{fgrv4}. Here the input is an anisotropic quadratic Gaussian in standard coordinates, and a comparison of strictly positive probabilities gives the obstruction.
+\par\end{samepage}
+
+The exact Gaussian convolution splits into an ambient Gaussian factor and a sum over a translated lattice. For any \(r\in\mathcal F_m(z)\), the identity
+\[
+ E(r)=Q(z)/m+\sum_{j=1}^m Q(x^{(j)}-z/m)
+\]
+follows by expanding \(Q\) around \(z/m\). The centered rows \( (x^{(j)}-z/m)_j \) form a translate of the lattice of rows with sum zero. The translate depends on \(z\) modulo \(m\Latt\). Genise, Micciancio, Peikert, and Walter treat this decomposition for general linear maps and use smoothing to control the relative mass of the translates \cite[Theorem 3.1 and Section 4]{gmpw}. Theorem~\ref{thm:failure} quantifies what can happen to an exact midpoint ratio when the mass of the translate matters.
+
+The underlying geometry has a classical antecedent. In dimension five, the six zeros of \(T\) are the vertices of a Delone simplex for the metric \(Q\). Indeed \(T(x)=Q(x-a)-Q(a)\) for \(a=\tfrac13\sum_{i=1}^5e_i\), and \(T\ge0\) with equality exactly at those vertices. The vertices generate the even sublattice, which has index two in \(\Lambda_5\), so the simplex has relative volume two. Santos, Sch\"urmann, and Vallentin discuss the classical occurrence of relative volume two in dimension five \cite{ssv}. Here two of the nonzero vertices sum to \(u\) and the other three sum to \(v\). The midpoint lies in the odd coset and cannot be expressed as a sum of the vertices. The contribution is the quantitative transfer of that parity obstruction to a normalized, full-support Gaussian, the exact leading ratio for the explicit witnesses, and a formal certificate of strict failure.
+
+\section{Lean statements and their interpretation}
+
+The development is in \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/GaussianMidpoint}{\texttt{LeanProofs/Research/GaussianMidpoint}} and targets Lean 4.36.0. The names below are in the namespace \texttt{GaussianMidpoint}.
+
+\begin{itemize}
+\item \texttt{Geometry.lean} defines \texttt{Valid} and \texttt{Fiber} for lists of length \(d=5+k\) and rows of length \(m\). The target condition holds at every coordinate. It checks the lattice basis and its inverse, \texttt{midpoint\_relation}, both endpoint witnesses for \(m\ge3\), and \texttt{mid\_center\_bound} with lower bound \(21\). In \texttt{Quadratic.lean}, \texttt{ambientEnergy\_cast} identifies the ambient quadratic on the lattice and \texttt{ambientEnergy\_convex} proves convexity for equal-length lists and a mixing parameter in \([0,1]\).
+\item \texttt{Mass.lean} proves \texttt{geometric\_mass\_bound} for arbitrary finite lists of distinct rows with the stated dimensions. In \texttt{Proof.lean}, \texttt{midpoint\_mass\_bound} gives the bound \(2^{-(20t+1)}\) for each finite midpoint subsum. For each \(k,m\) with \(m\ge3\), \texttt{midpoint\_cut\_failure} proves a strict inclusion of rational product cuts. A rational \(q\) is in a cut if some product of two finite subsums lies strictly above \(q\). The square of the midpoint upper bound lies in the endpoint cut and outside the midpoint cut.
+\item \texttt{Normalization.lean} proves \texttt{normalized\_counterexample} for any linearly ordered field with an ordered rational embedding and suprema for inhabited, rationally bounded sets of rational numbers. For each \(k,m\) with \(m\ge3\), it constructs \(Z>0\), proves total normalized input mass one and positivity at every valid point, and gives the least-upper-bound characterization of each normalized valid output fiber. The final comparison in the declaration is the strict inequality in Theorem~\ref{thm:failure}. Midpoint positivity and the normalized quarter bound are consequences of the written proof. The real-field interpretation uses the usual completeness of \(\R\). A concrete real-field instance and the total output mass identity above are outside the checked declarations.
+\item \texttt{TwoFold.lean} formalizes the shift argument as \texttt{TwoFold.affine\_support}. It uses rational \(b>0\), a symmetric integer-valued form additive in each variable, and a rational upper bound on all finite subsums at the point of support. The rational hypograph theorems include \texttt{TwoFold.lattice\_section} and \texttt{TwoFold.hypograph\_rational\_mix}. With \(b>1\) and an upper bound on one lattice fiber, \texttt{TwoFold.hypograph\_proper} provides an excluded height at each rational position. The real extension described above and the minimizing-row count of Proposition~\ref{prop:sharp} are proofs on paper.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{fgr}
+M. Fradelizi, L. Gavalakis, and M. Rapaport.
+On the monotonicity of discrete entropy for log-concave random vectors on \(\Z^d\).
+\emph{Discrete \& Computational Geometry} 76 (2026), 1111--1149.
+\href{https://doi.org/10.1007/s00454-025-00813-7}{doi:10.1007/s00454-025-00813-7}.
+
+\bibitem{fgrv4}
+M. Fradelizi, L. Gavalakis, and M. Rapaport.
+On the monotonicity of discrete entropy for log-concave random vectors on \(\Z^d\).
+\href{https://arxiv.org/abs/2401.15462v4}{arXiv:2401.15462v4}, 2025.
+
+\bibitem{gmpw}
+N. Genise, D. Micciancio, C. Peikert, and M. Walter.
+Improved discrete Gaussian and subgaussian analysis for lattice cryptography.
+\emph{Public-Key Cryptography (PKC)}, 2020.
+\href{https://web.eecs.umich.edu/~cpeikert/pubs/gaussians.pdf}{Author manuscript}.
+
+\bibitem{rsd}
+O. Regev and N. Stephens-Davidowitz.
+An inequality for Gaussians on lattices.
+\emph{SIAM Journal on Discrete Mathematics} 31 (2017), 749--757.
+\href{https://arxiv.org/abs/1502.04796}{arXiv:1502.04796}.
+
+\bibitem{ssv}
+F. Santos, A. Sch\"urmann, and F. Vallentin.
+Lattice Delone simplices with super-exponential volume.
+\emph{European Journal of Combinatorics} 28 (2007), 801--806.
+\href{https://doi.org/10.1016/j.ejc.2005.12.003}{doi:10.1016/j.ejc.2005.12.003}.
+\end{thebibliography}
+\end{document}
