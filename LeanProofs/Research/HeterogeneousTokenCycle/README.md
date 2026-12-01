@@ -2,7 +2,21 @@
 
 This result covers two bins with arbitrary natural-number radices `p, q ≥ 2`. A state `(a, b)` contains `a` tokens in the first bin and `b` in the second. A first-bin redemption replaces `p` tokens with one token in the second bin. A second-bin redemption replaces `q` tokens with one token in the first bin. The Lean development proves termination and a complete classification of common terminal states for any two starting states. It does not claim the general ring result.
 
-## Derivation
+## Counting firing schedules
+
+[Counting firing schedules at the boundary of a two-bin cycle (PDF)](paper/schedule-counts.pdf) · [LaTeX source](paper/schedule-counts.tex)
+
+The paper counts legal firing orders from `(0, b + q*a + (p*q - 1)*n)` to a fixed stable target `(a,b)`. It shows that, for a nonempty target, a positive fraction of the paths allowed by the first wall also respect the second wall as `n` grows. First exits give that fraction and its `1/n` correction. For `p = 2`, `q = 3`, and `(a,b) = (1,1)`, the limiting fraction lies in `(0.63119273112762, 0.63119273112764)`.
+
+Lean checks the duplicate-free enumeration of legal firing words, the recursive first-exit partition, and the integer bounds used in the geometric majorant. The paper proves the grouped first-exit identity, the ballot evaluation, and the asymptotics separately.
+
+```sh
+lake build +LeanProofs.Research.HeterogeneousTokenCycle.FirstExit
+python3 LeanProofs/Research/HeterogeneousTokenCycle/reproduce.py
+tectonic LeanProofs/Research/HeterogeneousTokenCycle/paper/schedule-counts.tex
+```
+
+## Terminal-state derivation
 
 1. Each redemption reduces `a + b` by at least one. Strong induction on that sum gives a finite sequence of redemptions ending at a state with `a < p` and `b < q`. The theorem `stable_iff_no_step` proves that these inequalities characterize states with no available redemption.
 2. Give the bins weights `1` and `p`, so a state has weight `W = a + p*b`. A first-bin redemption preserves `W`. A second-bin redemption reduces `W` by `M = p*q - 1`. Thus the ordinary residue of `W` modulo `M` is invariant.

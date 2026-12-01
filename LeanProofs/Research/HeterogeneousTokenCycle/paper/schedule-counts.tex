@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Counting firing schedules at the boundary of a two-bin cycle}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{hidelinks,pdfauthor={github.com/jonbaldie/lean-proofs},pdftitle={Counting firing schedules at the boundary of a two-bin cycle}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Stabilization of a dissipative two-bin cycle is independent of the order of firings, but the number of legal orders depends on both bin thresholds. We count the orders on a family whose reversed paths end exactly on one wall of a wedge. Relative to the classical one-wall ballot count, the count has a positive limiting fraction and an explicit correction of order $1/n$. Both coefficients are exponentially convergent series over first exits through the other wall. The leading fraction has a rational truncation certificate and is strictly between zero and one for every nonzero stable target. At thresholds $2$ and $3$ and target $(1,1)$ it lies between $0.63119273112762$ and $0.63119273112764$. Lean 4 checks the finite schedule model and first-exit partition; the asymptotic analysis is a separate mathematical proof.
+\end{abstract}
+
+\section{From stabilizations to schedules}
+In a state $(u,v)$, a first-bin firing consumes $p$ chips from the first bin and adds one to the second. A second-bin firing consumes $q$ chips from the second and adds one to the first. The thresholds $p,q$ are integers at least two. A firing is legal if the consuming bin can pay its threshold. This is directed chip-firing with one edge to the other bin and all remaining edges to a sink \cite{chip}. Stabilization asks where the process ends; here we ask how many distinct legal sequences of bin labels lead there. The count distinguishes states with the same terminal state and measures the multiplicity lost when firing order is discarded.
+
+Fix a stable target $(a,b)$, so $0\le a<p$ and $0\le b<q$. Define $A_n$ to count legal words from $(0,b+qa+(pq-1)n)$ to $(a,b)$. We call this the boundary family because the first bin of every start in the family is empty. Reverse the word and read a first-bin undo as east and a second-bin undo as north. After $x$ east and $y$ north steps the state must be
+\[
+  (h,v)=(a+px-y,\ b+qy-x).
+\]
+An east step requires $v\ge1$; a north step requires $h\ge1$. These are precisely the checks that the new state have nonnegative coordinates. The linear system has determinant $pq-1\ne0$, so the specified start forces $(x,y)=(n,a+pn)$. Conversely, every east/north path from the origin to this endpoint with $h,v\ge0$ at every vertex gives exactly one firing word. The endpoint lies on the wall $h=0$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.99cm,y=.60cm,>=Stealth,font=\small]
+\fill[blue!10] (0,0)--(1,0)--(6.6,1.867)--(6.6,8)--(3.5,8)--(0,1)--cycle;
+\draw[step=1,gray!23,very thin] (0,0) grid (6,8);
+\draw[->] (0,0)--(7.2,0) node[right]{$x$};
+\draw[->] (0,0)--(0,8.55) node[above]{$y$};
+\draw[thick,blue!60!black] (0,1)--(3.5,8) node[above right]{$h=0$};
+\draw[thick,red!65!black] (1,0)--(6.6,1.867) node[right]{$v=0$};
+\draw[ultra thick,teal!70!black,-{Stealth[length=2.5mm]}] (0,0)--(1,0)--(1,2)--(2,2)--(2,4)--(3,4)--(3,7);
+\fill (0,0) circle(2pt) node[below left]{$(0,0)$};
+\fill (3,7) circle(2pt) node[below right]{$(n,a+pn)$};
+\end{tikzpicture}
+\caption{Reversing a legal schedule with $p=2$, $q=3$, $a=b=1$, and $n=3$. The path stays in the shaded wedge. Its endpoint lies on the $h=0$ wall, while its distance from $v=0$ grows with $n$.}
+\label{fig:wedge}
+\end{figure}
+
+\section{The boundary count and its first correction}
+Write $\mu=p+1$ and let $F_p(h,m)$ count paths from height $h\ge0$ to height zero with $m$ steps of size $+p$ and $h+pm$ steps of size $-1$, never going below zero. Removing the $v$ wall gives the comparison count
+\[
+ F_p(h,m)=\frac{h+1}{\mu m+h+1}\binom{\mu m+h+1}{m},\qquad B_n=F_p(a,n).
+\]
+Let $c_k$ count wedge paths to $(b+qk,k)$ for $k\ge0$. This is the vertex immediately before a possible first exit through $v=0$. Put
+\[
+ x_k=b+qk+1,\quad y_k=k,\quad t_k=x_k+y_k,\quad H_k=a+px_k-y_k+1.
+\]
+The weights and correction factors are
+\begin{align*}
+ L_k&=\frac{c_k H_k p^{y_k}}{(a+1)\mu^{t_k}},\\
+ D(x,y)&=-\frac{x(x-1)}{2}
+         +\frac{y(a+1)-y(y-1)/2}{p}
+         +\frac{(x+y)(x+y-1)/2-a(x+y)}{\mu}.
+\end{align*}
+
+\begin{theorem}\label{thm:main}
+For fixed $p,q\ge2$ and fixed stable $(a,b)\ne(0,0)$,
+\[
+ \frac{A_n}{B_n}=C+\frac{G}{n}+O(n^{-2}),\qquad
+ C=1-\sum_{k\ge0} L_k,\quad G=-\sum_{k\ge0}L_kD(x_k,y_k),\quad 0<C<1.
+\]
+Both series converge absolutely and exponentially. In particular,
+\[
+ A_n\sim C\,\frac{a+1}{\sqrt{2\pi p\mu}}\left(\frac{\mu}{p}\right)^{a+1}
+          \frac{(\mu^{\mu}/p^p)^n}{n^{3/2}}.
+\]
+For the empty target, $A_0=1$ and $A_n=0$ for $n>0$.
+\end{theorem}
+
+The rate and the power of $n$ come from the one wall the endpoint touches. The second wall changes the leading coefficient, even though the endpoint recedes from it. The coefficients are computable from a rectangular grid: start with one path at the origin, add the two predecessor counts at each other admissible point, and use zero outside the wedge. For $K\ge1$, set
+\[
+ r=p(2/\mu)^{q+1},\qquad d_0=a+1+p(b+1),\qquad d_1=pq-1.
+\]
+The certificate for truncating $C$ after $K$ terms is
+\begin{equation}\label{eq:tail}
+  0\le 1-\sum_{k<K}L_k-C\le
+  \frac{(2/\mu)^{b+1}r^K}{a+1}
+      \left(\frac{d_0+d_1K}{1-r}+\frac{d_1 r}{(1-r)^2}\right).
+\end{equation}
+All quantities in this bound are rational. It uses only the first $K$ boundary vertices of the grid.
+
+\section{Proof of the expansion}
+\paragraph{The one-wall count.}
+Append a down step to a path counted by $F_p(h,m)$. It now first reaches height $-1$ on its last step. Reverse and negate its increments. The resulting word of length $\mu m+h+1$ has increments $1$ and $-p$, sum $h+1$, and strictly positive partial sums. The Dvoretzky--Motzkin cycle lemma \cite[\S1]{dershowitz}, in the form extending Raney's sum-one case \cite{raney}, counts $h+1$ good starting indices on each cyclic word, with indices counted with multiplicity even in the periodic case. Double counting indexed rotations gives the displayed formula for $F_p$.
+
+\paragraph{Cut at the first forbidden east step.}
+Any path counted by $B_n$ but not $A_n$ has a unique first vertex at which $v<0$. It gets there by taking east from $(b+qk,k)$ to $(x_k,y_k)$. Before that step it stays in the wedge, and afterwards it is only constrained by $h\ge0$. The exit step itself raises $h$, so it cannot violate that wall. There are $n-x_k$ east steps left and the height just after the cut is $H_k-1$. Since $k\le n$ whenever $x_k\le n$, there are enough north steps remaining. This gives an exact finite identity:
+\begin{equation}\label{eq:split}
+ B_n-A_n=\sum_{k:\,x_k\le n} c_k\,F_p(H_k-1,n-x_k).
+\end{equation}
+The prefix is counted only before the first exit, so a suffix may return to the wedge without causing double counting.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=.78cm,>=Stealth,font=\small]
+\draw[step=1,gray!22,very thin] (0,0) grid (8,5);
+\draw[->] (0,0)--(8.75,0) node[right]{$x$};
+\draw[->] (0,0)--(0,5.25) node[above]{$y$};
+\draw[thick,red!65!black] (1,0)--(8.6,2.53) node[right]{$v=0$};
+\draw[thick,blue!60!black] (0,1)--(2,5) node[above]{$h=0$};
+\draw[very thick,teal!70!black] (0,0)--(1,0)--(1,1)--(4,1);
+\draw[ultra thick,red!75!black,-{Stealth[length=2.5mm]}] (4,1)--(5,1);
+\draw[very thick,blue!75!black,densely dashed,-{Stealth[length=2.5mm]}] (5,1)--(5,3)--(7,3)--(7,4)--(8,4)--(8,5);
+\node[anchor=north west] at (3.4,.83) {$v=-1$ after exit};
+\node[anchor=south] at (3.9,1.54) {wedge prefix};
+\node[align=center] at (6.15,4.48) {one-wall suffix\\(continues to $h=0$)};
+\end{tikzpicture}
+\caption{First-exit cut for the same wedge at $k=1$. The prefix ends at $(4,1)$ and the exit goes to $(5,1)$. The dashed suffix may cross $v=0$ again; only its first part is shown.}
+\label{fig:cut}
+\end{figure}
+
+\paragraph{Expansion for early exits.}
+Write $(x,y,t,H)=(x_k,y_k,t_k,H_k)$ and $N=\mu n+a$. For $x\le n$, the ballot formula gives
+\begin{equation}\label{eq:ratio}
+ \frac{F_p(H-1,n-x)}{B_n}
+   =\frac{H}{a+1}\frac{N+1}{N+1-t}
+      \frac{(n)_{\underline{x}}(pn+a+1)_{\underline{y}}}{(N+1)_{\underline{t}}},
+\end{equation}
+where $(u)_{\underline{j}}$ is a falling factorial. For $t\le n^{1/3}$ this equals
+\[
+ \frac{Hp^y}{(a+1)\mu^t}
+    \left[1+\frac{D(x,y)}n+O\!\left(\frac{(1+t)^4}{n^2}\right)\right].
+\]
+Indeed, divide the three falling factorials by $n^x$, $(pn)^y$, and $(\mu n)^t$, respectively, and take logs of the remaining factors together with $(N+1)/(N+1-t)$. The linear terms are the sums of $-i/n$, $(a+1-j)/(pn)$, and $-(a+1-\ell)/(\mu n)$ over their respective factors, plus $t/(\mu n)$ from the prefactor. This is $D(x,y)/n$. All log arguments are within $O((1+t)/n)$ of one. The sum of the remainder terms is $O((1+t)^3/n^2)$, uniformly in this range. Exponentiation adds $O((1+t)^4/n^2)$ because $D(x,y)=O((1+t)^2)$.
+
+\paragraph{Late exits have negligible mass.}
+The crude prefix bound $c_k\le2^{t_k}$ gives
+\[
+ L_k\le\frac{(2/\mu)^{b+1}}{a+1}(d_0+d_1 k)r^k.
+\]
+Here $r\le 8p/\mu^3<1$, since $q+1\ge3$ and $p\ge2$. Summing the geometric majorant proves \eqref{eq:tail} and bounds all polynomial moments of $L_k$. To use it outside the expansion range, let $P_M(j)$ denote binomial mass at $j$ with $M$ trials and success probability $1/\mu$. The falling-factorial ratio in \eqref{eq:ratio} equals
+\[
+ \frac{p^y}{\mu^t}\frac{P_{N+1-t}(n-x)}{P_{N+1}(n)}.
+\]
+The numerator is at most one. Stirling's formula gives $P_{N+1}(n)\ge c n^{-1/2}$ for some $c>0$ and all sufficiently large $n$, because $n$ is within a fixed distance of the mean. The prefactor $(N+1)/(N+1-t)$ is at most $N+1$. Thus each normalized summand in \eqref{eq:split} is bounded by $O(n^{3/2})L_k$. Since $t_k=b+1+(q+1)k$, terms with $t_k>n^{1/3}$ sum to $o(n^{-2})$, even with this polynomial multiplier. Extending the two early-exit coefficient sums to infinity has the same negligible error. The expansion follows; applying Stirling's formula to $B_n$ gives the stated equivalent once $C>0$.
+
+\paragraph{Why the limiting fraction is positive.}
+Give independent east and north steps probabilities $1/\mu$ and $p/\mu$. For the walk killed below $h=0$, the function $h+1$ is harmonic: the east contribution is $(h+p+1)/\mu$ and the north contribution is $ph/\mu$, also at $h=0$. Its Doob transform multiplies a legal prefix probability by $(h_{\rm end}+1)/(a+1)$. Summing first exits from this transformed walk gives $\sum_k L_k$. Thus $C$ is its probability of never exiting through $v=0$. The word consisting of $b+1$ east steps has positive transformed probability, so $C<1$.
+
+To see $C>0$, start at height $a$ with second coordinate $b'$. Under independent untransformed steps, the moment of $2^{X_t-qY_t}$ is $\eta^t$, where $\eta=(2+p2^{-q})/\mu<1$ and $X_t,Y_t$ count east and north steps by time $t$. A first exit at time $t$ requires $X_t-qY_t=b'+1$. Its transformed probability is at most $2^{-(b'+1)}\eta^t(a+1+pt)/(a+1)$, by Markov's inequality and the telescoping prefix weight. The sum over $t$ is less than one for all sufficiently large $b'$. From $(a,b)$ with $a>0$ the word $NE N^{p-1}$ stays in the wedge, restores height $a$, and increases the second coordinate by $pq-1$. If $a=0$ and $b>0$, use $EN^p$ instead. Repeat the appropriate word until the second coordinate is large. This prefix has positive probability under the transform and the conditional probability of never exiting afterwards is positive. At $a=b=0$ there is no legal first undo, giving the stated exception.
+
+\section{Worked example and formal scope}
+At $p=2$, $q=3$, $a=b=1$, the starts are $(0,4+5n)$. These prepend one forced second-bin firing to the starts $(1,1+5n)$, so both have the same schedule count. For $n=2$ the one-wall count is seven. The only possible exit is at $(2,0)$, reached from $(1,0)$ by one east step. Its height is five, so the single suffix has five north steps and no east steps. The wedge count is therefore six. The first values are
+\begin{center}
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+$n$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\\midrule
+$A_n$ & 1 & 2 & 6 & 24 & 110 & 544 & 2834\\\bottomrule
+\end{tabular}
+\end{center}
+The accompanying \texttt{reproduce.py} compares direct legal firings, the wedge recurrence, and \eqref{eq:split} on small cases. It computes the interval in the abstract with 40 terms and \eqref{eq:tail} using exact rational arithmetic. The interval is not inferred from finite ratios.
+
+Lean 4.36.0 proves that the enumeration of legal reversed words is exact (\texttt{mem\_slice\_iff}) and has no duplicates (\texttt{schedules\_nodup}). The file \texttt{FirstExit.lean} verifies the partition into valid words and first-exit suffixes. It also checks the coordinates at the cut and the integer bounds used in the geometric majorant. The grouped identity \eqref{eq:split}, the ballot evaluation, and the real asymptotic analysis above are not Lean theorems. The original terminal-classification theorem is unchanged.
+
+\section{Relation to earlier results}
+Holroyd et al. \cite{chip}, Lemmas 2.2 and 2.4, give unique stabilization for the corresponding sink graph. Their theory does not count the linear orders of a fixed firing multiset. Janse van Rensburg, Prellberg and Rechnitzer \cite{wedge}, notably equations (45) and (49), obtain leading constants for directed paths of a prescribed length in symmetric wedges, summing over endpoints. There is an exact finite overlap: for $p=q=3$ and $a=b=2$, the change $(X,Y)=(x+y+2,y-x)$ gives their wedge $V_2$. In the notation of their equation (3), $A_n=[t^{4n+2}z^{4n+4}]G_2(0,z)$. Their endpoint-refined generating function therefore covers these finite counts. The asymptotics in (45) and (49) sum over endpoints and do not give this boundary coefficient. Their estimation of rare boundary endpoints is related to our tail estimate.
+
+Doob conditioning of a one-dimensional walk to stay positive is classical \cite{conditioned}. Garbit and Raschel \cite{drift}, Theorem 1 and Section 3, address survival with drift and the exponential rate of free-endpoint walks. The centered cone local limits of Denisov and Wachtel \cite{cone} and the near-boundary refinements of Raschel and Tarrago \cite{boundary} concern centered increment laws with nondegenerate covariance. Here the displacement per step is supported on two points; at the critical tilt the drift is along the wall and the centered covariance in the plane has rank one. Those theorems do not directly yield the pinned count. The contribution here is the explicit boundary-to-ballot ratio, its first correction, and a certified truncation for the leading constant in this integer-slope model. We do not claim novelty for the finite ballot formula, the first-exit principle, or Doob conditioning, nor claim worldwide priority for the specialization.
+
+\begin{thebibliography}{9}
+\bibitem{chip} A. Holroyd, L. Levine, K. M\'esz\'aros, Y. Peres, J. Propp, and D. Wilson. Chip-firing and rotor-routing on directed graphs. \emph{In and Out of Equilibrium 2}, 331--364, 2008. \href{https://arxiv.org/abs/0801.3306}{arXiv:0801.3306}.
+\bibitem{wedge} E. J. Janse van Rensburg, T. Prellberg, and A. Rechnitzer. Directed paths in a wedge. \emph{J. Phys. A: Math. Theor.} 40 (2007), 14069--14084. \href{https://arxiv.org/abs/0706.4337}{arXiv:0706.4337}.
+\bibitem{dershowitz} N. Dershowitz and S. Zaks. The cycle lemma and some applications. \emph{European J. Combin.} 11 (1990), 35--40. \href{https://www.cs.tau.ac.il/~nachumd/papers/CL.pdf}{Author-hosted copy}.
+\bibitem{raney} G. N. Raney. Functional composition patterns and power series reversion. \emph{Trans. Amer. Math. Soc.} 94 (1960), 441--451.
+\bibitem{conditioned} F. Caravenna and L. Chaumont. Invariance principles for random walks conditioned to stay positive. \emph{Ann. Inst. Henri Poincar\'e Probab. Stat.} 44 (2008), 170--190. \href{https://arxiv.org/abs/math/0602306}{arXiv:math/0602306}.
+\bibitem{drift} R. Garbit and K. Raschel. On the exit time from a cone for random walks with drift. \emph{Rev. Mat. Iberoam.} 32 (2016), 511--532. \href{https://arxiv.org/abs/1306.6761}{arXiv:1306.6761}.
+\bibitem{cone} D. Denisov and V. Wachtel. Random walks in cones. \emph{Ann. Probab.} 43 (2015), 992--1044. \href{https://arxiv.org/abs/1110.1254}{arXiv:1110.1254}.
+\bibitem{boundary} K. Raschel and P. Tarrago. Boundary behavior of random walks in cones. \href{https://arxiv.org/abs/1803.09253}{arXiv:1803.09253}.
+\end{thebibliography}
+\end{document}

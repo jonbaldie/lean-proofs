@@ -41,6 +41,7 @@ import LeanProofs.Research.GaussianMidpoint.Normalization
 import LeanProofs.Research.GaussianMidpoint.Quadratic
 import LeanProofs.Research.GaussianMidpoint.TwoFold
 import LeanProofs.Research.HeterogeneousTokenCycle.Proof
+import LeanProofs.Research.HeterogeneousTokenCycle.FirstExit
 import LeanProofs.Research.MarginReversal.Proof
 import LeanProofs.Research.NetworkLeastAction.Proof
 import LeanProofs.Research.PellCubic.Proof
