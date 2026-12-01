@@ -3,7 +3,7 @@ import LeanProofs.TripleMoves
 import LeanProofs.Results.PeakStencil.Proof
 import LeanProofs.Results.SparseEdits.Proof
 import LeanProofs.Results.TokenBins.Proof
-import LeanProofs.Results.EraserFork.Proof
+import LeanProofs.Results.EraserFork.GapCost
 import LeanProofs.Results.CourierRoutes.Windows
 import LeanProofs.Results.MajorityMask.Proof
 import LeanProofs.Results.MajorityMask.HighDistance

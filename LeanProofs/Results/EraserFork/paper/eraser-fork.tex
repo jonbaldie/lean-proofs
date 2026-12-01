@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}
+\newcommand{\word}[1]{\texttt{#1}}
+\newcommand{\red}{\mathrel{\longrightarrow^{*}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\run}[2]{P_{#1}(#2)}
+\title{The cost of concentrating an erasing fork in one gap}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs},pdftitle={The cost of concentrating an erasing fork in one gap}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Under the deletions $XX\to\eps$ and $XYX\to\eps$ for $X\ne Y$, a common source can reduce both to a prescribed target and to the empty word. We ask how much it costs to place the extra letters at just one cut of the target. For a ternary periodic target of length $6m$ with $m\ge1$, the exact one-gap overhead is $3m$, but two separated gaps suffice with five extra letters in total. For length $3q+4$ the one-gap optimum instead drops to two. The lower bound traces the two parts of the target that survive a deletion schedule. Once the inserted letters are gone, any further deletion locks the number of missing target letters to residue one modulo three. Lean 4.36.0 checks the obstruction and constructions for arbitrary lengths in the stated families.
+\end{abstract}
+
+\section{From a fork to a placement problem}
+A word is a finite list of letters from $\{A,B,C\}$. A step deletes a contiguous pair $XX$ or a contiguous sandwich $XYX$ with $X\ne Y$, leaving the prefix and suffix unchanged. Write $u\red v$ for zero or more steps. A word is erasable if it reduces to $\eps$, and irreducible if no step applies. Every step shortens the word, so a reduction to an irreducible word is a terminal outcome.
+
+The original EraserFork construction replaces each target letter $X$ by $YYXYY$, where $Y\ne X$. Deleting the two pairs keeps $X$. Deleting the middle sandwich and then the remaining pair erases the block. Concatenating the blocks gives a single source with both outcomes, independently of the target. For target $(\word{ABC})^n$ the two outcomes are irreducible and their lengths differ by $3n$. The construction spends four extra letters per target letter. It does not say whether widely separated insertion sites are necessary to keep the total overhead small.
+
+For a target $t=LR$, put a word $G$ at the cut between $L$ and $R$. A \emph{one-gap fork} is such a presentation with
+\[
+G\red\eps,\qquad LGR\red\eps.
+\]
+The first condition gives $LGR\red LR$ by deleting in context. Cuts at either end are allowed. Overhead is $|G|$. A two-gap fork uses $t=LCR$ and source $LGCKR$, where both gaps are nonempty and erasable, $C$ is nonempty, and the source erases. The condition is about an embedding of target letters, not about the first step or number of steps in either branch. A source qualifies if it has at least one presentation of the specified kind. No restriction on equal neighbors is placed on sources.
+
+Let $\lambda(i)$ denote the letter at position $i$ of $\word{ABCABC}\ldots$, with zero-based positions. Let $\run{s}{n}=\lambda(s)\lambda(s+1)\cdots\lambda(s+n-1)$. These targets are irreducible since positions one or two apart have different letters. Renaming the letters leaves the rules invariant. Thus the same results hold for any order of the three letters, not just $A,B,C$.
+
+\begin{theorem}[One gap versus two]\label{thm:main}
+For each starting phase $s$ and each $m\ge1$, the least one-gap overhead for $\run{s}{6m}$ is $3m$. Two separated gaps suffice with lengths two and three. In particular, for $m\ge2$, a budget of five extra letters works with two gaps but not with one. For each $q\ge0$, the least one-gap overhead for $\run{s}{3q+4}$ is two.
+\end{theorem}
+
+The restriction to one gap therefore changes the order of growth of the excess on the $6m$ family. The five-letter claim is an upper bound, not a claim that five is always the unrestricted minimum. The neighboring family at length $3q+4$ shows that long periodic targets alone do not force the penalty.
+
+\section{The single-frontier obstruction}
+\begin{theorem}[Phase dichotomy]\label{thm:phase}
+If $LR=\run{s}{n}$ and $LGR\red\eps$, then $n\le 2|G|$ or $n\equiv1\pmod 3$. The conclusion does not require $G$ itself to be erasable.
+\end{theorem}
+
+Track the positions of the original target letters along a schedule erasing the source. As long as any inserted position survives, the current word consists of an original prefix, the remaining inserted letters, and an original suffix. The assertion holds initially. No deletion can lie wholly inside either arm: that arm is a contiguous piece of a periodic word and has no redex. A deletion meeting the inserted part can only trim the inward ends of the two arms, and the surviving inserted letters still form one block. This proves the assertion by induction and also shows that each deletion in this part of the schedule removes at least one inserted letter. Since it removes at most three letters in all, it removes at most two target letters per inserted letter removed.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,bar/.style={draw,thick,minimum height=7mm}]
+\node[bar,fill=blue!10,minimum width=27mm] (l) at (-3.6,0) {target prefix};
+\node[bar,fill=orange!17,minimum width=23mm] (g) at (-1.1,0) {insertion};
+\node[bar,fill=blue!10,minimum width=27mm] (r) at (1.4,0) {target suffix};
+\draw[very thick,red!65!black] (-2.75,.46) -- (-.95,.46);
+\node[above,red!65!black] at (-1.85,.46) {example redex};
+\draw[->,thick] (2.95,0) -- (3.55,0);
+\node[bar,fill=blue!10,minimum width=13mm] at (4.35,0) {$L'$};
+\node[bar,fill=blue!10,minimum width=13mm] at (5.65,0) {$R'$};
+\node[below,align=center] at (5,-.44) {after the inserted\\positions are gone};
+\end{tikzpicture}
+\caption{While inserted letters survive, every redex uses some of them. After they disappear, only the boundary between the surviving arms can support a redex. The arrow summarizes a sequence of deletions, not a single step.}
+\end{figure}
+
+If the schedule has already ended when the inserted letters disappear, the charge to inserted letters gives $n\le 2|G|$. Otherwise let $h$ be the number of missing target letters just before a subsequent step. The missing positions form a single interval between the arms. A redex must cross the boundary, so its first and last letters come from opposite arms. For a deletion of size $d\in\{2,3\}$, those endpoints were $h+d-1$ positions apart in the original target. They are equal, hence $h+d-1\equiv0\pmod3$. This deletion makes the missing interval length $h+d$, which is one modulo three. Every later deletion has the same property. At the last such deletion the missing interval is the entire target, so $n\equiv1\pmod3$. This also handles a schedule with an empty insertion, for which the charging part has no steps. The proof only needs endpoint equality for the obstruction. The constructions below separately check the middle letter of every sandwich.
+
+For $n=6m$, the dichotomy applies to every cut and every erasing schedule. It gives $|G|\ge3m$. In particular, the lower bound is not an artifact of the requirement that the inserted word can be deleted independently.
+
+\section{An optimal single gap at length \texorpdfstring{$6m$}{6m}}
+Split $\run{s}{6m}$ into $L=\run{s}{4m}$ and $R=\run{s+4m}{2m}$. Use the gap $G=UV$ with
+\[
+U=\run{s+4m+1}{2m},\qquad V=\run{s+6m+2}{m}.
+\]
+There are two ways to use these letters.
+
+\paragraph{Erase the source.} Delete sandwiches in $LU$ from their interface outwards, each time using the last two letters of the current left arm and the first letter of the current right arm. Number these steps by $i=0,\ldots,2m-1$. The first and last letters of step $i$ have phases $s+4m-2-2i$ and $s+4m+1+i$, whose difference is $3(i+1)$. The middle is one phase later than the first, so the sandwich is legal. Both parts disappear together. Independently erase $VR$ using the last letter of what remains of $V$ and the first two letters of what remains of $R$. At step $i=0,\ldots,m-1$, the endpoints have phases $s+7m+1-i$ and $s+4m+2i+1$, whose difference is $3(m-i)$. The middle differs from the last letter. Each deletion occurs in context, so these schedules erase $LUVR$.
+
+\paragraph{Keep the target.} Erase $UV$ at its internal boundary, taking two letters from $U$ and one from $V$ per step. At step $i=0,\ldots,m-1$ the endpoints have phases $s+6m-1-2i$ and $s+6m+2+i$, again differing by $3(i+1)$, with a distinct middle. This erases exactly the gap and leaves $LR$. The overhead is $2m+m=3m$, proving optimality with Theorem~\ref{thm:phase}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,block/.style={draw,thick,minimum width=20mm,minimum height=8mm}]
+\node[block,fill=blue!13] (l) at (-3,0) {$L$ ($4m$)};
+\node[block,fill=orange!13] (u) at (-1,0) {$U$ ($2m$)};
+\node[block,fill=orange!13] (v) at (1,0) {$V$ ($m$)};
+\node[block,fill=blue!13] (r) at (3,0) {$R$ ($2m$)};
+\draw[<->,thick] (l.north) to[bend left=28] node[above] {erase $2+1$} (u.north);
+\draw[<->,thick] (v.north) to[bend left=28] node[above] {erase $1+2$} (r.north);
+\draw[<->,thick] (u.south) to[bend right=28] node[below] {keep $L,R$: erase $2+1$} (v.south);
+\end{tikzpicture}
+\caption{One gap, two ways to allocate its letters. The top arcs erase the complete source; the bottom arc erases the gap alone. The labels give the numbers of letters taken from the left and right of the active boundary in one deletion.}
+\end{figure}
+
+\section{One pair in the locked residue class}
+For $\word{ABCA}$, insert $\word{AA}$ between $B$ and $C$. Erasing the gap keeps the target. Alternatively, the source is the concatenation of $\word{ABA}$ and $\word{ACA}$, both sandwiches. The same construction works at any phase.
+
+Extend a target of length $3q+4$ by two consecutive periodic letters on the left and one on the right, keeping the phase of the interior consistent with those additions. Use the interior source and its original gap. After erasing the interior, the three new letters are exposed. If the new target starts at phase $s$, the exterior positions are $s,s+1,s+3q+6$, so the three letters form a sandwich. The gap still has length two and can still be erased independently. Repeated extension establishes the upper bound at $3q+4$. The minimum is two because a nonempty erasable gap has at least two letters, and the empty gap would leave an irreducible nonempty source.
+
+A separate two-letter target $\word{AB}$ has source $\word{A}\,\word{ABA}\,\word{B}$. Delete the inserted sandwich to keep $\word{AB}$, or delete the leading pair and then the remaining $\word{BAB}$. To fork to a length $6m$ target, first use the two-letter gap on the prefix of length $6m-2=3(2m-2)+4$, then use the three-letter sandwich gap on the two-letter suffix. The two schedules can act on their blocks independently. The first gap may be chosen with target letters on both sides, and the second has a target letter from the suffix to its left. In particular the gaps are separated by surviving target letters.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex]
+\node (one) at (0,1.15) {\word{ABCABCAB}\,\textcolor{orange!65!black}{\word{ABCACA}}\,\word{CABC}};
+\node (two) at (0,-1.15) {\word{ABCABC}\,\textcolor{orange!65!black}{\word{BB}}\,\word{ABCAB}\,\textcolor{orange!65!black}{\word{BCB}}\,\word{C}};
+\node (target) at (0,0) {\word{ABCABCABCABC}};
+\node (empty) at (5.2,0) {$\eps$};
+\node[anchor=east] at (-2.05,1.15) {one gap};
+\node[anchor=east] at (-2.05,-1.15) {two gaps};
+\draw[->] (one) -- (target);
+\draw[->] (two) -- (target);
+\draw[->] (one.east) -- (empty.north west);
+\draw[->] (two.east) -- (empty.south west);
+\end{tikzpicture}
+\caption{A twelve-letter target. Colored blocks are the inserted letters. Arrows represent complete reduction schedules. The top source adds six letters, the one-gap minimum; the bottom adds five.}
+\end{figure}
+
+For the example in the figure, the one-gap insertion $\word{ABCACA}$ erases as $\word{ABCACA}\to\word{ABA}\to\eps$. To erase the whole top source, the $L$--$U$ boundary uses $\word{ABA},\word{BCB},\word{CAC},\word{ABA}$ in that order. The remainder is $\word{CACABC}$, which erases by deleting $\word{ACA}$ and then $\word{CBC}$. In the bottom source erase the two prefix-boundary sandwiches $\word{BCB}$ and $\word{BAB}$ in the intact prefix $\word{ABCABCBBABCA}$. That prefix leaves $\word{ABCACA}$, which erases as above. The suffix $\word{BBCBC}$ erases via $\word{CBC}$.
+
+\section{Relation to prior work and verification}
+Local overlaps give direct failures of confluence. For instance $\word{AABA}$ reduces to the distinct irreducibles $\word{BA}$ and $\word{A}$. Critical-pair analysis explains such failures in the standard rewriting framework \cite{baader}; it does not quantify the excess required for the prescribed target or a restricted placement of the extra letters. The original EraserFork construction \cite{fork} instead handles arbitrary targets. ProtectedEraser \cite{protected} imposes distinct adjacent letters on the source and optimizes a per-letter block construction. Neither source protection nor optimal per-letter block lengths are used here.
+
+Reversing a deletion gives an iterated insertion. The independent-gap description goes back to Ehrenfeucht, Haussler, and Rozenberg \cite{ehr}; the language-constrained subsequence viewpoint also appears in Day, Kosche, Manea, and Schmid \cite{day}. UniversalEraser \cite{universal} proves the gap characterization for these two rules and optimizes a protected source that reaches \emph{every} target up to a given length. Here there is one prescribed target, and the same source must also erase across the positions that survived the target branch. The contribution is the phase obstruction for this second schedule, its matching single-gap construction, and the constant-overhead separation from two gaps. The gap characterization itself is not claimed as new, nor is a general classification of optimal placements.
+
+The obstruction and both cost results are checked with Lean 4.36.0 in the EraserFork module. See \verb|one_gap_dichotomy|, \verb|one_gap_budget_iff|, \verb|two_gap_witness|, and \verb|phase_one_budget_iff| in \texttt{GapCost.lean}. The one-gap budget equivalence quantifies over all starting phases and all natural $m$, including the trivial $m=0$ case. The two-gap witness requires $m>0$ and specifies both gap lengths and a nonempty intervening part. The target reduction for two gaps is \verb|two_gap_keep|. The original theorems \verb|arbitrary_target_fork| and \verb|unbounded_fork| remain in \texttt{Proof.lean}; \verb|cycle_eq_run| identifies the original periodic targets with the phase notation. A separate finite check enumerates legal deletions directly and is not used in the Lean proofs.
+
+\begin{thebibliography}{9}
+\bibitem{baader} F. Baader and T. Nipkow. \emph{Term Rewriting and All That}. Cambridge University Press, 1998, \S6.2.
+\bibitem{ehr} A. Ehrenfeucht, D. Haussler, and G. Rozenberg. On regularity of context-free languages. \emph{Theoretical Computer Science} 27(3), 311--332, 1983. \href{https://doi.org/10.1016/0304-3975(82)90124-4}{DOI}.
+\bibitem{day} J. D. Day, M. Kosche, F. Manea, and M. L. Schmid. Subsequences with gap constraints: Complexity bounds for matching and analysis problems. \emph{ISAAC 2022}, article 64. \href{https://doi.org/10.4230/LIPIcs.ISAAC.2022.64}{DOI}.
+\bibitem{fork} Lean Proofs. \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Results/EraserFork}{EraserFork}. Original Lean development.
+\bibitem{protected} Lean Proofs. \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/ProtectedEraser}{ProtectedEraser}. Lean development.
+\bibitem{universal} Lean Proofs. \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/UniversalEraser}{UniversalEraser}. Paper and Lean development.
+\end{thebibliography}
+\end{document}
