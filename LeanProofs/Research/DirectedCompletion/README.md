@@ -1,5 +1,7 @@
 # Which prescribed two-way links admit a completion?
 
+[Illustrated paper (PDF)](paper/directed-completion.pdf) · [LaTeX source](paper/directed-completion.tex)
+
 Give each edge of a finite simple graph $G$ both directions. Give every remaining pair exactly one direction. Can the resulting digraph avoid every $k$-strong subdigraph? A $k$-strong subdigraph has at least $k+1$ vertices and stays strongly connected after deleting fewer than $k$ vertices.
 
 For $1\le k\le3$, **a completion exists exactly when $G$ has no $k$-connected subgraph**. For every $k\ge4$, Lean constructs a graph from an arbitrary Betweenness instance. The graph always has no $k$-connected subgraph, and **a completion exists exactly when the ordering constraints can all be satisfied**. Both statements are uniform in $k$. [Recursive theorem](Recursive.lean) · [Reduction and explicit counterexample](Proof.lean)
@@ -53,7 +55,7 @@ $$
 \left[\binom n2+2n-3,\quad \binom n2+\left\lfloor\frac{5(n-2)}2\right\rfloor\right]\cap\mathbb Z.
 $$
 
-For the upper bound, any avoiding digraph contributes at most one arc per unordered pair plus one per bidirected pair. Its bidirected graph avoids 3-connected subgraphs and extends on the same vertices to an edge-maximal such graph. Wang and Tian's Theorem 3.9 supplies the directed minimum, which simplifies at $k=3$ to the left endpoint. Their §4 already supplies upper-endpoint examples at even orders. This numerical interval is a deduction using those publications. Lean proves the transfer of upper bounds and of all attained edge-maximal sizes. The two published numerical inputs are used only in this deduction. [Wang and Tian, Theorem 3.9 and §4](https://arxiv.org/html/2605.01269v1) · [Xu, Lai and Tian, Theorem 1.5](https://math.wvu.edu/~hlai2/Pdf/Hong-Jian_Lai_Pdf/266_DAM_2020.pdf)
+For the upper bound, any avoiding digraph contributes at most one arc per unordered pair plus one per bidirected pair. Its bidirected graph avoids 3-connected subgraphs and extends on the same vertices to an edge-maximal such graph. Wang and Tian's Theorem 3.9 supplies the directed minimum, which simplifies at $k=3$ to the left endpoint. Their §4 construction also attains the upper endpoint at both parities. It has $2(n-2)$ bidirected pairs incident with the two separator vertices and $\lfloor(n-2)/2\rfloor$ within the two-vertex blocks. This numerical interval is a deduction using those publications. Lean proves the transfer of upper bounds and of all attained edge-maximal sizes. The two published numerical inputs are used only in this deduction. [Wang and Tian, Theorem 3.9 and §4](https://arxiv.org/html/2605.01269v1) · [Xu, Lai and Tian, Theorem 1.5](https://math.wvu.edu/~hlai2/Pdf/Hong-Jian_Lai_Pdf/266_DAM_2020.pdf)
 
 ## Reproduce the checks
 

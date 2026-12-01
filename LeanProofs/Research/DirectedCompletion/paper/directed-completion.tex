@@ -1,0 +1,456 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\hypersetup{hidelinks,pdfauthor={github.com/jonbaldie/lean-proofs},
+  pdftitle={Prescribed digons and the threshold for strong-subdigraph avoidance}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\budget}{B_k}
+\title{Prescribed digons and the threshold\\ for strong-subdigraph avoidance}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a finite simple graph, replace each edge by both directed arcs and choose one
+direction for each nonedge. We ask whether the resulting digraph can avoid every
+$k$-strong subdigraph. For $1\le k\le3$, this is possible exactly when the prescribed
+graph contains no $k$-connected subgraph. At $k=4$, three shared vertices suffice to
+encode Betweenness. The reduction extends to every $k\ge4$ and its output always
+avoids the undirected obstruction. It gives NP-completeness for each fixed $k\ge4$,
+even on that promise. A linear bound on the number of nodes in a separator
+certificate gives NP membership and supports an executable solver at the lower
+thresholds. Lean 4 checks the obstruction theorem, the solver, the certificate bound,
+the uniform reduction, and its matrix representation.
+\end{abstract}
+
+\section{The completion problem}
+Let $G$ be a finite simple graph on $V$. A \emph{completion} $D$ is a loopless
+digraph on $V$ with a \emph{digon} (both arcs) on each edge of $G$ and exactly
+one arc on each nonedge. Every completion is semicomplete, meaning that each
+distinct pair has at least one arc.
+
+Fix a positive integer $k$. A digraph is \emph{$k$-strong} if it has at least
+$k+1$ vertices and remains strongly connected after deleting any set of fewer
+than $k$ vertices. Undirected $k$-vertex-connectivity uses ordinary connectivity
+after the same deletions and the same size requirement. We test every vertex
+subset. Since adding arcs preserves connectivity after deletion, it suffices
+to test induced subdigraphs. The same reasoning applies to undirected edges.
+
+A $k$-connected subgraph of $G$ becomes $k$-strong in every completion. Can the
+choice of directions itself force an obstruction? The answer also governs a
+saturation construction. If $G$ is maximal without a $k$-connected subgraph,
+any avoiding completion of $G$ becomes saturated under arc addition.
+
+A Betweenness instance consists of $n$ explicitly given labels and a list
+$\mathcal C$ of $m$ ordered triples of distinct labels. A strict total order
+satisfies $(a,b,c)$ if $a<b<c$ or $c<b<a$. The input may repeat constraints
+and may leave labels unused.
+
+\begin{theorem}[Completion threshold]\label{thm:main}
+For every finite simple graph $G$ and every $1\le k\le3$, an avoiding
+completion exists if and only if $G$ contains no $k$-connected subgraph.
+
+For every integer $k\ge4$ and every Betweenness instance $\mathcal C$, there is
+an explicitly constructed simple graph $G_{k,\mathcal C}$ on $N$ vertices
+satisfying all three conditions
+\begin{align*}
+ &G_{k,\mathcal C}\text{ has no }k\text{-connected subgraph},\\
+ &G_{k,\mathcal C}\text{ has a completion avoiding every }k\text{-strong subdigraph}\\
+ &\qquad\Longleftrightarrow\quad \mathcal C\text{ has a satisfying strict total order},\\
+ &N\le n+4(n^3+2m)+(k-4).
+\end{align*}
+\end{theorem}
+
+In particular, the undirected test ceases to decide feasibility at $k=4$.
+The proof identifies why the change occurs. A split with two shared vertices
+can require agreement on just one pair. A split with three shared vertices can
+prescribe relations among three directions.
+
+\section{Separators and compatible completions}
+A digraph on at least $k+1$ vertices fails the $k$-strong test exactly when
+some deletion of fewer than $k$ vertices leaves a partition into two nonempty
+sets with no arc from the second set to the first. Indeed, in a nonstrong
+digraph, the vertices reachable from one vertex that fails to reach another
+form a nonempty proper set with no arc leaving it. Conversely, a walk from
+that set to its complement would need a first arc leaving the set.
+
+\begin{lemma}[Gluing across a small overlap]\label{lem:glue}
+Let $V=L\cup R$ with $S=L\cap R$ and $|S|<k$. Suppose no edge of $G$
+joins $L\setminus R$ to $R\setminus L$. If avoiding completions of $G[L]$
+and $G[R]$ agree on $S$, they extend to an avoiding completion of $G$.
+\end{lemma}
+
+\begin{proof}
+Keep both completions on their own vertex sets and direct each cross pair from
+$L\setminus R$ to $R\setminus L$. Agreement makes the digraph well defined.
+Every cross pair is a nonedge of $G$, so the result has exactly the prescribed
+digons. Any candidate witness contained in one piece fails there. Any other
+candidate has vertices on both exclusive sides. Delete its vertices in $S$.
+The survivors cannot walk from the right exclusive side to the left one.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,
+  part/.style={rounded corners,draw,thick,minimum width=24mm,minimum height=18mm}]
+\node[part,fill=blue!6] (l) at (-3.6,0) {$L\setminus R$};
+\node[part,fill=blue!6] (r) at (3.6,0) {$R\setminus L$};
+\node[part,fill=black!4,minimum width=15mm,minimum height=10mm] (s) at (0,1.55) {$S$};
+\draw[dashed,thick] (l.north east)--(s.south west) (s.south east)--(r.north west);
+\node[above] at (s.north) {Common restriction};
+\draw[->,thick,blue!70!black] (l.east) --
+  node[midway,below=4pt] {Orientation of all cross pairs} (r.west);
+\end{tikzpicture}
+\caption{The two completed pieces overlap on $S$. Dashed segments denote
+membership in a piece and carry no arc claim. Deleting $S$ blocks every
+return across the split, including in an induced witness.}\label{fig:glue}
+\end{figure}
+
+To prove the first part of Theorem~\ref{thm:main}, assume $G$ avoids the
+undirected obstruction. Induct on $|V|$. If $|V|\le k$, any completion works.
+Otherwise $G$ itself fails the $k$-connectivity test. Delete a separating set
+$S$ of fewer than $k$ vertices, split the rest into two nonempty parts with no
+crossing edge, and add $S$ back to both parts. Each smaller piece inherits
+undirected avoidance and has an avoiding completion by induction.
+
+Since $k\le3$, $S$ has at most two vertices. On a shared edge both completions
+contain the digon. On a shared nonedge, if their directions disagree, reverse
+all arcs in one completion. This preserves the digons and reverses every walk,
+so it preserves avoidance. The two pieces now agree and Lemma~\ref{lem:glue}
+applies. Necessity follows from the prescribed digons.
+
+\section{Three terminals can constrain an order}
+Use terminals $a,b,c$, a private vertex $w$, and three private hubs
+$h_1,h_2,h_3$. The four \emph{outer vertices} are $a,b,c,w$. Prescribe all
+twelve hub-to-outer digons and no digons among the hubs or among the terminals.
+There are two ways to finish the list of prescribed digons. The \emph{acyclic}
+gadget adds $wa$. The \emph{extreme} gadget adds $wb$ and $wc$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  vertex/.style={draw,circle,inner sep=0pt,minimum size=6mm,fill=white},
+  hub/.style={vertex,fill=blue!10}]
+\foreach \shift/\name/\mode in {0/Acyclic/0,6.1/Extreme/1} {
+\begin{scope}[xshift=\shift cm]
+  \node[font=\small\bfseries] at (1.8,2.3) {\name};
+  \foreach \v/\x in {a/0,b/1.2,c/2.4,w/3.6} \node[vertex] (\v) at (\x,.3) {$\v$};
+  \foreach \i/\x in {1/.6,2/1.8,3/3} \node[hub] (h\i) at (\x,-1.5) {$h_\i$};
+  \foreach \i in {1,2,3} \foreach \v in {a,b,c,w}
+    \draw[blue!65!black] (h\i)--(\v);
+  \ifnum\mode=0
+    \draw[thick] (a) to[out=76,in=104,looseness=.77] (w);
+  \else
+    \draw[thick] (b) to[out=70,in=110,looseness=.9] (w);
+    \draw[thick] (c) to[out=68,in=115,looseness=.95] (w);
+  \fi
+\end{scope}
+}
+\end{tikzpicture}
+\caption{Prescribed digons in the two seven-vertex gadgets. Each segment
+represents both arcs. Every unmarked pair receives one arc in a completion.
+The terminals $a,b,c$ are the only vertices shared with the rest of the
+construction.}\label{fig:gadgets}
+\end{figure}
+
+\begin{lemma}[Forcing and extending]\label{lem:gadgets}
+In an avoiding completion at $k=4$, the acyclic gadget forces the terminal
+tournament to be transitive. The extreme gadget forces the two arcs incident
+with $a$ on the terminals to both point away from $a$ or both point toward
+$a$. In each gadget, every terminal tournament satisfying its condition
+extends to an avoiding completion.
+\end{lemma}
+
+\begin{proof}
+If the four outer vertices induce a strong digraph, all seven vertices form
+a $4$-strong subdigraph. Deleting the three hubs leaves a strong digraph by
+hypothesis. Any deletion of at most three vertices that leaves a hub also
+leaves an outer vertex. The surviving vertices on the two sides connect in
+both directions through the hub-to-outer digons.
+
+For the acyclic gadget, a directed terminal triangle joins $w$ through the
+digon $wa$, making the four outers strong. For the extreme gadget, the
+digons $wb,wc$ make $\{b,c,w\}$ strong. If $a$ has one incoming and one
+outgoing arc to $b,c$, the four outers are strong. These arguments use only
+arcs present in every completion of the respective terminal tournament.
+
+For the extension, orient the pairs of hubs by their increasing indices.
+In the acyclic gadget, put $w$ in the same position as $a$ relative to
+$b,c$, so the three blocks $\{a,w\},\{b\},\{c\}$ have all arcs forward in
+the terminal order. In the extreme gadget, orient $aw$ in the same direction
+relative to $a$ as $ab$ and $ac$. All arcs between $a$ and $\{b,c,w\}$ then
+point one way. In each case the four outers are nonstrong.
+
+Consider any vertex set of size greater than four. If it includes all four
+outers, delete its hubs to leave the nonstrong outer digraph. If it includes
+at most three outers, it must contain a hub. Keep its last hub in the hub
+order and delete its outer vertices. At least two hubs survive, and the last
+hub cannot reach any other. Both deletions remove at most three vertices.
+\end{proof}
+
+Each gadget's undirected graph avoids a $4$-connected subgraph. For example,
+the transitive order $a<b<c$ satisfies both types, so each prescribed graph
+has a local avoiding completion. The necessity argument in
+Theorem~\ref{thm:main} then gives local undirected avoidance.
+
+\section{The reduction and a worked instance}
+Start with $n$ independent terminals. For each ordered triple of distinct
+terminals, attach an acyclic gadget. For each constraint $(a,b,c)$, attach
+an extreme gadget at $(a,b,c)$ and another at $(c,b,a)$. Each gadget adds
+four private vertices and meets the previously built graph on its three
+terminals, with no prescribed edge crossing between exclusive sides. The
+undirected graph avoids every $4$-connected subgraph by induction. A witness
+contained in the old graph or the gadget fails there. A witness meeting
+both exclusive sides is separated by deleting its shared terminals.
+
+A completion restricts to a tournament on the independent terminals. If it
+avoids $4$-strong subdigraphs, the acyclic gadgets rule out directed
+triangles. A tournament without a directed triangle is transitive, since
+$x\to y$ and $y\to z$ would form a triangle with $z\to x$. The two extreme
+gadgets for $(a,b,c)$ force $a$ and $c$ to be the extreme elements of the
+restricted order, so $b$ is between them. Conversely, given a satisfying
+order, orient each terminal pair forward in that order. The resulting
+transitive tournament avoids every $4$-strong subdigraph. Extend the
+prescribed directions through each gadget by Lemma~\ref{lem:gadgets}.
+At each attachment the local completion agrees with the existing one on
+the three terminals, so Lemma~\ref{lem:glue} applies.
+
+For the worked instance, take the labels $0,1,2$. The single constraint
+$(0,1,2)$ is feasible. With $0<1<2$, the extreme gadget on $(0,1,2)$
+has both terminal arcs out of $0$, and the one on $(2,1,0)$ has both into
+$2$. The local extension rules and forward cross arcs determine one
+completion once an attachment order has been fixed. Adding the constraint
+$(0,2,1)$ requires $2$ to be the middle of the same three labels. Figure~\ref{fig:example}
+shows the two incompatible demands. The negative instance has six acyclic
+gadgets and four extreme gadgets. Its order is $3+4(6+4)=43$ at threshold
+four, and its prescribed graph still satisfies undirected avoidance.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,
+  term/.style={draw,circle,inner sep=0pt,minimum size=7mm,fill=white},
+  mid/.style={term,fill=blue!13}]
+\node[anchor=east] at (-.65,1) {$(0,1,2)$ requires};
+\node[term] (a) at (0,1) {$0$};
+\node[mid] (b) at (1.4,1) {$1$};
+\node[term] (c) at (2.8,1) {$2$};
+\node[anchor=east] at (-.65,-.1) {$(0,2,1)$ requires};
+\node[term] (d) at (0,-.1) {$0$};
+\node[mid] (e) at (1.4,-.1) {$2$};
+\node[term] (f) at (2.8,-.1) {$1$};
+\draw[->,thick] (a)--(b);
+\draw[->,thick] (b)--(c);
+\draw[->,thick] (d)--(e);
+\draw[->,thick] (e)--(f);
+\node[anchor=west] at (3.4,1) {or its reverse};
+\node[anchor=west] at (3.4,-.1) {or its reverse};
+\end{tikzpicture}
+\caption{The chains show the allowed strict orders for each constraint up
+to reversal. The shaded middle label is invariant under reversal. An
+avoiding completion would have to give the two rows a common order.}
+\label{fig:example}
+\end{figure}
+
+\paragraph{Raising the threshold.}
+Add one new vertex $z$ with a prescribed digon to every old vertex. Any old
+$k$-strong witness becomes $(k+1)$-strong after adjoining $z$. A deletion of
+at most $k$ vertices either leaves $z$, which connects the survivors, or
+uses one deletion on $z$ and fewer than $k$ on the old witness. Conversely,
+remove $z$ if present from any $(k+1)$-strong witness. The remaining set has
+at least $k+1$ vertices. For any further deletion of fewer than $k$ old
+vertices, the original witness guarantees connectivity after these
+deletions together with $z$ if present. The same argument works for
+undirected edges and connectivity. Completions restrict and extend uniquely
+on the new pairs. Iterating $k-4$ times proves the second part of
+Theorem~\ref{thm:main}. There are at most $n^3+2m$ gadgets, and each
+iteration adds one vertex. The worked negative instance therefore has
+$k+39$ vertices at every $k\ge4$.
+
+\section{Certificates and the complexity classification}
+For any digraph $D$ on $N$ vertices, a separator tree starts with the entire
+vertex set. A node is a leaf if its set has at most $k$ vertices. Otherwise a
+split uses two proper subsets $L,R$ covering the node's set, with
+$|L\cap R|<k$ and no arc from $R\setminus L$ to $L\setminus R$. A valid
+tree proves avoidance by the crossing argument of Lemma~\ref{lem:glue}.
+Conversely, in an avoiding digraph every induced set of size greater than
+$k$ admits such a split by the directed cut test. Recursion gives a valid
+tree.
+
+The number of nodes is at most $\budget(N)=2\max(N-k,0)+1$. To see
+this, let $u$ be the parent size and $\ell,r$ the child sizes.
+If both exceed $k$, then $\ell+r\le u+k-1$ and
+$\budget(\ell)+\budget(r)+1\le\budget(u)$. If exactly one exceeds $k$,
+its size is at most $u-1$, which releases two units for the node and the
+other child. If neither exceeds $k$, their budgets plus the node cost three,
+at most $\budget(u)$ since $u>k$. This accounting also bounds the visited
+nodes when a search terminates early at a failed split.
+
+For fixed $k$, a splitter can enumerate deletion lists of length at most
+$k-1$. The number at a node is at most $\sum_{i=0}^{k-1}N^i$.
+For each deletion and surviving start vertex, grow the reachable set by
+adding a vertex reached by one more arc until no addition is possible.
+If a survivor lies outside, the reachable set and its complement give the
+split. Each step uses polynomial-time scans on explicit adjacency data.
+Any valid split suffices because both children inherit avoidance. At $k\le3$,
+apply the leaf orientation, reversal, and gluing rules to the resulting tree.
+This also gives a polynomial-time construction of an explicit completion
+by storing and combining the arc matrices at the nodes.
+
+For every fixed $k\ge4$, the reduction uses polynomially many constant-size
+attachments and can write the result as a square Boolean matrix in polynomial
+time. A certificate consists of a completion matrix and a separator tree.
+The tree has $O(N)$ nodes, each with at most two vertex lists of length
+at most $N$. All split conditions and the completion rules can be checked
+by scans of the lists and matrices. Opatrný's NP-completeness theorem for
+Betweenness \cite{opat} now gives the following classification.
+
+\begin{corollary}
+For every fixed $1\le k\le3$, avoiding completion is decidable in
+polynomial time. For every fixed $k\ge4$, it is NP-complete, with NP-hardness
+already on inputs having no $k$-connected subgraph.
+\end{corollary}
+
+\section{Saturated arc counts}
+Call a digraph saturated if it avoids every $k$-strong subdigraph and adding
+any missing arc between distinct vertices creates one. For $k\le3$, take an
+edge-maximal graph $G$ with no $k$-connected subgraph. An avoiding completion
+has $\binom{N}{2}+|E(G)|$ arcs. Every missing arc is the reverse of a
+present arc on a nonedge of $G$. Adding it creates a digon and realizes
+$G$ plus that edge inside the new digon graph. Edge-maximality therefore
+gives a forbidden witness. For an upper bound on any avoiding digraph,
+its digon graph avoids $k$-connected subgraphs and its arc count is at most
+$\binom{N}{2}$ plus the edge count of its digon graph.
+
+In particular, for $k=3$ and $N\ge4$ the full spectrum of saturated arc
+counts is
+\[
+\left[\binom{N}{2}+2N-3,\ \binom{N}{2}+
+      \left\lfloor\frac{5(N-2)}2\right\rfloor\right]\cap\mathbb Z.
+\]
+Xu, Lai, and Tian's Theorem~1.5 gives every edge-maximal undirected edge
+count from $2N-3$ to $\lfloor5(N-2)/2\rfloor$ \cite{xlt}. The transfer
+realizes each saturated arc count in the interval. Extending the digon graph
+of any avoiding digraph to an edge-maximal one on the same vertex set gives
+the upper bound. Wang and Tian's Theorem~3.9 gives the directed minimum,
+which at $k=3$ equals the left endpoint \cite{wt}. Their Section~4
+construction also gives the upper endpoint for both parities. The two
+overlap vertices supply $2(N-2)$ digons, and the full two-vertex blocks
+supply another $\lfloor(N-2)/2\rfloor$. The transfer gives the matching
+upper bound and realizes every intermediate count.
+
+\section{Relation to prior work and Lean scope}
+Bang-Jensen, Huang, and Zhu study completions of partially oriented graphs
+into oriented graphs, including the problem of making the completed digraph
+spanning $k$-strong \cite{bjhz}. Their input fixes single directions and
+their output excludes digons. Bodirsky and Guzmán-Pro give a complexity
+classification for completion with forbidden tournaments, also with
+oriented outputs \cite{bg}. Their symmetric input pairs are resolved by
+keeping one arc. In our problem these pairs retain both arcs, and avoidance
+ranges over all $k$-strong witnesses. Henzinger, Krinninger, and Loitzenbauer
+compute maximal strongly connected subgraphs at vertex-connectivity
+thresholds in a given digraph \cite{hkl}. Here the unknown directions are
+part of the decision problem.
+
+Wang and Tian use one-way crossings of small separators in their
+saturation arguments \cite{wt}. The separator argument is shared.
+The contribution here is the prescribed-digon threshold: reversal gives
+compatibility on overlaps of size at most two, and the two three-terminal
+gadgets realize a promise-preserving reduction at the next threshold.
+In particular, the arXiv version of Bodirsky and Guzmán-Pro's
+Theorem~60 also starts at $k=4$, but forbids a transitive tournament on
+$k$ vertices and lifts the reduction with a universal sink \cite{bg}.
+Our lift prescribes a universal digon neighbor and increases the number
+of deletions a witness must survive. The cited results concern different
+completion constraints. Priority for the prescribed-digon threshold
+remains open.
+
+\paragraph{Formal artifact.}
+All declarations below are in \texttt{DirectedCompletion} or its
+\texttt{Betweenness} and \texttt{CutTree} namespaces. The pinned toolchain
+is Lean 4.36.0 with its bundled library. The following command builds the module.
+\begin{verbatim}
+lake build LeanProofs.Research.DirectedCompletion.Proof
+\end{verbatim}
+\noindent\texttt{Basic.lean} and \texttt{Order.lean}.
+  A duplicate-free list specifies the vertex set in the main statements.
+  The relation on that list represents arcs. Witness lists are duplicate-free
+  and their lengths are strictly greater than $k$. Deletion lists may include
+  irrelevant vertices or repetitions, which do not increase the set of
+  deleted witness vertices. \texttt{strong\_iff\_walks} proves the equivalence
+  of the cut test and survivor reachability by walks inside the witness.
+
+\medskip\noindent\texttt{Recursive.lean} and \texttt{Solver.lean}.
+  \texttt{recursive\_completion\_iff} assumes a symmetric loopless relation,
+  a duplicate-free vertex list, and $k\le3$. Lean also covers $k=0$, when
+  the deletion condition is vacuous and every nonempty witness is strong
+  by the formal definition. \texttt{solve\_spec} additionally assumes
+  decidable equality and adjacency, verifies every returned orientation,
+  and proves that \texttt{none} is equivalent to infeasibility.
+
+\medskip\noindent\texttt{Certificate.lean}.
+  \texttt{CutTree.avoidance\_certificate\_iff} gives the valid-tree
+  equivalence and node bound for any directed relation and natural $k$.
+  It assumes decidable equality and a duplicate-free list.
+
+\medskip\noindent\texttt{Gadgets.lean}.
+  \texttt{gadget\_forces} and \texttt{gadget\_extends} check the local
+  equivalences on \texttt{Fin 7}. The kernel verifies finite cut tables.
+  For an invalid terminal orientation the table rules out every small
+  outgoing boundary with a vertex beyond it. For a valid orientation it
+  supplies a small outgoing boundary for each candidate witness of size
+  greater than four. Lemma~\ref{lem:gadgets} gives the corresponding
+  graph argument.
+
+\medskip\noindent\texttt{Proof.lean} and \texttt{Instance.lean}.
+  \texttt{Betweenness.betweenness\_reduction} quantifies over $k\ge4$ and
+  any list of triples of pairwise distinct elements of $\mathrm{Fin}(n)$.
+  It proves simplicity, the undirected promise, feasibility equivalence,
+  and the stated vertex bound on the numeric vertex list.
+  \texttt{matrix\_size} and \texttt{matrix\_entry} verify the Boolean
+  matrix. The checked negative instance has order $k+39$ by
+  \texttt{promised\_counterexample}.
+
+\medskip\noindent\texttt{Saturation.lean}.
+  \texttt{extremal\_transfer} checks the bound equivalence and
+  \texttt{saturation\_transfer} checks the saturated construction
+  for $k\le3$. The numerical spectrum uses the cited theorems.
+
+The NP-completeness classification and polynomial-time analyses use the
+checked statements and the written arguments above. They are mathematical
+consequences stated here with an explicit input model.
+
+\begin{thebibliography}{9}
+\bibitem{opat}
+J. Opatrný. Total ordering problem. \emph{SIAM Journal on Computing}
+8(1), 111--114, 1979.
+\href{https://doi.org/10.1137/0208008}{doi:10.1137/0208008}.
+\bibitem{bjhz}
+J. Bang-Jensen, J. Huang, and X. Zhu. Completing orientations of partially
+oriented graphs. \emph{Journal of Graph Theory} 87(3), 285--304, 2018.
+\href{https://arxiv.org/abs/1509.01301}{arXiv:1509.01301}.
+\bibitem{bg}
+M. Bodirsky and S. Guzmán-Pro. Forbidden tournaments and the orientation
+completion problem. \emph{SIAM Journal on Discrete Mathematics}
+39(1), 170--205, 2025.
+\href{https://doi.org/10.1137/23M1604849}{doi:10.1137/23M1604849},
+\href{https://arxiv.org/abs/2309.08327}{arXiv:2309.08327}.
+\bibitem{hkl}
+M. Henzinger, S. Krinninger, and V. Loitzenbauer. Finding 2-edge and
+2-vertex strongly connected components in quadratic time. \emph{ICALP},
+713--724, 2015.
+\href{https://arxiv.org/abs/1412.6466}{arXiv:1412.6466}.
+\bibitem{xlt}
+L. Xu, H.-J. Lai, and Y. Tian. On the extremal sizes of maximal graphs
+without $(k+1)$-connected subgraphs. \emph{Discrete Applied Mathematics}
+285, 397--406, 2020.
+\href{https://doi.org/10.1016/j.dam.2020.06.003}{doi:10.1016/j.dam.2020.06.003}.
+\bibitem{wt}
+Q. Wang and Y. Tian. Extremal problems for the family of $k$-strongly
+connected digraphs. Preprint, 2026.
+\href{https://arxiv.org/abs/2605.01269v1}{arXiv:2605.01269v1}.
+\end{thebibliography}
+\end{document}
