@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{163749}\definecolor{accent}{HTML}{007A70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=ink,pdftitle={One order for two walls: shortest signed firings in integer boxes}}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}\newcommand{\A}{\mathbf 1_A}\newcommand{\mass}{\lVert c\rVert_1}
+\newcommand{\paperhead}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\tikzset{vertex/.style={draw=ink,circle,fill=white,minimum size=6mm,inner sep=1pt},pole/.style={draw=ink,rectangle,fill=ink!10,minimum size=6mm},edge/.style={thick,ink},repair/.style={very thick,accent,dashed}}
+\setlength{\parindent}{1.2em}\setlength{\emergencystretch}{1em}
+\begin{document}
+\begin{center}
+{\Large\bfseries One order for two walls}\par\smallskip
+{\large Shortest signed firings in integer boxes}\par\medskip
+{\small Triple Move Reachability $\cdot$ Research release candidate}
+\end{center}
+\begin{abstract}
+A signed firing at a vertex transfers one unit to each neighbor, or undoes that transfer. Given independent lower and upper bounds on every entry, when can one always retain the unrestricted shortest distance? On a grounded graph, with endpoint margins at least degree minus one at active vertices and half the number of active neighbors rounded down at passive vertices, a single test pair decides the question. Its shortest paths give precisely the vertex orders that resolve simultaneous rounding events for \emph{every} signed script. Recognition reduces to classical $st$-numbering. On a path, the result gives a geodesic of adjacent triple moves with one unit of slack at each interior entry and none at the ends. Lean checks the graph equivalence in both directions, the single-pair test, the path theorem, and its interior sharpness. The reduction to classical numbering and the reference implementation are separate from the formal proof.
+\end{abstract}
+\section{States live in a different space from moves}
+A move can look short in one coordinate system and large in another. Firing the middle of $(0,0,0)$ gives $(1,-2,1)$: one unit step in the firing count, but a change of two in the middle entry. With sufficient lower padding alone one can join two states by following positive firings from each to a common state, reversing the second leg. An upper bound can make this very route illegal. We ask about bounds on the \emph{current state}, not on how many times a site may fire.
+
+Let $G=(V,E)$ be finite, simple and undirected, with active set $A\subseteq V$. Every component meeting $A$ must contain a passive vertex (\emph{grounding}). Let $d_v$ be the degree and $k_v=|N(v)\cap A|$. A script $c\in\Z^A$ is extended by zero off $A$. Define
+\[
+ (Fc)_v=\sum_{w\sim v}(c_w-c_v).
+\]
+A state is in $\Z^V$. One step adds $\pm F\mathbf 1_v$ for $v\in A$. Write $y=x+Fc$ for compatible endpoints. If $Fz=0$, the identity
+\[
+ -\sum_v z_v(Fz)_v=\sum_{\{v,w\}\in E}(z_v-z_w)^2
+\]
+forces $z$ to be constant on each component. The passive value fixes the constant to zero. Thus $c$ is unique; any word of signed firings from $x$ to $y$ must have net counts $c$. At least $\mass=\sum_{v\in A}|c_v|$ steps are needed. Taking just the prescribed steps attains this length without constraints. Equality requires using only the prescribed sign and count at each vertex. Grounding matters here: a component with no passive vertex admits constant shifts of the script.
+
+\newpage
+\section{One test pair decides all boxes}
+Fix integer lower and upper margins $\ell,u\ge0$ on $V$. The smallest box for endpoints $x,y$ with those margins is
+\[
+ H(x,y)=\prod_{v\in V}[\min(x_v,y_v)-\ell_v,\;\max(x_v,y_v)+u_v].
+\]
+Containment of $H(x,y)$ is exactly the margin condition on an integer box $B$. Thus a path in $H$ works for every qualifying $B$; to refute universality one such $H$ suffices. Define the lower-critical set $C_- = \{v\in A:k_v=d_v,\;\ell_v=d_v-1\}$, and define $C_+$ with $u$ in place of $\ell$.
+\begin{theorem}\label{thm:main}
+Assume grounding. At active vertices let $\ell_v,u_v\ge d_v-1$; at passive vertices let $\ell_v,u_v\ge\lfloor k_v/2\rfloor$. Then the following are equivalent:
+\begin{enumerate}
+\item For every $x\in\Z^V$, $c\in\Z^A$, and integer box $B\supseteq H(x,x+Fc)$ there is a signed unit path inside $B$ from $x$ to $x+Fc$ of length $\mass$.
+\item The pair $0,F\A$ has a path of length $|A|$ inside $H(0,F\A)$.
+\item Some linear order of $A$ gives every $v\in C_-$ an earlier neighbor and every $v\in C_+$ a later neighbor, both in $A$.
+\end{enumerate}
+\end{theorem}
+An empty active set uses the empty order and path. This is a criterion for the stated regime, not a description of all working margins below it.
+
+\paperhead{The once-positive test} (1) implies (2). By uniqueness, a path as in (2) is a permutation of the positive firings, one per active vertex. Let $r_v$ be the number of active neighbors preceding $v$. At $v\in A$ the target entry is $k_v-d_v\le0$. The largest prefix value before firing $v$ is $r_v$; the smallest after firing it is $r_v-d_v$. Before the firing the entry never falls below zero, and after it the entry never exceeds its target. Thus all prefixes respect the box exactly when
+\begin{equation}\label{eq:quota}
+             k_v-\ell_v\ \le\ r_v\ \le\ u_v \qquad (v\in A).
+\end{equation}
+Passive entries increase from zero to $k_v$ and require no slack for this test. Formula \eqref{eq:quota} holds for any nonnegative margins. In the theorem's regime, the lower inequality is automatic except when $v\in C_-$, where it requires $r_v\ge1$. The upper one is automatic except on $C_+$, where it requires $r_v<k_v$. This proves (2) equivalent to (3). It does not yet explain why the permutation controls scripts with unequal counts or with both signs.
+
+\newpage
+\section{From an order to a shortest path}
+Fix an order as in (3). Follow the segment $tc$ in script space, $0\le t\le1$, rounding each coefficient to a nearest integer. The $j$th jump at a nonzero site occurs at
+\[
+ t=\frac{2j-1}{2|c_v|},\qquad j=1,\ldots,|c_v|.
+\]
+At a common crossing, change the tied entries \emph{one at a time}. Process negative scripts first, positive scripts second. Within each sign use decreasing \emph{signed value} $c_v$ (thus $-1$ before $-3$). For equal values use the reference order on positives and its reverse on negatives. The resulting word has length $\mass$ and ends at $c$. It remains to control every intermediate row at a tie.
+
+\begin{lemma}[Only a flat, fully tied star can fail]\label{lem:extreme}
+At any prefix of a crossing, put $e=q-tc$ where $q$ is the current rounded script. If a lower bound is violated at $v$, then $v\in C_-$, $(Fc)_v=0$, $e_v=1/2$ and $e_w=-1/2$ for every neighbor $w$. For an upper violation replace $C_-$ by $C_+$ and reverse both signs.
+\end{lemma}
+\begin{proof}
+The current row equals $(1-t)x+ty+Fe$. All $|e_w|\le1/2$; passive errors vanish. At a passive vertex $|(Fe)_v|\le k_v/2$. A violation needs discrepancy of at least $\lfloor k_v/2\rfloor+1$ because the state and box limits are integers. At an active vertex $|(Fe)_v|\le d_v$. A lower violation needs discrepancy at most $-(\ell_v+1)\le-d_v$. Equality is necessary throughout: every neighbor contributes $e_w-e_v=-1$, so all neighbors are active and tied. Moreover the chord value must equal the lower endpoint of the hull interval \emph{before padding}, not merely lie close to it. Otherwise even subtracting $d_v$ could not reach the first forbidden integer. Since $0<t<1$, this forces $x_v=y_v$, i.e. $(Fc)_v=0$. Negating the error inequalities gives the upper case.
+\end{proof}
+\paperhead{A harmonic star} Flat endpoints mean $d_vc_v=\sum_{w\sim v}c_w$. Thus either all local coefficients equal the center's, or there are neighbors $a,b$ with $c_a<c_v<c_b$. At a fully tied star all these coefficients are nonzero. Call error $+1/2$ \emph{high} and $-1/2$ \emph{low}. A tied positive site is high after its jump; a tied negative site is high before its jump. To rule out each violation it is enough to exhibit a neighbor sharing the center's error, on the side in question. The tie order is designed for exactly this test.
+
+\newpage
+\paperhead{Unequal coefficients} Suppose first that $v$ is high. If $c_v>0$, then $b$ is positive and has already jumped, since $c_b>c_v$. If $c_v<0$, then $a$ is negative and has not yet jumped, since $c_a<c_v$. Either way a neighbor is high. Now suppose $v$ is low. If $a,v$ are positive, $a$ has not jumped; if $v,b$ are negative, $b$ has jumped. Both give a low neighbor. The remaining cases have $c_a<0<c_b$. If both neighbors were high, $b$ would already have jumped while $a$ had not, contradicting negative-before-positive order.
+
+\paperhead{Equal coefficients} For a lower violation the center is high and $v\in C_-$. Take an earlier neighbor. For positive common value it has already jumped; for negative common value, reverse order means it has yet to jump. In both cases it is high. For an upper violation take a later neighbor of the low center in $C_+$: for a positive value it is still waiting; for a negative value it has jumped. It is low. These contradictions to Lemma~\ref{lem:extreme} prove (3) implies (1) and complete Theorem~\ref{thm:main}.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=1.52cm,y=.60cm,font=\small]
+\fill[accent!9] (-.2,-1) rectangle (5.2,1);
+\foreach \v in {-1,0,1,2} {\draw[gray!45] (-.2,\v)--(5.2,\v);\node[left] at (-.2,\v){$\v$};}
+\draw[accent,very thick] (0,0)--(1,1)--(2,0)--(3,1)--(4,-1)--(5,0);
+\foreach \i/\j in {0/0,1/1,2/0,3/1,4/-1,5/0} {\fill[accent] (\i,\j) circle(2pt);}
+\draw[dashed,thick,ink] (1,1)--(2,2);\node[above right,ink] at (2,2){positive-first prefix};
+\foreach \i/\j in {0/start,1/{$+a$},2/{$-c$},3/{$+a$},4/{$+b$},5/{$+a$}} {\node[below] at (\i,-1.15){\j};}
+\draw[|-|,ink] (1.88,-2.7)--(4.12,-2.7);\node[below] at (3,-2.7){three jumps at $t=1/2$};
+\end{tikzpicture}
+\caption{Middle entry of the five-site path with interior sites $a,b,c$ and script $(3,1,-1)$. The endpoint rows are $0$ and $(3,-5,0,3,-1)$, so the allowed middle interval is $[-1,1]$ (shaded). The correct tie sequence $-c,+a,+b$ keeps the middle entry inside. If $+a$ goes first at the tie, the script prefix $(2,0,0)$ gives the forbidden value $2$. Lines connect successive integer states; they are not additional moves.}\label{fig:tie}
+\end{figure}
+\paperhead{The schedule is exact} Store the next crossing of each nonzero coefficient in a priority queue keyed first by rational time, then by the tie rules. After popping a site, insert its next crossing if any. With $a=|A|$ this uses $O(a)$ records and $O((a+\mass)\log(2+a))$ comparisons. These are comparison counts, not bit complexity bounds. No grid of common denominators and no search through the box are needed. If only endpoints are given, solve the grounded active principal system over the rationals, check integrality, and verify $Fc=y-x$ at \emph{all} vertices. Its nonsingularity follows from the energy identity with passive coefficients zero.
+
+\newpage
+\section{Recognition and the failure of separate one-sided tests}
+For $A\ne\varnothing$ augment $G[A]$ by two new vertices $s,t$ and the edge $st$. Join $s$ to all $v\notin C_-$ in $A$, and join $t$ to all $v\notin C_+$ in $A$. An order in (3), bracketed by $s,t$, gives every internal vertex both an earlier and a later neighbor. Conversely deleting $s,t$ from such an $st$-numbering leaves precisely a common order. By the classical $st$-numbering theorem this is equivalent to biconnectivity of the augmented graph and is recognizable in linear time \cite{st}. The numbering theorem, including its algorithm, is not a new result here.
+
+There is also a simple constructive implementation. Begin with $s,t$ ordered. In a biconnected graph each remaining connected component attaches at two or more distinct old vertices: a sole attachment would be a cut vertex. Insert a path between two attachments with its new internal vertices following the earlier attachment. The old witnesses stay ordered, and each new vertex has an earlier and a later neighbor on the path. Iterate. A missing attachment or sole attachment certifies failure. The companion uses repeated graph searches for simplicity, not the linear-time numbering algorithm. On rejection the fixed pair in (2) is an explicit counterexample to \emph{geodesicity}, not in general to connectivity.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=1.18cm,y=.90cm,font=\small]
+\begin{scope}
+\node[pole] (p) at (-1.2,0){$p$};\node[vertex] (a) at (0,0){$a$};\node[vertex] (b) at (1.3,.85){$b$};\node[vertex] (c) at (1.3,-.85){$c$};\draw[edge] (p)--(a)--(b)--(c)--(a);
+\node at (.05,-1.65){grounded graph};
+\end{scope}
+\begin{scope}[xshift=5.5cm]
+\node[pole] (s) at (-1.3,.85){$s$};\node[pole] (t) at (-1.3,-.85){$t$};\node[vertex] (a2) at (0,0){$a$};\node[vertex] (b2) at (1.3,.85){$b$};\node[vertex] (c2) at (1.3,-.85){$c$};\draw[edge] (s)--(t)--(a2)--(s) (a2)--(b2)--(c2)--(a2);\draw[repair] (c2)--(t);\node at (.05,-1.65){augmented graph and repair};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: only $p$ is passive. Right: with both active margins $d_v-1$, the solid graph has cut vertex $a$. Raising $u_c$ by one adds the dashed edge $ct$; now $s,a,b,c,t$ is an $st$-numbering. The repair does not add a physical firing move.}\label{fig:clique}
+\end{figure}
+
+For a clique of $m\ge3$ active vertices with a passive leaf at $a$, take $\ell_v=u_v=d_v-1$ on $A$ and zero on the leaf. Each one-sided subset test passes: any active subset containing $a$ has internal degree at $a$ at most $d_a-1$, and each subset excluding $a$ misses a neighbor at every vertex. Yet only $a$ may be first and only $a$ may be last. Raising one upper margin at $c\ne a$ allows $a$ first and $c$ last; raising its lower margin works in reverse. No active interval is locked. In the smaller path $p$--$a$--$b$ with $p$ passive, margins $(0,1,0)$ on both sides lock $b$ for the once-positive test: $y=(1,-1,0)$, and either center changes $b$. Here even detours fail. One-sided feasibility alone misses the conflict in both examples.
+
+\newpage
+\section{The path stencil: distance and sharpness}
+For a row of length $n$ label the sites $0,\ldots,n-1$ and activate just the interior. An interior firing adds $(1,-2,1)$ to consecutive entries. The earlier reachability theorem allows \emph{any integer multiple} per move and has no state bounds: reachability is equivalent to equal length, sum, and position-weighted sum $\sum_j jx_j$. Necessity follows by taking these invariants of one stencil; sufficiency follows by fixing the leftmost entry with the first stencil, deleting it, and iterating. In a remaining tail of length two the first moment fixes the last entry and the sum fixes the other. Deleting a common first entry preserves equality of the reindexed moments because the two tail sums agree. This theorem does not count moves.
+\begin{corollary}\label{cor:path}
+For two such compatible signed rows the unrestricted signed \emph{unit}-move distance is attained while every entry stays between its endpoint values enlarged by one on each side at interior sites, by zero at the ends. For $n\ge4$ each interior site requires positive symmetric integer padding in a universal bound, regardless of slack at the other sites.
+\end{corollary}
+\begin{proof}
+The natural order gives both witnesses wherever both adjacent sites are active. Each interior degree is two. Passive ends have at most one active neighbor, so $\lfloor k_v/2\rfloor=0$. Apply Theorem~\ref{thm:main}. The length zero and singleton rows have no moves. For sharpness, fix any initial row $x$ and interior $v$. There is an adjacent interior $w$ if $n\ge4$. Set $c_v=1,c_w=2$, all other counts zero. Then $(Fc)_v=-2+2=0$, so without padding the coordinate is locked at its initial value. No move at $v$ is possible while it stays locked: even a single such move changes it by two. But uniqueness requires one net firing there. This excludes paths of \emph{every} length, not just shortest ones. For $n\le3$ at most one center fires, so successive steps toward its count move each entry monotonically and no slack is needed.
+\end{proof}
+\paperhead{Computing the distance on a row} Write $h=y-x$. For $n\ge3$ take $c_0=0,c_1=h_0$ and $c_{j+1}=h_j+2c_j-c_{j-1}$ for $1\le j<n-2$. This triangular solve fixes all interior counts. The two remaining row equations follow from equal sum and first moment (the residual is supported on the last two sites). The distance is $\sum_{j=1}^{n-2}|c_j|$, not the entrywise distance of $x$ and $y$. Figure~\ref{fig:tie} illustrates a length-five optimal path where an arbitrary rounding order need not work.
+
+\paperhead{One floor versus two walls} A separate checked result adds one to every entry of two compatible nonnegative rows and joins the shifted rows without going negative at unrestricted shortest length. Without any buffer, $(1,0,0,1)$ cannot take even its first unit step toward $(0,1,1,0)$ without going negative. Neither statement characterizes a simultaneous lower and upper capacity.
+
+\newpage
+\section{What is and is not being claimed}
+The transfer in Theorem~\ref{thm:main} is between two objects: a classical graph numbering and universal exact distance for \emph{fixed} generators in independently padded state boxes. Neither $st$-numbering nor lattice generation nor rounding to nearest integers is claimed as new. Several neighboring results answer genuinely different questions.
+
+\paperhead{Parking and bounded firing} For a lower margin alone the criterion is that each nonempty $S\subseteq A$ has some $v\in S$ with $\ell_v\ge d_S(v)$ (degree internal to $S$). On $G[A]$ with a root adjacent once to each vertex this is the usual parking-function test for $f_v=\max(0,k_v-\ell_v)$ \cite{ps}. A maximal-residual firing argument as in bounded chip-firing \cite{hkt} can finish a prescribed positive leg; a bound on a firing count is not a ceiling on the intermediate state. Figure~\ref{fig:clique} separates the two one-sided tests from (3).
+
+\paperhead{Bounded fibers and reconfiguration} Markov bases characterize connectivity of nonnegative fibers \cite{ds}; they need not be the chosen adjacent generators. Conformal Graver decompositions can stay in the endpoint hull of a bounded fiber, but use Graver directions; the diameter estimate of Stanley--Windisch is for a compressed graph \cite[Prop.~3.13]{sw}. Replacing one such move by local firings need not stay in the hull. Integer-linear reconfiguration \cite{ks} is particularly close: in script coordinates the state inequalities are $L-x\le Fq\le U-x$. A feasible jump changing one variable by several units can be subdivided into unit steps by convexity. A connectivity guarantee, however, does not bound their number by $\mass$, and does not give a common-order certificate.
+
+\paperhead{Discrepancy and digital segments} Steinitz ordering \cite[Thm.~1]{ew} applied to the required signed columns minus their mean gives bounded partial sums after normalization. It indeed reorders a shortest word. Its general norm bound depends on dimension; it does not give the local critical margins or a failure certificate. Knuth's two-way rounding \cite{knuth} bounds partial sums of one rounded vector in two orders, not the Laplacian discrepancy of successive rounded states. Order-based digital segments in the plane \cite{digital} control distance to a geometric segment, not the image of a script under this graph operator.
+
+\paperhead{Limit of comparison} These distinctions concern the statements inspected, not priority. In addition to the chip-firing and toric comparisons in the companion research notes, the comparison above covers bounded Graver fibers, integer-linear reconfiguration, Steinitz ordering and digital segments. No exact theorem was identified there. Results under different terminology in discrepancy, discrete geometry or reconfiguration remain possible. The margins in Theorem~\ref{thm:main} are hypotheses; neither global optimality of the passive margins nor a classification at smaller active margins follows from this work.
+
+\newpage
+\section{Verification boundary and reproduction}
+\paperhead{Lean} The original \texttt{reachable\_iff} and the one-floor shortest path and counterexample are retained. For Corollary~\ref{cor:path}, \texttt{two\_sided\_shortest\_path} constructs a list path in the padded hull with length equal to script mass and bounds below the length of every unrestricted unit path. \texttt{locked\_interior\_obstruction} quantifies over every starting row of length at least four and every interior site, and excludes all lengths for a suitable compatible target. The path proof is independent of the general graph theorem. Lean uses zero-extended script slots indexed one past the center in the list formalization.
+
+Both directions of Theorem~\ref{thm:main} and the single-pair equivalence are checked in \texttt{GraphBox.lean}. The companion \texttt{Check.lean} prints the statements and their axiom dependencies. A graph has Boolean symmetric loopless adjacency on a finite vertex type $\{0,\ldots,n-1\}$ and a Boolean active set. A path is a list of signed active vertices. \texttt{Shortest} compares its length to \emph{every} word realizing the same displacement; \texttt{InBox} tests the actual Laplacian row for every prefix, including both endpoints. \texttt{GraphOrder} proves uniqueness, the mass formula and the once-positive test. \texttt{GraphSchedule} constructs a shortest rounded word on an integer time grid; \texttt{GraphSafety} proves each prefix safe using the arbitrary-degree harmonic-star lemma in \texttt{GraphTie}. The classical numbering reduction, running times, small-row zero-slack refinement, Python code and historical comparisons are not certified by these declarations.
+
+\paperhead{Executable check} From the repository root run \texttt{lake build +LeanProofs.TripleMoves} with the pinned toolchain. In the paper directory, \texttt{python3 reproduce.py} replays the companion implementation with exact fractions (standard library only). For all labeled graphs on at most four vertices it enumerates grounded active sets and all tight/loose flags on both sides where order restrictions are possible. An independent oracle tries every once-positive permutation against actual row bounds. For each accepting instance it also replays every script with counts in $[-3,3]$ on the active sites and tests the row at each step, its endpoint, and its length. Translation permits starting at zero. These are finite checks of the code, not a proof of the theorem. The mixed-sign example and the repaired cliques provide additional fixtures. Build the editable paper with \texttt{tectonic box-geodesics.tex} (set \texttt{SOURCE\_DATE\_EPOCH=0} for the supplied build).
+
+\small
+\begin{thebibliography}{10}\setlength{\itemsep}{0pt}
+\bibitem{st} S. Even and R. E. Tarjan, \href{https://doi.org/10.1016/0304-3975(76)90086-4}{Computing an $st$-numbering}, Theor. Comput. Sci. 2 (1976), 339--344.
+\bibitem{ps} A. Postnikov and B. Shapiro, \href{https://arxiv.org/abs/math/0301110}{Trees, parking functions, syzygies, and deformations of monomial ideals}, \S2.
+\bibitem{hkt} B. Hujter, V. Kiss and L. T\'othm\'er\'esz, \href{https://arxiv.org/abs/1507.03209}{On the complexity of the chip-firing reachability problem}, \S4.
+\bibitem{ds} P. Diaconis and B. Sturmfels, \href{https://doi.org/10.1214/aos/1030563990}{Algebraic algorithms for sampling from conditional distributions}, 1998.
+\bibitem{sw} C. Stanley and T. Windisch, \href{https://arxiv.org/abs/1605.08386}{Heat-bath random walks with Markov bases}.
+\bibitem{ks} K. Kimura and A. Suzuki, \href{https://arxiv.org/abs/1911.02786}{Trichotomy for the reconfiguration problem of integer linear systems}.
+\bibitem{ew} F. Eisenbrand and R. Weismantel, \href{https://arxiv.org/abs/1707.00481}{Proximity results and faster algorithms for integer programming using the Steinitz lemma}.
+\bibitem{knuth} D. E. Knuth, \href{https://arxiv.org/abs/math/9504228}{Two-way rounding}, SIAM J. Discrete Math. 8 (1995), 281--290.
+\bibitem{digital} T. Christ, D. P\'alv\"olgyi and M. Stojakovi\'c, \href{https://arxiv.org/abs/1009.2142}{Consistent digital line segments}.
+\end{thebibliography}
+\end{document}

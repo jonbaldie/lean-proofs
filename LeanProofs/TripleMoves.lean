@@ -1,3 +1,6 @@
-import LeanProofs.Results.TripleMoveReachability.Proof
+import LeanProofs.Results.TripleMoveReachability.BufferedShortestPath
+import LeanProofs.Results.TripleMoveReachability.TwoSided
+import LeanProofs.Results.TripleMoveReachability.HullSharpness
+import LeanProofs.Results.TripleMoveReachability.GraphBox
 import LeanProofs.Results.AdjacentTransfer.Cuts
 import LeanProofs.Results.AdjacentTransfer.Example
