@@ -25,10 +25,14 @@ An arbitrary monotone predicate on the whole stock does not satisfy the conclusi
 
 The one-letter word `[false]` is legal. The word `[true]` ends in a stable state because it disables both vertices, yet it contains no `false` firing. The example therefore violates the proposed count inequality. A prerequisite on another stock can become false when that other vertex fires, even though all off-diagonal effects are nonnegative. Additional restrictions on such prerequisites would be needed for a cross-stock theorem.
 
-## Related work
+## Checking a terminal word with one cross-stock guard
 
-Least action for abelian networks is established theory; see Bond and Levine, [*Abelian networks I. Foundations and examples*](https://arxiv.org/abs/1309.3445). This chapter checks the statements above for its specific stock and eligibility rules.
+Suppose the supplied terminal word omits one designated probe and every other site has a monotone local guard. The word bounds all legal firing counts exactly when there is no legal prefix that enables the probe without firing it. A conjunction of coordinate lower bounds can be checked in polynomial time in the explicit word length and input size. Saturate the ordinary actions under a count cap, then cut the cap at any tested stock that falls short. When there is an enabling prefix, the search finds its greatest possible firing count vector. [Conjunctive proof](Conjunctive.lean)
+
+Positive CNF with two tests per clause makes the decision problem coNP-complete. For each input CNF, `terminal_budget_reduction` constructs a legal stable word that omits the probe and bounds all legal words exactly when the input is unsatisfiable. The proof checks the reduction, not the polynomial cost model or the completeness of 3-SAT. [Reduction proof](WidthTwo.lean)
+
+Read the [paper (PDF)](paper/guard-width.pdf) or [LaTeX source](paper/guard-width.tex) for the exact promises, algorithm, examples, and comparison with earlier work on predicate detection, chip firing, and Petri nets. The local least-action baseline is established theory; see Bond and Levine, [*Abelian networks I. Foundations and examples*](https://arxiv.org/abs/1309.3445).
 
 ## Check
 
-Run `lake env lean LeanProofs/Research/NetworkLeastAction/Proof.lean` from the project root. The file uses Lean core, with no additional axioms or unchecked proof placeholders.
+From the project root, run `lake build LeanProofs.Research.NetworkLeastAction.Conjunctive LeanProofs.Research.NetworkLeastAction.WidthTwo`. Both targets import the original `Proof.lean` through `CrossStock.lean`.

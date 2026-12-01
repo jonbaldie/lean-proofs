@@ -44,6 +44,8 @@ import LeanProofs.Research.HeterogeneousTokenCycle.Proof
 import LeanProofs.Research.HeterogeneousTokenCycle.FirstExit
 import LeanProofs.Research.MarginReversal.Proof
 import LeanProofs.Research.NetworkLeastAction.Proof
+import LeanProofs.Research.NetworkLeastAction.Conjunctive
+import LeanProofs.Research.NetworkLeastAction.WidthTwo
 import LeanProofs.Research.PellCubic.Proof
 import LeanProofs.Research.PrimitiveCRT.Proof
 import LeanProofs.Research.ProtectedEraser.Extremes

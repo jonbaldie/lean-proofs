@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\run}{\operatorname{run}}
+\newcommand{\cnt}[1]{\lvert #1\rvert}
+\newcommand{\probe}{p}
+\title{When does a terminal firing word bound every execution?\\A guard-width boundary for additive networks}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A legal execution that reaches a state with no enabled firings need not bound all other executions when a guard can read stock outside its own site. We study the decision problem in which the input includes such a terminal word, omitting a designated probe, and every other guard is local. If the probe tests a conjunction of coordinate lower bounds, the problem is polynomial-time decidable. The algorithm repeatedly saturates the ordinary sites under a firing-count cap and removes a count that cannot occur in a successful prefix. When the probe is reachable, this returns a prefix with the greatest enabling count vector. Allowing two tests per disjunctive clause makes the problem coNP-complete, even when ordinary firings each consume their own unit once and can only send unit credits to inactive sinks. The effect graph of the construction is acyclic off the diagonal. Lean checks the cap argument and the reduction's terminal-word and satisfiability claims.
+\end{abstract}
+
+\section{The certificate problem}
+A finite set $V$ indexes both stock coordinates and firing actions. Stocks are integers. Firing $v$ at stock $s$ adds the fixed row $e(v,-)$ to $s$. Throughout, $e(v,u)\ge0$ for $v\ne u$. The diagonal has no sign restriction. For a word $w$, let $\cnt{w}_v$ count occurrences of $v$ and write
+\[
+ \run(s,w)_u=s_u+\sum_{v\in V}\cnt{w}_v e(v,u).
+\]
+The initial stock is part of the input. A word is legal when each of its actions is enabled immediately before it fires. A stock is stable when no action is enabled. The decision question for a supplied legal word $B$ ending in a stable stock is whether
+\begin{equation}
+ \cnt{w}_v\le \cnt{B}_v\qquad\text{for every legal word $w$ and every $v\in V$}.\tag{1}
+\end{equation}
+The word $B$ is explicit, not encoded as multiplicities in binary. It shows that one schedule terminates. The question is whether it also certifies a count bound for every schedule.
+
+There is one distinguished action $\probe$, called the probe, with $\cnt{B}_{\probe}=0$. Every other action has an upward-closed predicate on its own stock. For complexity statements it is given as an integer lower threshold, or the constant true or false. The probe has a positive conjunctive normal form (CNF): a conjunction of clauses, each a disjunction of tests $s_u\ge t$ with integer $t$. The width is the maximum number of tests in a clause. The conjunction and the clause may be empty, with their usual meanings. The guards do not negate stock tests. A regular prefix is a legal word containing no probe firing.
+
+\begin{theorem}[Width boundary]\label{thm:boundary}
+Under this promise, deciding (1) at width at most one is in P. If there is an enabling regular prefix, the algorithm finds one whose firing counts dominate those of every enabling regular prefix. At width at most two the decision problem is coNP-complete. The hardness holds with thresholds one, stock initially in $\{0,1\}$, effects in $\{-1,0,1\}$, and transfer arcs only from selectors to inactive credit sites. Each action fires at most once in any legal word of the reduction.
+\end{theorem}
+
+Integer data are binary encoded. Invalid promises can be checked in polynomial time in the given representation, so one can also define a language by rejecting invalid inputs. For the polynomial argument the predicates at ordinary sites can be any polynomial-time evaluable upward-closed predicates. The promise that $B$ is legal is used to describe the input and met by the reduction. The width-one decision proof only needs that $B$ ends stable and omits the probe.
+
+\section{Deciding conjunctions by cutting caps}
+Disable the probe. Call a legal word in this subsystem a regular word. The usual local least-action argument bounds each regular word by $B$. Its proof compares the first count overrun. At that site the two words have the same own firing count, so the nonnegative off-diagonal effects and the local guard keep the action enabled at the end of the purported stabilizing word, a contradiction. Consequently, (1) fails exactly when some regular word enables $\probe$: append $\probe$ for one direction, and take the prefix before the first $\probe$ for the other.
+
+\begin{lemma}[Capped saturation]\label{lem:cap}
+Fix a nonnegative integral vector $c$. Run enabled ordinary actions, allowing $v$ only while its count is less than $c_v$, until none can fire. The resulting count vector $g$ dominates the count vector of every regular word with counts at most $c$.
+\end{lemma}
+\begin{proof}
+There are at most $\sum_v c_v$ firings. If a regular word under $c$ first exceeds $g$ by firing $u$, its prefix at that step has count $g_u$ at $u$ and at most $g_v$ elsewhere. Thus the saturated stock at $u$ is at least the prefix stock at $u$, and the ordinary guard is true there. Also $g_u<c_u$ since the exceeding step is under $c$. This contradicts saturation. In particular the resulting count vector is the same for every order of capped saturation.
+\end{proof}
+
+Start with $c_v=\cnt{B}_v$ for every $v$. Saturate under $c$ to obtain $g$ and the corresponding stock. If all probe tests hold, its first firing is possible; reject (1). Otherwise, choose a failed test $s_u\ge t$. If a regular word under $c$ satisfies the tests and has count vector $x$, Lemma~\ref{lem:cap} gives $x\le g$. The case $x_u=g_u$ is impossible because
+\begin{equation}
+ \run(s,x)_u-\run(s,g)_u=\sum_{v\ne u}(x_v-g_v)e(v,u)\le0.\tag{2}
+\end{equation}
+Here $\run(s,x)$ denotes the stock obtained by applying the count vector, whether or not its actions admit a legal order. If $g_u=0$, no such word exists; accept (1). Otherwise restart from the initial stock with cap $g-\mathbf{1}_u$. This preserves every possible enabling witness and strictly decreases the sum of caps. If a saturation passes all tests, its counts dominate all surviving witnesses, and no witnesses have been dropped. Hence it finds the greatest enabling count vector, not just an arbitrary witness. It is important to compare stocks only at equal own counts in (2). In general the saturated stock can be lower than a stock seen earlier in a trace.
+
+There are at most $\lvert B\rvert+1$ saturations, each of at most $\lvert B\rvert$ firings. A scan of $V$ finds the next permitted action or checks saturation. Each stock has bit length bounded by the maximum input bit length plus $O(\log(\lvert B\rvert+1))$. Testing all inequalities after each saturation is polynomial as well. An empty probe clause disables the probe outright, so this also covers width zero and the false guard.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small}, stat/.style={draw,rounded corners,align=center,minimum width=25mm,minimum height=11mm}]
+\node[stat] (x) at (0,0) {start\\$(1,0)$};
+\node[stat] (y) at (3.2,0) {probe enabled\\$(0,1)$};
+\node[stat] (z) at (6.4,0) {terminal\\$(0,0)$};
+\draw[->,thick] (x)--node[above] {$a$} (y);
+\draw[->,thick] (y)--node[above] {$b$} (z);
+\draw[->,blue!65!black,thick] (z.south) to[bend left=42] node[below,align=center] {cut the cap of $b$ to zero;\\restart from the initial stock} (x.south);
+\end{tikzpicture}
+\caption{Two ordinary stocks $(s_a,s_b)$. Action $a$ consumes its unit and sends one to $b$; $b$ consumes its unit. Both ordinary thresholds are one. The probe tests $s_b\ge1$. The initial saturation uses $B=ab$ and fails that test. The cap cut makes the next saturation stop at $a$, where the probe is enabled.}
+\label{fig:cap}
+\end{figure}
+
+\section{Two tests per clause suffice for hardness}
+Let $F$ be a CNF over variables $x_1,\ldots,x_n$, with clauses indexed by $j=1,\ldots,m$. For each $i$ create two ordinary selectors $r_i^+$ and $r_i^-$. Each holds one unit and can fire whenever its own stock is at least one. Firing consumes that unit. In addition, it sends one credit to $q_j$ for every input clause $j$ containing its signed literal. A repeated literal in a clause sends only one credit. Each $q_j$ starts at zero and is inactive. A cutoff action $d$ and the probe $\probe$ each start with one unit and consume their own unit on firing, with no transfers. The cutoff is enabled while its unit is present. The probe's guard is
+\begin{equation}
+ (s_{\probe}\ge1)\wedge(s_d\ge1)\wedge\bigwedge_j(s_{q_j}\ge1)\wedge
+ \bigwedge_i\bigl((s_{r_i^+}\ge1)\vee(s_{r_i^-}\ge1)\bigr).\tag{3}
+\end{equation}
+These are unit tests and binary clauses. The selectors themselves do not compete for stock. Only the probe's read of their remaining stocks rejects a choice of both signs of any variable. The binary clauses are even disjoint in their tested coordinates. All guards are monotone in the full stock vector. The only off-diagonal effects are unit credits, and no action at a credit site can fire.
+
+Give the word $B$ consisting of $d$ followed by all $2n$ selectors in a fixed order. It is legal because the selectors consume only their own stocks. Its end state is stable because all selectors and $d$ have been exhausted, credit sites are inactive, and $s_d=0$ disables $\probe$. No action except $\probe$ can exceed its budget: each ordinary action either never fires or consumes a single unit with no way to replenish it.
+
+If $F$ is satisfiable, fire the selector matching the assignment at every variable and then fire $\probe$. Every clause has a credit, one selector remains live per variable, and $d$ is untouched. Conversely, immediately before a probe firing every clause has a credit from a selected literal. By the binary clauses no variable has both signs selected. Extend the resulting partial assignment arbitrarily; it satisfies $F$. This proof also covers no variables, no clauses, and an empty input clause. The matrices, guards, and the word have polynomial size in an explicit CNF representation. Taking 3-CNF as input gives the coNP lower bound for (1) from 3-UNSAT \cite{karp}.
+
+For membership in coNP, take any legal word violating (1) and stop at the first excess. The preceding prefix fits $B$ at every coordinate, so the witness length is at most $\lvert B\rvert+1$. Direct simulation verifies the guards and the excess in polynomial time. This argument uses the explicit word representation and does not require a one-shot network.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}, box/.style={draw,rounded corners,minimum width=11mm,minimum height=7mm}]
+\node[box] (xp) at (0,1.5) {$r_x^+$}; \node[box] (xm) at (0,.5) {$r_x^-$};
+\node[box] (yp) at (0,-.5) {$r_y^+$}; \node[box] (ym) at (0,-1.5) {$r_y^-$};
+\node[box] (q1) at (3,.7) {$q_1$}; \node[box] (q2) at (3,-.7) {$q_2$};
+\node[box] (p) at (6,0) {$p$}; \node[box] (d) at (6,1.5) {$d$};
+\draw[->,thick] (xp)--(q1); \draw[->,thick] (ym)--(q1); \draw[->,thick] (yp)--(q2);
+\draw[->,dashed] (q1)--(p); \draw[->,dashed] (q2)--(p); \draw[->,dashed] (d)--(p);
+\node[align=left,anchor=west] at (6.7,0) {also reads each\\selector pair};
+\end{tikzpicture}
+\caption{The network for $F=(x\lor\neg y)\wedge(y)$. Solid arrows transfer one credit per firing. Dashed arrows represent stock tests, not transfers. Firing $r_x^+$ and $r_y^+$ enables $p$. Firing $d$ first gives a terminal word that omits $p$ after all selectors fire. The probe also checks its own unit.}
+\label{fig:reduction}
+\end{figure}
+
+\section{Relation to previous work and checked scope}
+Chase and Garg's theory of distributed predicate detection explains why the cap cut works \cite{cg}. Their \S4.7 treats post-linear predicates by dualizing the forbidden-coordinate search of Theorem~5.5. In this problem the predicate on a count vector is that it is legally reachable and passes every probe test. At a cap $c$, if saturation gives $g\ne c$, no reachable count vector under $c$ retains a coordinate where $g_u<c_u$. If $g=c$ and the stock test at $u$ fails, (2) rules out retaining $c_u$. This gives a concrete forbidden-coordinate test for these count vectors; the input does not include a partial order of event occurrences or a table of reachable states. For a disjunction of two tests this argument breaks. If either of two selectors may remain live, each singleton firing can pass while their coordinatewise maximum fails. Chase and Garg's Theorem~3.1 already gives SAT hardness for unrestricted Boolean predicates over independent processes. The restriction here is to disjoint binary and singleton positive stock clauses, using only additive credit transfers and a prescribed terminal script.
+
+Bond and Levine prove least action for abelian networks in Lemma~4.3 and realize arbitrary nondecreasing integer maps by a single processor in \S4.4 \cite{bond}. For local eligibility one can set $F_v(x)=x_v+\mathbf{1}\{v\text{ enabled after counts }x\}$. Increasing $x_v$ absorbs a possible drop of the indicator; increasing just other counts cannot hurt the local guard. Their construction covers the local baseline used here. Bj\"orner and Lov\'asz prove that capping letter counts preserves local freeness and permutability (Lemma~1.4) \cite{bl}. In particular, a capped chip-firing game has an order-independent maximal count vector. Hujter, Kiss and T\'othm\'er\'esz use this fact to test prescribed count vectors in their algorithms for exact chip-distribution reachability \cite{hkt}. Thus capped saturation itself is not new. In our decision problem the probe can lose eligibility when a different site fires without advancing the probe's own count. The algorithm combines capped saturation with (2) to refine a cap when the target lower bounds fail. The target stock need only occur at one prefix, not at every state along it.
+
+Petri-net complexity provides a close antecedent for the lower-bound technique. Cheng, Esparza and Palsberg's Theorem~14 uses a shared assignment place per variable, literal-to-clause transitions, and a reachable deadlock for a satisfying assignment \cite{cep}. Their Theorem~15 treats coverability, the question of satisfying simultaneous lower bounds on an ordinary Petri marking, and gives PSPACE-completeness for 1-safe nets. They also discuss polynomial coverability for 1-safe conflict-free nets. None of these results asks whether a \emph{supplied} legal terminal script bounds all action counts in the additive model with only one exceptional guard. In the reduction here, no action withdraws from another site's stock, the cutoff gives a deadlock for \emph{every} input, and the binary disjunctions that enforce consistency are all in the one probe. It is the change from width one to width two under those restrictions, not CNF gadgets or Petri-net reachability hardness, that the result isolates.
+
+The Lean sources use the additive update and local firing rules of \texttt{Proof.lean} without modifying that file. \texttt{Conjunctive.lean} checks the reduction to regular prefixes, capped saturation, the sound cap cuts, and existence of a greatest enabling prefix count when one is feasible. Its guard predicates are semantic, so the running-time analysis and bit encoding are supplied above. \texttt{WidthTwo.lean} checks the width and stock monotonicity of (3), the nonnegative off-diagonal effects, legality and stability of $B$, and the equivalence of the full count bound with unsatisfiability. The use of NP-completeness of 3-SAT, the cost model, and the complexity-class conclusion are not Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{cg} C.~M. Chase and V.~K. Garg. Detection of global predicates: Techniques and their limitations. \emph{Distrib. Comput.} 11(4), 191--201, 1998. \href{https://users.ece.utexas.edu/~garg/dist/dc98.pdf}{Author manuscript}.
+\bibitem{bond} B.~Bond and L.~Levine. Abelian networks I: Foundations and examples. \emph{SIAM J. Discrete Math.} 30(2), 856--874, 2016. \href{https://lionellevine.github.io/abelian-networks-I-foundations.pdf}{Author manuscript}.
+\bibitem{bl} A.~Bj\"orner and L.~Lov\'asz. Chip-firing games on directed graphs. \emph{J. Algebraic Combin.} 1(4), 305--328, 1992. \href{https://doi.org/10.1023/A:1022467132614}{DOI}.
+\bibitem{hkt} B.~Hujter, V.~Kiss and L.~T\'othm\'er\'esz. On the complexity of the chip-firing reachability problem. \emph{Proc. Amer. Math. Soc.} 145(8), 3343--3356, 2017. \href{https://arxiv.org/abs/1507.03209}{Author manuscript}.
+\bibitem{cep} A.~Cheng, J.~Esparza and J.~Palsberg. Complexity results for 1-safe nets. \emph{Theoret. Comput. Sci.} 147(1--2), 117--136, 1995. \href{https://web.cs.ucla.edu/~palsberg/paper/tcs95.pdf}{Author manuscript}.
+\bibitem{karp} R.~M. Karp. Reducibility among combinatorial problems. In R.~E. Miller and J.~W. Thatcher (eds.), \emph{Complexity of Computer Computations}, 85--103, 1972. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{DOI}.
+\end{thebibliography}
+\end{document}
