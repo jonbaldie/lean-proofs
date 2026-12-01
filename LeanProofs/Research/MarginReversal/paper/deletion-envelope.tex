@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\normal}{\mathcal N}
+\title{Balanced capacities after one deletion\\A sharp sorted certificate and a fluctuation law}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{hidelinks,pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assign nonnegative capacities to two teams before an adversary deletes one item. After deletion, either team may use any amount up to its remaining capacity. We ask for the largest common amount the teams can guarantee. Sorting gives a continuous upper bound $E/2$ and a constructive lower bound $(E-\gamma)/2$, where $\gamma$ is the largest gap between subset sums of the capacities other than one global maximum. Both bounds can be computed in a linear scan after sorting, and the additive constant is sharp. Lean 4 checks the integer certificate, including its interpretation as a saturated trial-budget reversal. A separate argument gives a Gaussian limit for the loss from half the total on independent continuous inputs, with variance $1/24$ for uniform capacities on $[0,1]$.
+\end{abstract}
+
+\section{The decision before deletion}
+A budget planner must reserve each stratum for one of two teams. A stratum may then be lost, but the planner can still decide how many trials to allocate at each surviving stratum. It is the assignment, not the final allocation, that must be fixed in advance. This distinction separates the problem from repartitioning after deletion and from fixing every number of trials before deletion.
+
+Let $0\le x_1\le\cdots\le x_n=m$, $n\ge1$, be capacities of distinct positions, and write $H_i=\sum_{j\le i}x_j$, $H_0=0$, $T=H_n$. Ties are allowed. For a team $A$, let $S_A$ be its total and $m_A$ its maximum, both zero when $A$ is empty. The best common amount guaranteed by a partition $(A,B)$ is
+\begin{equation}\label{eq:objective}
+ \min(S_A-m_A,S_B-m_B).
+\end{equation}
+Indeed, each nonempty team's least available capacity comes from deleting its largest item. Taking the worst team and the worst deletion in either order yields \eqref{eq:objective}. For an empty team the guarantee is zero regardless of the deletion. Let $R$ be the maximum of \eqref{eq:objective} over partitions. For integer capacities and integer requests, any amount up to a surviving total can be filled greedily: use as much as possible at the first position and continue with the remainder.
+
+\paragraph{The trial model.}
+Suppose there are $n\ge2$ strata and in stratum $i$ team A has one success while team B has one failure. If their denominators are $1+u_i$ and $1+v_i$, their local rate difference in A's favor is $1/(1+u_i)+1/(1+v_i)-1$. Require this difference to be at least $1/D_i$, where $D_i\ge1$ is an integer. If both extras are positive the difference is nonpositive. If only one is positive, it can be at most $x_i=D_i-1$. This is why the assignment designates at most one recipient of extras per stratum; an unused stratum can be assigned arbitrarily. After deletion, equal pooled denominators of $N=n-1+r$ give A $n-1$ successes and B $r$ successes. A reversal with pooled success gap at least $g$ is therefore feasible against every deletion exactly when
+\[
+ n-1+g\le r\le R.
+\]
+Use $g>0$ for a strict reversal. This model does not draw causal conclusions from reversals. It asks which trial counts make the stipulated margins possible.
+
+\section{A certificate for every sorted instance}
+If $n\ge2$, define the doubled envelope and the subset-sum gap by
+\begin{align}
+ E&=\max_{0\le i\le n-2}\min\{2H_i,T-m-x_{i+1}\},\label{eq:envelope}\\
+ \gamma&=\max_{1\le j<n}\pos{x_j-H_{j-1}},\qquad \pos{a}=\max(a,0).\label{eq:gap}
+\end{align}
+For $n=1$ put $E=\gamma=0$. The envelope only uses sums and individual capacities. It does not enumerate attainable subset sums.
+
+\begin{theorem}[Sharp additive certificate]\label{thm:certificate}
+For every finite nonempty list of nonnegative capacities,
+\begin{equation}\label{eq:bracket}
+ 0\le E-2R\le\gamma.
+\end{equation}
+After sorting, $E$, $\gamma$, and a partition with value at least $(E-\gamma)/2$ can be found in a linear number of arithmetic operations. For each $d>0$, the instance $(d,d,d)$ attains $E-2R=\gamma=d$. The result holds also for real capacities.
+\end{theorem}
+
+For integer data, $2r>E$ rules out a request $r$. The inequality $2r+\gamma\le E+1$ certifies it, since the guarantee of the constructed assignment is integer. When $\gamma\le1$, the envelope determines $R=\lfloor E/2\rfloor$ exactly. The additive bound is in capacity units, not a relative guarantee when $R$ is small.
+
+\subsection{Choose a position for the second maximum}
+Label the team containing position $n$ as A. If B is empty, the guarantee is zero. Otherwise let $i+1$ be the largest index assigned to B. All positions strictly between $i+1$ and $n$ must belong to A. The only capacities available for the \emph{retained} B load are in positions $1$ through $i$. Let $s$ be their selected sum. The retained A load is $W_i-s$, where $W_i=T-m-x_{i+1}$. Thus the value for this pivot is exactly the maximum of $\min(s,W_i-s)$ over subset sums of the first $i$ positions. If we allow every $s\in[0,H_i]$, the maximizer is $s^*=\min(H_i,W_i/2)$. Its doubled value is the candidate in \eqref{eq:envelope}. This proves the upper bound and identifies what must be rounded.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,cell/.style={draw,minimum height=8mm,anchor=west,align=center}]
+ \node[cell,fill=blue!8,minimum width=35mm] at (0,0) {$x_1,\ldots,x_i$};
+ \node[cell,fill=orange!22,minimum width=24mm] at (3.5,0) {$x_{i+1}$};
+ \node[cell,fill=blue!8,minimum width=38mm] at (5.9,0) {$x_{i+2},\ldots,x_{n-1}$};
+ \node[cell,fill=orange!22,minimum width=16mm] at (9.7,0) {$m$};
+ \node[align=center] at (1.75,-.91) {selected sum $s$ to B\\rest to A};
+ \node[align=center] at (4.7,-.91) {B maximum};
+ \node[align=center] at (7.8,-.91) {all to A};
+ \node[align=center] at (10.5,-.91) {A maximum};
+\end{tikzpicture}
+\caption{Condition on B's largest index. The two highlighted maxima are the worst deletions for their respective teams, not simultaneous deletions. The two retained loads are $s$ and $W_i-s$.}
+\label{fig:pivot}
+\end{figure}
+
+\subsection{Round through the gaps}
+\begin{lemma}\label{lem:gap}
+For a sorted prefix of length $i>0$, the largest gap between consecutive subset sums from $0$ to $H_i$ is $\max_{1\le j\le i}\pos{x_j-H_{j-1}}$. The empty prefix, or any prefix with only one attainable sum, has gap zero.
+\end{lemma}
+\begin{proof}
+Adding $x_j$ forms the union of the previous set of sums and a copy shifted by $x_j$. If every old gap is at most $g$, the intervals of length $g$ starting at the old sums cover $[0,H_{j-1}+g]$. Those starting at shifted sums cover $[x_j,x_j+H_{j-1}+g]$. With $g$ enlarged to include $\pos{x_j-H_{j-1}}$, these intervals meet. Induction gives the upper bound. Conversely, if $x_j>H_{j-1}$, every sum below $x_j$ uses only earlier positions and hence is at most $H_{j-1}$. Both endpoints are attainable, so the gap persists in every longer prefix.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=stealth,x=1.05cm]
+ \draw[line width=1.4pt,blue!70!black] (0,0)--(3.2,0);
+ \draw[line width=1.4pt,orange!80!black] (5.8,0)--(9,0);
+ \draw[dashed] (3.2,0)--(5.8,0);
+ \foreach \x/\lab in {0/0,3.2/H,5.8/x,9/{x+H}} {
+   \draw (\x,-.10)--(\x,.10); \node[below=4pt] at (\x,0) {$\lab$};}
+ \node at (1.6,.37) {omit $x$}; \node at (7.4,.37) {include $x$};
+ \draw[<->] (3.23,.40)--node[above] {$x-H$} (5.77,.40);
+ \fill (4.23,0) circle (1.5pt); \node[below=4pt] at (4.23,0) {target};
+\end{tikzpicture}
+\caption{One rounding step with $x>H$, where $H$ is the sum of the smaller positions. The solid segments bound the two branches; they need not be filled with attainable sums. In the open gap, round to the closer endpoint, both of which are attainable.}
+\label{fig:round}
+\end{figure}
+
+At a maximizing pivot, round $s^*$ to a nearest prefix subset sum. Its error is at most $\gamma/2$. The function $s\mapsto\min(s,W_i-s)$ is 1-Lipschitz, so the achieved value is at least $(E-\gamma)/2$. A subset with the same error bound can be found without listing sums. Scan the prefix from largest to smallest. At an item $x$ with smaller total $H$, recurse without $x$ if the target is at most $H$, or include $x$ and recurse on the target minus $x$ if the target is at least $x$. If neither test applies, use the closer endpoint in Figure~\ref{fig:round}. The recursive target stays in the current range, and a gap step incurs at most half the current gap. All suffix or prefix sums can be prepared in one linear scan. This proves the constructive bound. In $(d,d,d)$ one team has at most one item and retains nothing. Direct substitution gives $E=\gamma=d$, proving sharpness.
+
+The pivot formula also gives an exact, slower algorithm for integer capacities. Move the pivot from smallest to largest and maintain the reachable prefix sums, initially $\{0\}$. For each pivot evaluate $\min(s,W_i-s)$ at the currently reachable sums. Then add the pivot to the subset-sum instance for the next step. This takes $O(nT)$ time and $O(T+1)$ space using a Boolean table for $T\ge1$. The reproduction script compares the certificate with this dynamic program and checks both against literal deletion on small inputs.
+
+\paragraph{Worked instance.}
+For capacities $1,\ldots,10$, $T=55$, $m=10$, and $\gamma=1$. The doubled envelope is $38$, attained with pivot $7$: $H_6=21$ and $W_6=38$. Give B the capacities $\{7,6,5,4,3,1\}$ and A the rest. Each team retains $19$ after its own worst deletion. The common surviving trial budget is $28$. A has $9$ successes and B has $19$, giving a gap of $10$. No assignment guarantees $20$ extras, because $40>E$.
+
+\section{The cutoff and the loss fluctuations}
+\label{sec:probability}
+The envelope gives the scale of the loss $L=T/2-R$ without solving an instance of subset sum. For $n\ge2$, let $i_*$ be the first $i$ in $0,\ldots,n-2$ with $2H_i\ge T-m-x_{i+1}$. It exists because $T-m-x_{n-1}=H_{n-2}$. The two arguments of the minimum in \eqref{eq:envelope} move in opposite directions. Before $i_*$ the first argument controls; from $i_*$ on the second controls. Thus only $i_*$ and, if present, $i_*-1$ can be needed to attain $E$. With $x_0=0$,
+\begin{equation}\label{eq:pivot-bracket}
+ \frac{m+x_{i_*}}{2}\le L\le\frac{m+x_{i_*+1}+\gamma}{2}.
+\end{equation}
+Indeed, the candidate at $i_*$ is $T-m-x_{i_*+1}$. If $i_*>0$, both candidate values are at most $T-m-x_{i_*}$; if $i_*=0$ use $E\le T-m$. Apply \eqref{eq:bracket}.
+
+For $T>0$, let $q_-$ and $q_+$ be the first capacities whose inclusive prefix crosses $T/2-m$ and $T/2+m$, respectively. Use $q_-=0$ when its target is nonpositive and $q_+=m$ if the upper target exceeds $T$. Then $q_-\le x_{i_*}$ and $x_{i_*+1}\le q_+$. The first inequality follows from the crossing test and $x_{i_*+1}\le m$. For the second, put $j=\min\{i:H_i\ge T/2\}$. The crossing test gives $i_*\le j$ (trivially if $j>n-2$). Since $H_j<T/2+m$, the upper cutoff cannot occur at or before $j$, except when clamped at $m$. Consequently
+\begin{equation}\label{eq:cutoff}
+ \frac{m+q_-}{2}\le L\le\frac{m+q_++\gamma}{2}.
+\end{equation}
+The cutoffs apply whenever $n\ge2$ and $T>0$. They do not require small spacings.
+
+For a comparison with the unshifted cutoff, write $q=x_j$ and $\delta=\max_{1\le k\le n}(x_k-x_{k-1})$. If $q\ge m/2$ and $\delta\le m/32$, then
+\[
+ \frac{m+q}{2}-\frac{3\delta}{2}\le L\le\frac{m+q}{2}+\delta.
+\]
+In fact $j\ge16$, and $H_{j-4}\le H_{j-1}-3(q-3\delta)<T/2-m$. Thus the crossing cannot occur at $j-4$ or earlier. Since $i_*\le j$, the two capacities in \eqref{eq:pivot-bracket} satisfy $x_{i_*}\ge q-3\delta$ and $x_{i_*+1}\le q+\delta$. Use $\gamma\le\delta$.
+
+\begin{corollary}[Continuous random capacities]\label{cor:clt}
+Let the capacities be i.i.d. copies of $X$ on $[0,b]$, $b>0$, with density $f$ bounded below by a positive constant almost everywhere there. Let $q$ solve $\mathbb E[X\mathbf 1_{X\le q}]=\mathbb E[X]/2$ and suppose $f$ is continuous at $q$. For $L_n=T_n/2-R_n$,
+\[
+ \sqrt n\left(L_n-\frac{b+q}{2}\right)
+ \ \xrightarrow{\mathrm d}\ \normal\!\left(0,\frac{\mathbb E[X^2]}{16 q^2 f(q)^2}\right).
+\]
+For the uniform distribution on $[0,1]$, $q=1/\sqrt2$ and the variance is $1/24$.
+\end{corollary}
+\begin{proof}
+Write $m_n$ for the sample maximum. Partition $[0,b]$ into equal intervals of width of order $C\log(n)/n$. For sufficiently large $C$, a union bound on empty intervals shows that the largest endpoint-inclusive spacing $\delta_n$ is $O_p(\log(n)/n)$. In particular $b-m_n\le\delta_n$. Also $\gamma_n\le\delta_n$, since $H_{j-1}\ge x_{j-1}$ with $x_0=0$.
+
+For $u_n=q+z/\sqrt n$ with fixed $z\in\mathbb R$, set
+\[
+ Y_{n,k}=X_k\bigl(\mathbf 1_{X_k\le u_n}-1/2\bigr).
+\]
+The mean is $q f(q)z/\sqrt n+o(n^{-1/2})$ by differentiating the truncated first moment. The second moment is $\mathbb E[X^2]/4$, independent of $u_n$. The bounded triangular-array central limit theorem gives $n^{-1/2}\sum_k Y_{n,k}$ a limiting normal distribution with mean $qf(q)z$ and variance $\mathbb E[X^2]/4$. For these interior $u_n$, the event $q_\pm\le u_n$ is the event $\sum_k Y_{n,k}\ge\pm m_n$ whenever $T_n/2>m_n$; the latter condition holds with probability tending to one by the law of large numbers and $m_n\le b$. Since $m_n/\sqrt n\to0$, both cutoffs have the same limiting distribution after centering at $q$ and multiplying by $\sqrt n$. Its variance is $\mathbb E[X^2]/(4q^2f(q)^2)$. Use the distribution-function inequalities from \eqref{eq:cutoff} and the negligible endpoint and gap errors. Halving the cutoff divides the variance by four.
+\end{proof}
+
+For an integer version of the uniform law, take capacities independently uniform on $1,\ldots,M_n$ and divide $L_n$ by $M_n$. Couple with $X_k$ uniform on $[0,1]$ by rounding $M_n X_k$ up, as in \cite{borgs}. Each fixed assignment and deletion has both loads increased by between $0$ and $n/M_n$ after normalization. The max--min optimum also increases by an amount in this range, while the half total increases by at most $n/(2M_n)$. Hence the same limit holds if $M_n/n^{3/2}\to\infty$. No fixed-lattice limit is claimed.
+
+\section{Relation to earlier work and formal scope}
+Classical machine covering maximizes the minimum load without a deletion. Albers, G\"alvez and Janke study the online random-order version of that objective \cite{covering}. Song and Leus use a cardinality budget for adverse processing-time changes \cite[\S3.1 and Proposition~1]{song}. Their worst case selects the largest assigned deviations, but adds them to loads and minimizes the maximum completion time. These works motivate the objective and the deletion reduction; neither yields the certificate for the two retained loads.
+
+Borgs, Chayes, Mertens and Pittel use a half-total prefix cutoff in their sorted phase for the cardinality-constrained integer partition problem \cite[\S7, Theorems~7.1--7.2]{borgs}. The cutoff is not new. Here there is no cardinality constraint, and the prefix restricts what can be retained by the team whose maximum is the pivot. The gap recursion is related to Brown's criterion for complete integer sequences \cite{brown}: if $x_j\le 1+H_{j-1}$ at each position of a sorted positive integer sequence, the subset sums of each prefix cover all integers up to its total. The contribution is the sorted relaxation for the single-deletion objective, its sharp additive error in terms of that gap, and the transfer from the relaxation to fluctuations of the optimal loss. This is a comparison with these sources, not a claim of exhaustive priority.
+
+Lean 4.36.0 checks the integer result in \texttt{Deletion.lean}. In particular,\newline
+\texttt{one\_deletion\_envelope} bounds every attainable budget and gives an attainable witness within \texttt{subsetGap} in doubled units. Its recursive \texttt{envelope} operates on descending lists: at a pivot its candidate is the minimum of twice the remaining suffix sum and the sum of the suffix plus the previously skipped items. This is \eqref{eq:envelope} in reverse order. The combinatorial bounds hold algebraically even on unsorted lists for the objective that discards the first item of each team. For deletion semantics the list must be descending, a hypothesis in \texttt{trimFeasible\_iff\_delete} and \texttt{robust\_reversal\_certificate} in \texttt{Recourse.lean}. Those proofs connect every one-position deletion to heterogeneous integer trial allocations at the specified local margins. The theorem \texttt{one\_deletion\_envelope\_sharp} checks the sharpness family. Lean also checks the worked budget. The real-capacity proof, the exact gap characterization, the operation count, and the probability arguments are classical proofs in this paper, not Lean theorems. The original uniform-margin theorem is unchanged.
+
+\begin{thebibliography}{9}
+\bibitem{covering} S. Albers, W. G\"alvez, and M. Janke.
+Machine covering in the random-order model.
+\emph{Algorithmica} 85 (2023), 1560--1585. \href{https://doi.org/10.1007/s00453-022-01011-0}{doi:10.1007/s00453-022-01011-0}.
+\bibitem{borgs} C. Borgs, J. T. Chayes, S. Mertens, and B. Pittel.
+Phase diagram for the constrained integer partitioning problem.
+\emph{Random Structures \& Algorithms} 24 (2004), 315--380.
+\href{https://arxiv.org/abs/cond-mat/0302536}{arXiv:cond-mat/0302536}.
+\bibitem{brown} J. L. Brown, Jr.
+Note on complete sequences of integers.
+\emph{American Mathematical Monthly} 68 (1961), 557--560.
+\href{https://doi.org/10.2307/2311150}{doi:10.2307/2311150}.
+\bibitem{song} G. Song and R. Leus.
+Parallel machine scheduling under uncertainty: Models and exact algorithms.
+\emph{INFORMS Journal on Computing} 34 (2022), 3059--3079.
+\href{https://doi.org/10.1287/ijoc.2022.1229}{doi:10.1287/ijoc.2022.1229}.
+\end{thebibliography}
+\end{document}

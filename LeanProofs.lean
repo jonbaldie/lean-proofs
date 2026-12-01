@@ -43,7 +43,7 @@ import LeanProofs.Research.GaussianMidpoint.Quadratic
 import LeanProofs.Research.GaussianMidpoint.TwoFold
 import LeanProofs.Research.HeterogeneousTokenCycle.Proof
 import LeanProofs.Research.HeterogeneousTokenCycle.FirstExit
-import LeanProofs.Research.MarginReversal.Proof
+import LeanProofs.Research.MarginReversal.Recourse
 import LeanProofs.Research.NetworkLeastAction.Proof
 import LeanProofs.Research.NetworkLeastAction.Conjunctive
 import LeanProofs.Research.NetworkLeastAction.WidthTwo

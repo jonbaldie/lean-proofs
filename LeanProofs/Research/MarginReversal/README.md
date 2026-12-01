@@ -10,3 +10,11 @@ Fix `D > 0`. There are `n` groups. In each group, team A has one win in `a` tria
 6. A wins once per group, for `n` wins overall. B loses once per group, so it wins `N - n` times overall. Since both teams have the same total number of trials, B leads overall by at least `g` wins exactly when `N ≥ 2*n + g`. Use `g ≥ 1` for a strict reversal.
 7. Combine the aggregate lower bound with the upper bound on extras. `reversal_budget_interval` says exactly which budgets work: from `2*n + g` through `n + (n / 2)*(D-1)`, inclusive. If the lower bound exceeds the upper, no budget works.
 8. For example, take `D = 6`, `n = 3`, `g = 2`, and `N = 8`. The group denominators can be `(6,1)`, `(1,6)`, and `(1,1)`. A leads in each group by at least `1/6` but loses overall by two wins. The Lean example checks feasibility at these parameters.
+
+## Heterogeneous margins after one deletion
+
+[Balanced capacities after one deletion (PDF)](paper/deletion-envelope.pdf) · [LaTeX source](paper/deletion-envelope.tex)
+
+Fix the team assigned to each stratum before deletion. Afterward, allocate up to `Dᵢ - 1` extra trials at each surviving stratum. With capacities sorted in descending order, [`one_deletion_envelope`](Deletion.lean) bounds twice the optimal guaranteed extras between `envelope - subsetGap` and `envelope`. The same file proves sharpness in `one_deletion_envelope_sharp`. [`robust_reversal_certificate`](Recourse.lean) connects the bound to actual integer trial allocations after every one-position deletion. Start with at least two strata to interpret pooled rates after deletion. The paper also proves a continuous fluctuation law, which is not formalized in Lean.
+
+From the repository root, run `lake build LeanProofs.Research.MarginReversal.Recourse` and `python3 LeanProofs/Research/MarginReversal/reproduce.py`.
