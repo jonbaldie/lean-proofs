@@ -1,2 +1,3 @@
 import LeanProofs.Results.TripleMoveReachability.Proof
-import LeanProofs.Results.AdjacentTransfer.Proof
+import LeanProofs.Results.AdjacentTransfer.Cuts
+import LeanProofs.Results.AdjacentTransfer.Example

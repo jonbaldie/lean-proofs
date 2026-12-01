@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\clip}{\operatorname{clip}}
+\title{The price of preview in capped adjacent repair}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\hypersetup{hidelinks,pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A sum-preserving error in an integer row can be repaired by budgeted three-entry moves and paid adjacent transfers. Knowing the error in advance lets a planner move the paid part of a repair to a cheaper cut. We compute the exact worst-case multiplicative loss when cuts must be settled in order and only a fixed number of future cuts is visible. For each public price schedule, the loss is the largest ratio between the cheapest cut in a visible deadline window and the price at a possibly earlier cut. A reverse sequence of interval projections attains this bound without solving an offline optimization problem. A pair of inputs differing by just one adjacent transfer forces the bound. Lean checks the exact deterministic criterion for every finite preview horizon and positive integer price schedule.
+\end{abstract}
+
+\section{From an invariant to a pricing problem}
+Let $x,y\in\mathbb Z^{n+1}$, $n\ge1$, have the same total. Write $d=y-x$. A triple operation at site $t$ adds an integer multiple of $(1,-2,1)$ to entries $t,t+1,t+2$. It preserves both total and first moment $M(z)=\sum_{s=0}^n s z_s$. Moving $s$ units from entry $t$ to entry $t+1$ preserves total but changes the moment by $s$. This is the obstruction in \verb|adjacent_transfer_counterexample|: a nonzero adjacent transfer cannot be synthesized by triple moves, even when they are unrestricted. For example, the repository's transfer of $-7$ takes $(5,0,0,3)$ to $(5,7,-7,3)$ and changes the moment from $9$ to $2$.
+
+The obstruction says a paid transfer is necessary. It says nothing about \emph{where} that transfer should occur. The distinction matters on a row where the cost of one unit varies by cut and where later discrepancies are not visible at once. For example, when rebalancing a signed ledger, a three-entry update can shift the location at which a paid correction is made. A spending cap at a site constrains how much of that relocation can be carried across the site. Our model asks how much earlier cut information is worth, in the worst case, for a specified price schedule.
+
+Index the $n$ cuts by $t=0,\ldots,n-1$. The signed discrepancy at cut $t$ is $F_t=\sum_{s=0}^t d_s$. Positive paid transfer is defined to move left across its cut. Let $a_t$ be the net triple amplitude at site $t$ and put $a_{-1}=a_{n-1}=0$. At site $t<n-1$ a cap $b_t\in\mathbb Z_{\ge0}$ allows at most $b_t$ signed unit triple moves, so the possible net amplitudes are exactly $|a_t|\le b_t$. Put $b_{n-1}=0$. The triple stencil contributes $a_t-a_{t-1}$ to cut $t$. Thus the necessary and sufficient paid net transfer there is
+\begin{equation}
+ r_t=F_t-a_t+a_{t-1}. \label{eq:cut}
+\end{equation}
+The cut data determine the row difference: set $F_{-1}=F_n=0$ and subtract consecutive $F$'s. There is no hidden representability restriction. The entries are signed, so the construction needs no nonnegativity condition on intermediate rows. Adding opposite unit moves never helps meet a cap or lower the charge. The total charge of a plan with no cancellations is $\sum_t w_t|r_t|$, where $w_t>0$ is the known price per paid unit at cut $t$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.65cm,y=.8cm]
+\draw[gray] (-.45,0)--(3.45,0);
+\foreach \x/\s/\v in {0/{t-1}/{0},1/{t}/{+a},2/{t+1}/{-2a},3/{t+2}/{+a}}{
+  \fill (\x,0) circle (2pt); \node[above] at (\x,.1) {$\s$};
+  \node[below] at (\x,-.1) {$\v$};}
+\foreach \x/\s/\v in {.5/{t-1}/{0},1.5/{t}/{+a},2.5/{t+1}/{-a}}{
+  \draw[dashed,blue!70!black] (\x,-.68)--(\x,.37);
+  \node[blue!70!black,below] at (\x,-.72) {$\v$};}
+\node[anchor=east] at (-.45,-.35) {row change};
+\node[anchor=east,blue!70!black] at (-.45,-1) {cut change};
+\end{tikzpicture}
+\caption{An amplitude $a$ at triple site $t$ makes opposite contributions to the two neighboring cuts. It may relocate paid transfer but cannot change the total signed amount of paid transfer.}
+\label{fig:stencil}
+\end{figure}
+
+Set $P_{-1}=0$, $P_t=\sum_{s=0}^t F_s$, and $z_t=P_t-a_t$ with $z_{-1}=0$. By \eqref{eq:cut}, choosing a plan is equivalent to choosing an integer $z_t$ on each round from
+\begin{equation}
+ I_t=[P_t-b_t,P_t+b_t],\qquad r_t=z_t-z_{t-1}. \label{eq:path}
+\end{equation}
+The final interval is a singleton. Every integer-centered, integer-radius trace with a singleton at the end can be obtained from signed rows in this way. Summing \eqref{eq:cut} gives $\sum_t r_t=\sum_t F_t=-M(d)$. In particular, for an isolated adjacent transfer of magnitude $|s|$, any plan uses at least $|s|$ paid units, and taking all $a_t=0$ attains this unweighted cost. The new problem keeps that obstruction and distinguishes plans that attain it at different prices.
+
+\section{Exact loss from limited preview}
+At time $t$ a policy knows $n$, the vector $w$, and the interval trace through $\min(t+h,n-1)$. It chooses $z_t\in I_t$ irreversibly. It may remember the past. The forecast window contains $h$ future requests in addition to the current one. Forecasts include the radii unless the policy already knows them. The terminal cap is public, but the terminal center is disclosed only when it enters the forecast. We take the worst case over discrepancy traces and cap profiles, not over prices; the vector $w$ is fixed. Define $\OPT$ as the minimum charge for the same instance with the whole trace known. The model is strict multiplicative comparison: if $\OPT=0$, a finite-ratio policy must pay zero.
+
+\begin{theorem}[Exact preview factor]\label{th:price}
+For every $n\ge1$, positive price vector $w$ and integer horizon $h\ge0$, the smallest deterministic competitive ratio is
+\begin{equation}
+ R_h(w)=\max_{0\le j\le i<n}\frac{\min_{\max(j,i-h)\le k\le i}w_k}{w_j}.\label{eq:ratio}
+\end{equation}
+An integer-valued, deterministic policy achieves this ratio. Even if told the entire cap profile, no policy improves it. The same lower bound applies to randomized policies measured in expected cost.
+\end{theorem}
+
+In plain terms, consider a repair that could have been performed as early as cut $j$, but must be complete by cut $i$. That deadline first enters the forecast at cut $\max(0,i-h)$. Compare the cheapest cut the policy can still use with the price it might have used at $j$. The largest such loss is both attainable and unavoidable. Formula \eqref{eq:ratio} is nonincreasing in $h$; it gives $R_0=\max_{j\le i}w_i/w_j$ and $R_{n-1}=1$. Equal prices give $R_h=1$ even with no preview. The case $j=i$ keeps the maximum at least one.
+
+\subsection{The policy}
+At time $t$, let $d_t$ be the last cut in the longest prefix $[t,d_t]$ of the visible window in which each price \emph{after} $t$ is strictly greater than $w_t$. Scan intervals in order $I_{d_t},I_{d_t-1},\ldots,I_t$, clipping the previous state to each interval in turn. The final output is $z_t$. For $I=[L,U]$, clipping means $\clip_I(v)=\max(L,\min(U,v))$. This rule is causal and feasible because it ends at $I_t$. Strict price comparison breaks ties toward the later cut. Direct evaluation uses at most $h+1$ projections per cut, depending on the remaining horizon.
+
+\subsection{Why reverse clipping works}
+Fix an integer level $\ell$ and write $B_t=\mathbf 1\{z_t\ge\ell\}$. An interval whose lower endpoint is at least $\ell$ forces bit $1$; one whose upper endpoint is below $\ell$ forces bit $0$. Every other interval leaves the bit free. Clipping forces or leaves the bit alone accordingly. In the reverse scan, the \emph{earliest} forced bit, if present, therefore has the last word. This observation makes one integer policy sufficient for all levels; independently optimizing bits would not by itself prove that they fit together into an integer path.
+
+Consider a block $[j,i]$ of one bit trace. Cut $i$ is a forced bit, all cuts from $j$ through $i-1$ are free, and the previous forced bit occurs at $j-1$. Treat cut $-1$ as an initial force to the bit of $0$. The bit at both ends is fixed for every feasible path. If the two forced bits agree, the policy never changes in the block: any scan either misses cut $i$, or sees its current bit before any later force. If they differ, put $L=\max(j,i-h)$ and choose the latest price minimizer $k^*$ on $[L,i]$. Before $L$ in this block, the force at $i$ is not visible. For $L\le t<k^*$, the price at $k^*$ is no greater than at $t$, so the scan stops before $i$. At $t=k^*$, every intervening price up to $i$ is strictly greater than $w_{k^*}$, and $i$ is visible. The scan then forces the new bit, which remains unchanged through $i$ because no opposite force can precede $i$ in any subsequent scan within the block. After the final forced bit there is no further move. (In our model the final interval forces every bit.)
+
+Any offline choice must switch at least once in each block where the two forced bits differ. It pays at least $\min_{j\le k\le i}w_k$ for that block. If $j'$ is a minimizer on $[j,i]$, then the restricted window $[\max(j',i-h),i]$ is contained in $[\max(j,i-h),i]$. Consequently
+\[
+ w_{k^*}\ \le\ \min_{\max(j',i-h)\le k\le i} w_k\ \le\ R_h(w)\,w_{j'}.
+\]
+Blocks for a given bit are disjoint. For integers $u,v$, $|u-v|$ equals the number of levels $\ell\in\mathbb Z$ where $\mathbf 1\{u\ge\ell\}$ and $\mathbf 1\{v\ge\ell\}$ differ. Only finitely many levels can incur a cost, because the interval trace and initial value are bounded. Summing the bit inequalities gives $\cost(\text{policy})\le R_h(w)\,\cost(\text{any offline path})$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.18cm,y=.9cm]
+\draw[gray] (0,0)--(6,0);
+\foreach \x/\s in {0/{j-1},1/{j},3/{i-h},4/{k^*},6/{i}}{
+  \draw (\x,.09)--(\x,-.09); \node[below] at (\x,-.13) {$\s$};}
+\node[above] at (0,.13) {force $0$}; \node[above] at (6,.13) {force $1$};
+\draw[<->,blue!70!black] (1,-.74)--node[below] {offline switch window} (6,-.74);
+\draw[<->,red!65!black] (3,-1.52)--node[below] {visible switch window} (6,-1.52);
+\fill[red!65!black] (4,0) circle (2.4pt);
+\node[above,red!65!black] at (4,.18) {latest cheap cut};
+\end{tikzpicture}
+\caption{One threshold bit, in the case $j<i-h$. An offline path must switch somewhere in the long window. The causal policy switches at the latest price minimum in the shorter window. Both windows end at the forced deadline.}
+\label{fig:window}
+\end{figure}
+
+\subsection{Why the loss is necessary}
+Fix any $j\le i$. Give both traces interval $\{0\}$ before cut $j$ and $[-1,1]$ from $j$ through $i-1$. From $i$ onwards give one trace interval $\{0\}$ and the other $\{1\}$. The caps agree at every cut. The zero trace has zero optimal cost; since prices are positive, any finite-ratio policy stays at $0$ on it. On the unit trace it also stays at $0$ before $j$ by feasibility, and before $i-h$ by indistinguishability. At cut $i$ it must reach $1$. Hence it pays at least $\min_{\max(j,i-h)\le k\le i}w_k$. An offline path can jump at $j$ for $w_j$. This proves each term of \eqref{eq:ratio}. For randomized policies, the zero trace forces zero cost almost surely; using the same internal randomness on the indistinguishable prefixes gives the same bound in expectation. The row for the unit trace differs from the zero row by a single signed adjacent transfer at $i$, so the hard instance uses exactly the original obstruction. All other constraints decide where to pay for it.
+
+The lower bound also survives an input-independent additive allowance. To see this, replace $1$ by an arbitrary positive integer $A$ in the same pair, including the radius in the common block. Let $K$ bound the expected cost on the zero trace and let $m=\min_t w_t>0$. The expected absolute state just before the visible switch window is at most $K/m$ on the zero trace, by the triangle inequality. On the unit trace the same bound holds there by feasibility or indistinguishability. Its expected cost is at least the visible minimum price times $(A-K/m)$; the offline cost is at most $Aw_j$. Dividing by $A$ and taking $A$ unbounded gives the same ratio. This variant uses that the adversary can choose unbounded amplitudes and caps.
+
+\subsection{A fixed public cap profile}
+If the cap vector itself is fixed, take the maximum in \eqref{eq:ratio} only over pairs $(j,i)$ for which $b_t>0$ at every $j\le t<i$. A zero-radius request forces every threshold, so the free part of any block in the upper-bound proof cannot cross one. In particular, the cheaper offline cut $j'$ also lies in an eligible pair. The same policy therefore attains the restricted ratio.
+
+For the matching lower bound, keep the prescribed radii on both traces. Before $j$, use $[-2b_t,0]$. From $j$ through $i-1$, use $[0,2b_t]$. At $i$ and later use $[0,2b_t]$ on the zero trace and $[1,1+2b_t]$ on the unit trace. The offline jump at $j$ is feasible because each radius in the common block is a positive integer. On the unit trace the causal path starts the visible window at a value at most zero, and it must reach at least one by $i$. The same price lower bound applies. Thus zero caps split the relevant price windows, rather than merely scaling all the losses down. If every internal radius is positive, the original maximum is unchanged; if every cap is zero, only $j=i$ remains and the ratio is one.
+
+\section{Worked row}
+Take $x=(0,0,0,0,0)$, $y=(0,0,0,1,-1)$, budgets $(1,1,1)$ and prices $w=(2,9,4,12)$. The cut discrepancy and its cumulative trace are both $(0,0,0,1)$. This gives three intervals $[-1,1]$ followed by $\{1\}$. The original adjacent obstruction is visible in $M(y)-M(x)=-1$. It forces at least one paid unit but does not fix its location. With one step of preview, the policy moves at cut $2$: it sees the final singleton, and cut $3$ costs more. Before cut $2$, the trace it sees does not differ from the zero trace. The offline plan can instead pay at cut $0$ and carry that decision through the three triple sites.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Information & Triple amplitudes $(a_0,a_1,a_2)$ & Paid cut & Charge \\
+\midrule
+Current cut only & $(0,0,0)$ & $3$ & $12$ \\
+One or two future cuts & $(0,0,-1)$ & $2$ & $4$ \\
+Full trace & $(-1,-1,-1)$ & $0$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dividing by the offline optimum of $2$ gives the ratios $6,2,2,1$ from \eqref{eq:ratio} for horizons $0,1,2,3$. In each plan exactly one unit crosses an adjacent cut. Price, not the number of paid moves, creates the gap. Lean evaluates these charges and verifies the offline minimum in \texttt{Example.lean}.
+
+\section{Prior work and verification scope}
+With time-independent price, the interval model is one-dimensional convex body chasing. Friedman and Linial introduced convex body chasing~\cite{FL}; Sellke~\cite{Sellke} gives optimal dimension-dependent bounds in a fixed norm. A fixed metric covers the constant-price case of our model. It does not distinguish a cheap cut from an expensive one on the same line. Koutsoupias and Papadimitriou~\cite{KP} compare metrical task systems with and without lookahead in a fixed metric. Their comparison is between two online classes, not against the offline optimum under a public price schedule. Lin et al.~\cite{Lin} use forecast-dependent clipping and a backward offline characterization for right-sizing data centers, with operating and toggling costs. Clipping with a forecast is therefore not new by itself. Shi et al.~\cite{Shi} study irrevocable decisions with exact or imperfect lookahead and time-invariant switching coefficients. Jacobsen et al.~\cite{Jacobsen} study time-varying movement costs and bound dynamic regret. Our cost model has hard interval constraints and public time-dependent prices, and asks for the exact multiplicative loss against offline repair. The level decomposition in the proof is the elementary discrete form of the coarea identity; it is not a novelty claim. The contribution here is the exact schedule-specific factor, the integer policy that meets it, and a matching pair of adjacent-transfer inputs. A literature search of related model names did not locate the same factor; we make no claim of priority beyond that comparison. In contrast, an offline integral min-cost flow for capped repair does not enforce causality or give an information-dependent lower bound.
+
+Lean 4.36.0 checks both directions of the deterministic theorem. The headline \verb|preview_exact| in \texttt{Lookahead.lean} states that for positive integer prices and $q>0$, a feasible policy satisfying $q\,\cost\le p\,\OPT$ exists exactly when every pair $(j,i)$ has a visible cut $k$ with $q w_k\le p w_j$. Causality permits knowing all the radii in advance; the implemented policy uses only the visible intervals. The upper bound follows the bit-block and coarea proof above. \texttt{Cuts.lean} checks the signed cut model and the stencil contributions; \texttt{Preview.lean} checks the two-trace lower bound. \texttt{Projection.lean} gives an alternate no-preview proof via nonincreasing suffix prices and a distance potential. The real-price, randomized, additive, and fixed-profile versions are mathematical proofs, not separate Lean theorems. An exhaustive finite check enumerates literal triple amplitudes on signed rows and independently reconstructs their paid transfers. It checks the displayed policy's exact worst ratio for every price schedule with at most four cuts and prices $1,2,3$, using centers $-1,0,1$ and nonterminal radii $0,1$.
+
+\begin{thebibliography}{9}
+\bibitem{FL} J. Friedman and N. Linial. On convex body chasing.
+\emph{Discrete \& Computational Geometry} 9, 293--321, 1993.
+\href{https://doi.org/10.1007/BF02189324}{doi:10.1007/BF02189324}.
+\bibitem{Sellke} M. Sellke. Chasing convex bodies optimally.
+\emph{SODA}, 1509--1518, 2020. \href{https://arxiv.org/abs/1905.11968}{arXiv:1905.11968}.
+\bibitem{KP} E. Koutsoupias and C. H. Papadimitriou. Beyond competitive analysis.
+\emph{SIAM Journal on Computing} 30(1), 300--317, 2000.
+\href{https://doi.org/10.1137/S0097539796299540}{doi:10.1137/S0097539796299540}.
+\bibitem{Lin} M. Lin, A. Wierman, L. L. H. Andrew, and E. Thereska.
+Dynamic right-sizing for power-proportional data centers. \emph{INFOCOM}, 1098--1106, 2011.
+\href{https://users.cms.caltech.edu/~adamw/papers/capacity_provision.pdf}{Author's copy}.
+\bibitem{Shi} M. Shi, X. Lin, and L. Jiao. On the value of look-ahead in competitive online convex optimization.
+\emph{Proc. ACM Meas. Anal. Comput. Syst.} 3(2), Article 22, 2019.
+\href{https://doi.org/10.1145/3326136}{doi:10.1145/3326136}.
+\bibitem{Jacobsen} A. Jacobsen, E. Esposito, H. Qiu, and M. Zhang.
+Strongly adaptive online learning with time-varying movement costs.
+\href{https://arxiv.org/abs/2610.32740}{arXiv:2610.32740}.
+\end{thebibliography}
+\end{document}

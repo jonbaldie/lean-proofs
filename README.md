@@ -47,7 +47,7 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 | Result | Kind | Lean source |
 | --- | --- | --- |
 | [When can triple moves turn one row into another?](LeanProofs/Results/TripleMoveReachability/README.md) | Reachability criterion | [Proof.lean](LeanProofs/Results/TripleMoveReachability/Proof.lean) |
-| [Why matching totals alone does not make a row reachable](LeanProofs/Results/AdjacentTransfer/README.md) | Counterexample family | [Proof.lean](LeanProofs/Results/AdjacentTransfer/Proof.lean) |
+| [Why matching totals alone does not make a row reachable](LeanProofs/Results/AdjacentTransfer/README.md) | Adjacent-transfer obstruction and an exact cost of limited preview for capped repair | [Illustrated paper (PDF)](LeanProofs/Results/AdjacentTransfer/paper/price-of-preview.pdf), [obstruction](LeanProofs/Results/AdjacentTransfer/Proof.lean), [exact preview criterion](LeanProofs/Results/AdjacentTransfer/Lookahead.lean) |
 | [How much can a stencil hide a peak?](LeanProofs/Results/PeakStencil/README.md) | Sharp bound | [Proof.lean](LeanProofs/Results/PeakStencil/Proof.lean) |
 | [Which three small edits can hide from two checksums?](LeanProofs/Results/SparseEdits/README.md) | Classification | [Proof.lean](LeanProofs/Results/SparseEdits/Proof.lean) |
 | [How long can a directed token ring keep firing?](LeanProofs/Results/TokenBins/README.md) | Exact worst-case workload recurrence and a fixed-total exchange law; the original two-bin outcome theorem | [Illustrated paper (PDF)](LeanProofs/Results/TokenBins/paper/ring-workload.pdf), [ring proof](LeanProofs/Results/TokenBins/Ring.lean), [two-bin proof](LeanProofs/Results/TokenBins/Proof.lean) |
