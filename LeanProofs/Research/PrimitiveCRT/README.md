@@ -2,6 +2,8 @@
 
 Imagine two clocks with cycle lengths $0<P<Q$. Someone lists the readings for a set of times on each clock, but does not tell you which readings go together. When can two different sets of times produce the same lists? The theorem finds the shortest time range that permits an ambiguity of each size, after excluding ambiguities that contain a smaller one. The calculation comes down to marking positions on a circle. [Full threshold](Proof.lean) · [Graph theorem](Cycle.lean)
 
+[Illustrated paper (PDF)](paper/primitive-crt.pdf) · [LaTeX source](paper/primitive-crt.tex)
+
 ## 1. What the receiver observes
 
 For each modulus, the receiver sees the residue of every site but loses the correspondence between the two lists. A collision is a pair of disjoint nonempty sets $U,V\subseteq\{0,\ldots,n-1\}$ that produce the same residue counts on each clock. It is *primitive* if no smaller nonempty subsets of the two sets produce the same counts. Each set has the same size $k$. Write $n_k$ for the least range length permitting such a pair. A witness whose largest time is $h$ first fits at $n=h+1$. [Formal definition](Primitive.lean)

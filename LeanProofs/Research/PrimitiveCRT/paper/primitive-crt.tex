@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\rows}{\mathbb Z/p\mathbb Z}
+\newcommand{\runcolor}{blue!70!black}
+\newcommand{\skipcolor}{red!65!black}
+\tikzset{vertex/.style={circle,draw,fill=white,inner sep=1pt,minimum size=6mm}}
+\title{First horizons for primitive collisions of two residue multisets}
+\author{\href{https://github.com/jonbaldie/lean-proofs}{github.com/jonbaldie/lean-proofs}}
+\hypersetup{pdftitle={First horizons for primitive collisions of two residue multisets},
+  pdfauthor={github.com/jonbaldie/lean-proofs},hidelinks}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two residue multisets retain the readings at each modulus and lose the pairing between moduli. We find the first prefix of the nonnegative integers admitting an inclusion-minimal disjoint collision of each size. For coprime periods $p<q$ and size $3\le k<p$, the threshold is $2q$ plus the first offset at which a circle gains either $k-2$ consecutive marks or $p-k$ pairwise nonadjacent marks. We classify the cycle lengths of a circle with arbitrary step-two chords and lift the two types of witness to cycles using distinct residue columns. Lean~4 checks the graph theorem, the lift, and the threshold evaluator for $0<P<Q$.
+\end{abstract}
+
+\section{The observation model and threshold}
+
+Suppose two clocks record a set of event times. Each reports its readings with multiplicity, and the correspondence between clocks is lost. Different pairings may then explain the same readings, even when each paired reading identifies its time uniquely. The same loss of correspondence occurs in CRT reconstruction for multiple undersampled frequencies \cite{wangmany,xiao}.
+
+For a positive integer $m$ and a finite set of nonnegative integers $U$, write
+\[
+ M_m(U)(a)=\#\{u\in U : u\equiv a\pmod m\},\qquad 0\le a<m.
+\]
+Fix $0<P<Q$ and write $[0,n)=\{0,1,\ldots,n-1\}$. A \emph{collision} consists of disjoint nonempty subsets $U,V$ of $[0,n)$ with $M_P(U)=M_P(V)$ and $M_Q(U)=M_Q(V)$. Its size is $|U|=|V|$. It is \emph{primitive} if every collision $U'\subseteq U$, $V'\subseteq V$ has $U'=U$ and $V'=V$. Write $H_k(P,Q)$ for the least $n$ admitting a primitive collision of size $k$, with value $\infty$ when none exists.
+
+For coprime $0<p<q$, number the rows by $x\in\rows$ with actual residue $a(x)=xq\bmod p$. For $0\le r\le p$, mark the set $S_r=\{x:a(x)<r\}$. Let $L_r$ be the length of the longest run of distinct cyclically consecutive marks, allowing the empty run. Let $I_r$ be the largest size of a subset of marks containing no cyclic neighbors.
+
+\begin{theorem}[First horizons]\label{thm:horizons}
+Let $0<P<Q$, $g=\gcd(P,Q)$, $p=P/g$, and $q=Q/g$. For every $k\ge0$ the reduced horizon $h=H_k(p,q)$ is
+\[
+ h=
+ \begin{cases}
+ \infty & k=0\text{ or }k>p,\\
+ pq+1 & k=1,\\
+ p+q & k=p\ge2,\\
+ p+q+1 & k=2<p,\\
+ \displaystyle 2q+\min\{0\le r\le p : L_r\ge k-2\text{ or }I_r\ge p-k\}
+      & 3\le k<p.
+ \end{cases}
+\]
+If $h$ is finite then $H_k(P,Q)=g(h-1)+1$. Otherwise $H_k(P,Q)=\infty$. For every $n\ge0$ a primitive size-$k$ collision exists in $[0,n)$ exactly when $H_k(P,Q)$ is finite and $H_k(P,Q)\le n$.
+\end{theorem}
+
+In the interior sizes, start with two sites per column at $n=2q$, then add third sites in successive columns. A short cycle can fit inside a run of marked starts. A long cycle can bypass isolated rows around the circle. The two conditions determine which lengths occur at each step. The endpoint cases involve either parallel edges or a cycle with two or all of the rows.
+
+\section{From residue counts to cycles}
+
+Represent each site $j<n$ as an edge labelled $j$ between its row $j\bmod P$ and column $j\bmod Q$. Distinct sites that share both residues give parallel edges. For a collision, orient the $U$ edges from rows to columns and the $V$ edges from columns to rows. Each vertex has equal in-degree and out-degree by the multiplicity conditions. Following edges in this finite graph until a vertex repeats gives a simple directed cycle, possibly a pair of parallel edges with opposite orientations. Its two alternating sides are a nonempty collision. Primitivity forces the cycle to use all of $U$ and $V$. Conversely, on the edges of a single directed cycle, any nonempty balanced subpair must include the next edge whenever it includes an edge. It therefore contains the entire cycle. In particular, a primitive collision of size $k\ge2$ uses $k$ distinct rows and $k$ distinct columns.
+
+Now take coprime $p<q$ and $n=2q+r$ with $0\le r\le p$. A column with least residue $j\in[0,q)$ contains sites $j,j+q$, and it contains $j+2q$ exactly when $j<r$. A pair from one column has a difference of $q$ or $2q$. Under $a(x)=xq\bmod p$, these are forward steps of one or two on the rows, read from the smaller site to the larger. A step of two starts at the row of $j<r$, which belongs to $S_r$. Consequently an alternating cycle of size $k\ge3$ projects to a simple $k$-cycle in the graph with all unit edges and the step-two edges from $S_r$. The projected graph forgets which column realized each edge. To recover a primitive collision, a construction must supply distinct columns.
+
+\section{Every possible length on the marked circle}
+
+For $p\ge3$ and $S\subseteq\rows$, let $G(S)$ be the undirected graph on $\rows$ with edges $\{x,x+1\}$ for all $x$ and $\{x,x+2\}$ for $x\in S$. The starts refer to this forward description, even when two descriptions give the same undirected edge. Write $L(S),I(S)$ for the two capacities defined above.
+
+\begin{theorem}[Cycle lengths with prescribed step-two chords]\label{thm:circle}
+For every $S\subseteq\rows$ and $3\le k\le p$,
+\[
+ G(S)\text{ contains a simple cycle of length }k
+ \quad\Longleftrightarrow\quad
+ L(S)\ge k-2\text{ or }I(S)\ge p-k.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $W$ be the vertex set of a simple $k$-cycle. If every omitted vertex $y$ has a marked predecessor $y-1\in S$ and a visited successor $y+1\in W$, then the omitted vertices are pairwise nonadjacent. Translating them by $-1$ gives $p-k$ pairwise nonadjacent marks. This includes $W=\rows$, for which the selection is empty.
+
+Otherwise take an omitted vertex $o$ that fails the test. Use cyclic coordinates $0,1,\ldots,p-1$ starting at $o$. A forward unit edge wrapping around these coordinates ends at the omitted $o$. The only forward step of two that wraps while avoiding $o$ goes from its predecessor to its successor. That edge would require a marked predecessor and a visited successor. Thus every cycle edge lies on the line of coordinates and has absolute length one or two.
+
+Let $u,v$ be the smallest and largest visited coordinates. For each integer $m$ strictly between them, there is a path along the cycle from $u$ to $v$ avoiding $m$. If $m$ is visited, the two cycle arcs between $u$ and $v$ have disjoint interiors and at least one avoids it. If $m$ is omitted, both avoid it. Along the resulting path an edge must pass strictly from below $m$ to above $m$. The only edge of length at most two that can do so is $\{m-1,m+1\}$. Hence every start from $u$ to $v-2$ is marked. There are $v-u-1\ge k-2$ such starts because $k$ distinct coordinates were visited. Figure~\ref{fig:cut} shows the two parts of the argument.
+
+Conversely, given $p-k$ pairwise nonadjacent marked starts, omit their successors and traverse the $k$ retained vertices in forward order. Each omitted vertex is crossed by the chord beginning at its marked predecessor. All other steps have length one. Given a run of $k-2$ marks from $s$, the $k$ vertices with offsets $0,\ldots,k-1$ from $s$ are distinct. Visit the even offsets in increasing order and the odd offsets in decreasing order. Each step of two starts, when read from the smaller offset, at one of the run's marks. The unit edges at the two ends join the parity paths into a cycle, as in Figure~\ref{fig:parity}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+  \node[anchor=west] at (-.25,1.65) {At the cut};
+  \node[vertex] (pred) at (0.35,.15) {$o-1$};
+  \node[vertex,dashed] (cut) at (1.65,.15) {$o$};
+  \node[vertex] (succ) at (2.95,.15) {$o+1$};
+  \draw[gray] (pred)--(cut)--(succ);
+  \draw[\skipcolor,dashed,thick] (pred) to[bend left=39] (succ);
+  \node[\skipcolor] at (1.65,.92) {$\times$};
+  \node[anchor=west] at (4.7,1.65) {On the line after the cut};
+  \node[vertex] (ml) at (5.25,.15) {$m-1$};
+  \node[vertex,dashed] (m) at (6.65,.15) {$m$};
+  \node[vertex] (mr) at (8.05,.15) {$m+1$};
+  \draw[gray] (ml)--(m)--(mr);
+  \draw[\runcolor,very thick] (ml) to[bend left=39] (mr);
+\end{tikzpicture}
+\caption{Left, the omitted row $o$ fails the predecessor and successor test, so the dashed chord cannot carry the cycle across the cut. Right, a path joining the extremes while avoiding $m$ must use the solid chord over $m$. Each interior $m$ forces a different marked start.}
+\label{fig:cut}
+\end{figure}
+
+\section{Lifting the two witnesses to CRT sites}\label{sec:lift}
+
+For a forward step $x\to x+d$ with $d=1$ or $2$, the pair of sites $a(x)$ and $a(x)+dq$ lies in column $a(x)$, since $a(x)<p<q$. These sites lie below $2q+r$. For $d=1$ this follows from $a(x)<q$, and for $d=2$ it follows from $a(x)<r$. In the construction by omitted successors, each retained row starts one forward step. The values $a(x)$ are distinct by coprimality, so the columns are distinct.
+
+For the parity cycle, let $a_t=a(s+t)$ for $0\le t<k$. Orient each edge along the parity traversal, but construct its pair of sites from the lower of its two offsets. Before the closing edge from $1$ to $0$, the lower offsets are precisely $0,\ldots,k-2$, each used once. They give distinct columns $a_t$ for these edges. The closing edge and the first chord would both use $a_0$. Assign the closure sites $a_0+p$ and $a_0+p+q$. Adding $p$ preserves both row endpoints. Since $a_0<r$ and $p<q$, the larger site is below $2q+r$.
+
+To check the new column, first suppose $a_0+p<q$. Then its residue modulo $q$ is at least $p$, while the other columns are below $p$. If $a_0+p\ge q$, the residue is $b=a_0+p-q$, because $a_0+p<2q$. If $b=a_t$ for any $0\le t\le k-2$, then
+\[
+ a_{t+1}=(a_t+q)\bmod p=(a_0+p)\bmod p=a_0.
+\]
+The offsets $0$ and $t+1$ are distinct in an interval of length $k\le p$, contradicting the injectivity of $a$. Thus the extra column works in both cases. In either construction, put the site at the outgoing row of each ordered step in $U$ and the site at its incoming row in $V$. These edges form a simple directed cycle in the bipartite graph and hence a primitive collision.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,x=1.28cm]
+  \foreach \i in {0,...,5} {
+    \node[vertex] (x\i) at (\i,0) {$\i$};
+  }
+  \draw[->,very thick,\runcolor] (x0) to[bend left=37] node[above] {$a_0$} (x2);
+  \draw[->,very thick,\runcolor] (x2) to[bend left=37] node[above] {$a_2$} (x4);
+  \draw[->,very thick,\runcolor] (x4)--node[above] {$a_4$} (x5);
+  \draw[->,very thick,\runcolor] (x5) to[bend left=37] node[below] {$a_3$} (x3);
+  \draw[->,very thick,\runcolor] (x3) to[bend left=37] node[below] {$a_1$} (x1);
+  \draw[->,very thick,\skipcolor] (x1)--(x0);
+  \node[\skipcolor,anchor=north] at (.5,-.21) {$(a_0+p)\bmod q$};
+\end{tikzpicture}
+\caption{Parity traversal of six rows, labelled by their offsets from the run start. The arrows carry column labels. The closing edge uses a separate column, so it and the first chord can both use row zero without sharing a column.}
+\label{fig:parity}
+\end{figure}
+
+\section{Thresholds and endpoint cases}
+
+For $3\le k\le p$ and $0\le r\le p$, projection, Theorem~\ref{thm:circle}, and the two lifts give exactly the criterion at $n=2q+r$. For $3\le k<p$ neither test passes at $r=0$, and every earlier prefix is a subset of that prefix. At $r=p$ all starts are marked, so there is a first accepted offset. A witness at that offset persists in all larger prefixes. This proves the interior part of Theorem~\ref{thm:horizons}.
+
+A size-one collision needs a nonzero difference divisible by both periods. The sites $0,pq$ attain the smallest such difference. For $k\ge2$, each of the cycle's $k$ distinct columns needs two sites, and the larger site in column $j$ is at least $q+j$. Thus $n\ge q+k$. For $k=p\ge2$, the pairs $(j,j+q)$ for $0\le j<p$ meet this bound. In the normalized coordinates they form the forward circuit through all the rows, using the distinct columns $j$. When $p=2$, the two forward steps use two different columns between the same pair of rows and still give a four-edge bipartite cycle. Sizes larger than $p$ violate row distinctness, and size zero violates nonemptiness.
+
+For $k=2<p$, consider first $n=p+q$. The columns with two sites all have the form $(j,j+q)$ with $0\le j<p$. One column per row gives each undirected unit edge of the normalized $p$-cycle exactly once, since $p>2$. A size-two collision would require two columns joining the same pair of rows. At $n=p+q+1$, the sets $\{0,p+q\}$ and $\{p,q\}$ give the required four-edge cycle.
+
+For the common-factor reduction, each successive pair of sites around the bipartite cycle agrees modulo $P$ or $Q$. All its labels therefore lie in one class $c\bmod g$. The same holds for a singleton pair. Write each site as $c+gt$ with $0\le c<g$. Passing to its quotient $t$ preserves equality of residues at the reduced moduli and preserves primitivity, since balanced subpairs correspond in both directions. A reduced witness with maximum site $h-1$ fits in the original prefix of length $g(h-1)+1$ by taking $c=0$. Any original witness with quotient maximum $t_{\max}$ has maximum site $c+gt_{\max}\ge g(h-1)$. The minimum follows, and an impossible reduced size remains impossible.
+
+For $q\equiv\pm1\pmod p$, the mark set for $r<p$ is a cyclic interval of length $r$, with $L_r=r$ and $I_r=\lceil r/2\rceil$. Thus the interior thresholds reduce to
+\[
+ H_k(p,q)=2q+\min\{k-2,\,2(p-k)-1\},\qquad 3\le k<p .
+\]
+The least offset is below $p$, since the run test succeeds by $r=k-2$.
+
+\section{Worked spectrum for periods eleven and thirteen}
+
+Here $a(x)=2x\bmod 11$. At $n=27=2\cdot13+1$, only $x=0$ is marked. The chord $0\sim2$ closes a triangle and also lets a forward cycle omit row $1$. These give sizes $3$ and $10$. The criterion excludes sizes $4$ through $9$. The endpoint cases give the complete spectrum $\{2,3,10,11\}$ at this prefix.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \i in {0,...,10} {
+    \pgfmathsetmacro{\angle}{90-360*\i/11}
+    \coordinate (r\i) at (\angle:1.65);
+  }
+  \draw[gray] (r0)--(r1)--(r2)--(r3)--(r4)--(r5)--(r6)--(r7)--(r8)--(r9)--(r10)--cycle;
+  \draw[\runcolor,very thick] (r0)--(r2);
+  \foreach \i in {1,...,10} {\node[vertex] at (r\i) {$\i$};}
+  \node[vertex,fill=blue!12] at (r0) {$0$};
+  \node[anchor=west] at (2.45,1.33) {Row step};
+  \node[anchor=west] at (4.10,1.33) {Column};
+  \node[anchor=west] at (5.55,1.33) {Ordered sites};
+  \draw[black!60] (2.45,1.05)--(7.8,1.05);
+  \foreach \y/\step/\col/\sites in {.73/{0\to2}/0/{0,26},.13/{2\to1}/2/{15,2},-.47/{1\to0}/11/{24,11}} {
+    \node[anchor=west] at (2.45,\y) {$\step$};
+    \node[anchor=west] at (4.10,\y) {$\col$};
+    \node[anchor=west] at (5.55,\y) {$(\sites)$};
+  }
+\end{tikzpicture}
+\caption{At prefix length $27$, the single step-two chord gives both interior sizes. The triangle $0,2,1,0$ uses three different columns. The first site of each ordered pair belongs to $U$ and the second to $V$.}
+\label{fig:example}
+\end{figure}
+
+Figure~\ref{fig:example} gives $U=\{0,15,24\}$ and $V=\{2,11,26\}$. Both have residue multiset $\{0,2,4\}$ modulo $11$ and $\{0,2,11\}$ modulo $13$. The three distinct rows and three distinct columns certify primitivity.
+
+For size six, $r=6$ gives $(L_r,I_r)=(3,4)$, below the required capacities $4$ and $5$. At $r=7$, the marks include $0,1,2,3$, so the first horizon is $33$. The entire table is
+\[
+\begin{array}{c|rrrrrrrrrrr}
+ k & 1&2&3&4&5&6&7&8&9&10&11\\
+ \midrule
+ H_k(11,13)&144&25&27&29&31&33&32&31&28&27&24.
+\end{array}
+\]
+A larger size can enter sooner. Size ten appears with size three and six steps before size six. A single dynamic-range number cannot express this gap in the primitive spectrum.
+
+\section{Relation to previous work}
+
+\paragraph{Unordered reconstruction.}
+Arazi studies uniqueness under a bound on the span within a support and gives two six-element supports for moduli $11,13$ \cite[p.~290]{arazi}. That collision splits into two primitive pairs of size three. Here the ambient constraint is one common prefix and the target is the first horizon at every primitive size. Wang et al. give the two-integer dynamic range, as restated by Li et al. \cite{wangtwo,litwo}. For two coprime moduli with smaller modulus at least three, their largest unique prefix has length $p+q$, which agrees with the size-two endpoint $p+q+1$ for the first failing prefix. Wang et al. study dynamic-range bounds for multiple unknowns with ordinary residue sets, which can discard repetitions \cite[Definition~1 and Example~1]{wangmany}. Xiao, Cremers, and Garg use symmetric coefficients of residue lists and give sufficient uniqueness bounds \cite{xiao}. These reconstruction results address uniqueness for candidate supports. The question here fixes the size of a minimal balanced pair.
+
+\paragraph{Graph precedents.}
+Ohsugi and Hibi's classification of primitive even closed walks specializes to even cycles in simple bipartite graphs \cite[Lemma~3.2]{ohsugi}. The incidence argument above uses that principle with site labels and allows parallel edges. The periodic graph of Blanchet-Sadri, Bal, and Sisodia is the line graph of this incidence graph, with prefix sites adjacent when they share either residue. They study connectivity and vertex cuts \cite[Definition~4.2]{finewilf}.
+
+For a cycle with $b$ equal-length chords of length two and $p>4$, Milans et al. give a lower bound of $(b-1)/2$ on the number of distinct cycle lengths \cite[Theorem~5]{milans}. Their proof shortens cycles by replacing segments with nonoverlapping chords. Letzter's path-shortening result also uses nonintersecting chords of lengths two and three to realize decrements \cite[Proposition~3.2]{letzter}. The contributions here are the exact length criterion for each placement of step-two starts, including the converse, and the distinct-column lift that turns this criterion into exact first horizons. Publication priority for the combined classification remains open.
+
+\section{Formal statements and evaluator}
+
+The artifact is \href{https://github.com/jonbaldie/lean-proofs/tree/main/LeanProofs/Research/PrimitiveCRT}{\texttt{LeanProofs/Research/PrimitiveCRT}} in Lean 4.36.0, using the bundled standard library. The witnesses for \texttt{HasPrimitive} are duplicate-free lists that enumerate the supports. \texttt{SameResidues} compares the mapped residue lists up to permutation. The minimality field quantifies over every nonempty duplicate-free balanced subpair. The following declarations specify the checked scope.
+
+\begin{itemize}
+\item \texttt{primitiveHorizon\_spec} in \texttt{Proof.lean} assumes $0<P<Q$. For every natural $n,k$, it proves that \texttt{HasPrimitive} holds exactly when \texttt{primitiveHorizon?} returns \texttt{some} $h$ with $h\le n$. This gives attainment and excludes all earlier prefixes. The return value \texttt{none} encodes $\infty$.
+\item \texttt{collision\_iff\_chords} in \texttt{Threshold.lean} assumes coprimality, $p<q$, $3\le k\le p$, and $r\le p$. It proves the marked-circle test at $2q+r$. The same file's \texttt{firstHorizon} uses $3\le k<p$ and treats every prefix length $n$.
+\item \texttt{PrimitiveCRT.Chord.cycle\_iff} in \texttt{Cycle.lean} quantifies over arbitrary predicates on \texttt{Fin p}, with $3\le k\le p$. The separated-set predicate counts omitted successors of marked starts. Translation by one identifies it with the selection counted by $I(S)$. \texttt{run\_lift} and \texttt{separated\_lift} in \texttt{Lift.lean} produce site-cycle certificates with injective row and column sequences.
+\item The unit-step formulas are \texttt{consecutiveHorizon} and \texttt{negativeUnitHorizon}. The theorem \texttt{firstHorizons\_11\_13} in \texttt{Proof.lean} checks the table. The same file checks the complete size spectrum at $27$ in \texttt{spectrum\_11\_13\_27} and the witness in Figure~\ref{fig:example} in \texttt{triangle\_11\_13}.
+\end{itemize}
+
+The interior evaluator uses the monotonicity of $S_r$ to find the least accepted offset by binary search. To test for a run of length $\ell=k-2$, it scans $p+\ell$ positions in the periodic mark sequence to include runs across the seam. For the packing scan it works with the successors of marks. A separated set omits at least one endpoint of a cut of the circle. On each remaining path, the score at an eligible position is the maximum of the previous score and one plus the score two positions back. At other positions it is the previous score. Lean checks the scans and the least-offset search against their witness definitions. Counting elementary arithmetic at unit cost gives $O(p\log p)$ operations for one interior query once the moduli are reduced. This operation count is an analysis of the implementation. The theorem concerns exact residue counts of two positive moduli and distinct nonnegative sites.
+
+\begin{thebibliography}{9}
+\bibitem{arazi} B. Arazi.
+A generalization of the Chinese remainder theorem.
+\emph{Pacific Journal of Mathematics} 70 (1977), 289--296.
+\href{https://msp.org/pjm/1977/70-2/pjm-v70-n2-p01-s.pdf}{Journal PDF}.
+
+\bibitem{wangtwo} W. Wang, X. Li, X.-G. Xia, and W. Wang.
+The largest dynamic range of a generalized Chinese remainder theorem for two integers.
+\emph{IEEE Signal Processing Letters} 22 (2015), 254--258.
+\href{https://doi.org/10.1109/LSP.2014.2322200}{DOI}.
+
+\bibitem{litwo} X. Li, X.-G. Xia, W. Wang, and W. Wang.
+A robust generalized Chinese remainder theorem for two integers.
+\emph{IEEE Transactions on Information Theory} 62 (2016), 7491--7504.
+\href{https://www.eecis.udel.edu/~xxia/Xiaoping_Li_TIT.pdf}{Author PDF}.
+
+\bibitem{wangmany} W. Wang, X. Li, X.-G. Xia, W. Wang, and J. Qian.
+Simplification on dynamic range of a generalized Chinese remainder theorem for multiple integers.
+\emph{INTEGERS} 17 (2017), A28.
+\href{https://math.colgate.edu/~integers/r28/r28.pdf}{Journal PDF}.
+
+\bibitem{xiao} H. Xiao, C. Cremers, and H. K. Garg.
+Symmetric polynomial and CRT based algorithms for multiple frequency determination from undersampled waveforms.
+\emph{IEEE GlobalSIP} (2016), 202--206.
+\href{https://doi.org/10.1109/GlobalSIP.2016.7905832}{DOI}.
+\href{https://sigport.org/sites/default/files/docs/GlobalSip%202016.pdf}{Authors' presentation}.
+
+\bibitem{ohsugi} H. Ohsugi and T. Hibi.
+Toric ideals generated by quadratic binomials.
+\emph{Journal of Algebra} 218 (1999), 509--527.
+\href{https://page.mi.fu-berlin.de/lapinou/lehre/ohsugiHibiQuadratic.pdf}{Article PDF}.
+
+\bibitem{finewilf} F. Blanchet-Sadri, D. Bal, and G. Sisodia.
+Graph connectivity, partial words, and a theorem of Fine and Wilf.
+\emph{Information and Computation} 206 (2008), 676--693.
+\href{https://msuweb.montclair.edu/~bald/files/finewilf.pdf}{Author PDF}.
+
+\bibitem{milans} K. G. Milans, F. Pfender, D. Rautenbach, F. Regen, and D. B. West.
+Cycle spectra of Hamiltonian graphs.
+\emph{Journal of Combinatorial Theory, Series B} 102 (2012), 869--874.
+\href{https://doi.org/10.1016/j.jctb.2012.04.002}{DOI}.
+
+\bibitem{letzter} S. Letzter.
+Pancyclicity of highly connected graphs.
+\href{https://arxiv.org/abs/2306.12579}{arXiv:2306.12579}.
+\end{thebibliography}
+\end{document}
