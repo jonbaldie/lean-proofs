@@ -39,7 +39,7 @@ Mathematical problems, proofs, and counterexamples formalized in Lean 4. Each re
 | [How short can a protected erasing fork be?](LeanProofs/Research/ProtectedEraser/README.md) · [Paper](LeanProofs/Research/ProtectedEraser/paper/protected-eraser.pdf) | Sharp per-target worst cases, exact two-letter costs, and run inflation | [Extremes](LeanProofs/Research/ProtectedEraser/Extremes.lean), [inflation](LeanProofs/Research/ProtectedEraser/Inflation.lean) |
 | [How dense can a row be before adversarial edits break a window limit?](LeanProofs/Research/RobustWindowCapacity/README.md) | Attained capacity at full-block lengths with a cap below the window width | [Proof.lean](LeanProofs/Research/RobustWindowCapacity/Proof.lean) |
 | [How large a peak can five bounded stencil outputs hide?](LeanProofs/Research/SevenReadingStability/README.md) | Parameterized sharp stability bound | [Proof.lean](LeanProofs/Research/SevenReadingStability/Proof.lean) |
-| [When can three edits evade a quadratic checksum?](LeanProofs/Research/SparseQuadraticChecksum/README.md) | Classification and modular obstructions | [Proof.lean](LeanProofs/Research/SparseQuadraticChecksum/Proof.lean) |
+| [How short can an undetected three-site correction be?](LeanProofs/Research/SparseQuadraticChecksum/README.md) | Sharp minimum-span thresholds and two collision-query slices equivalent to factoring | [Illustrated paper (PDF)](LeanProofs/Research/SparseQuadraticChecksum/paper/bounded-span.pdf), [span thresholds](LeanProofs/Research/SparseQuadraticChecksum/Span.lean), [fixed-gap theorem](LeanProofs/Research/SparseQuadraticChecksum/Proof.lean) |
 
 ### Foundations
 

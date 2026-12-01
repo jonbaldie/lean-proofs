@@ -51,7 +51,7 @@ import LeanProofs.Research.RestrictedOverlap.Counterexamples
 import LeanProofs.Research.RestrictedOverlap.Proof
 import LeanProofs.Research.RobustWindowCapacity.Proof
 import LeanProofs.Research.SevenReadingStability.Proof
-import LeanProofs.Research.SparseQuadraticChecksum.Proof
+import LeanProofs.Research.SparseQuadraticChecksum.Span
 import LeanProofs.Research.TwoOmissions.Proof
 import LeanProofs.Research.TwoOmissions.Equality
 import LeanProofs.Research.UniversalEraser.Exact

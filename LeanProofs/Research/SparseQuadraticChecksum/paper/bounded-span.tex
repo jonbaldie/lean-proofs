@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Smin}{\mathsf S}
+\newcommand{\Dec}{\mathsf C}
+\title{How short can an undetected three-site correction be?\\Sharp cap thresholds for a quadratic checksum}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs},hidelinks}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We minimize the distance between the outer sites of a nonzero three-site integer correction that preserves two exact moments and one quadratic moment modulo $m$. The largest absolute edit is bounded by a cap $B$. For squarefree $m>1$ with least prime divisor $p$, the minimum span stays at $2m$ below cap $p$ and equals $m$ at $p$. For odd squarefree $m$ with second prime divisor $q$, the next drop occurs at $\min(q,2p)$, with value $m/p$ if $q<2p$ and $2m/p$ if $2p<q$. For odd moduli, cap two measures the least scale whose square is divisible by $m$. These laws make integer factorization deterministic polynomial-time Turing equivalent to one-bit collision queries on just two slices of the cap--span plane. Lean 4.36.0 checks the arithmetic threshold theorems and the divisor extracted from a short cap-two collision.
+\end{abstract}
+
+\section{The bounded-span question}
+Suppose a record on sites indexed by integers is checked by its sum, its first moment, and its second moment modulo a positive integer $m$. A correction is undetected if those readings do not change. We allow at most three modified sites but exclude the zero correction. Changing just one or two distinct sites cannot preserve the two exact moments. Thus three sites are necessary, and their three edits must all be nonzero.
+
+Translating the sites preserves invisibility: translating by $c$ adds $c$ times the sum to the first moment, and adds twice $c$ times the first moment plus $c^2$ times the sum to the second. We can therefore use positions $0,u,u+v$ with $u,v\ge1$. Their edits $x,y,z\in\mathbb Z$ satisfy
+\begin{equation}\label{eq:moments}
+ x+y+z=0,\qquad uy+(u+v)z=0,\qquad
+ m\mid u^2y+(u+v)^2z .
+\end{equation}
+For integers $m\ge1$ and $B\ge2$, let $\Smin(m,B)$ be the minimum $u+v$ over such nonzero corrections with $\max(|x|,|y|,|z|)\le B$. It exists: gaps $m,m$ and edits $(1,-2,1)$ give span $2m$. A device whose window is shorter than $\Smin$ detects every such correction; a window of that span need not. Here a window of span $L$ contains $L+1$ integer sites. We use inclusive decision bounds
+\[
+ \Dec(m,B,L)=[\Smin(m,B)\le L].
+\]
+The cap limits the edit at a single site, not total variation. All verification concerns this arithmetic model, not the reliability of a storage system.
+
+\section{Normalize the two gaps}
+\begin{lemma}[Scale and primitive shape]\label{lem:shape}
+A span $L$ is feasible if and only if there are positive integers $g,a,b,t$ with $\gcd(a,b)=1$ and
+\begin{equation}\label{eq:shape}
+ L=g(a+b),\qquad (a+b)t\le B,\qquad m\mid g^2ab(a+b)t.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $u=ga$, $v=gb$ with $g=\gcd(u,v)$. Eliminating $y$ from the exact moments gives $ax=bz$. Coprimality makes $x=bt'$, $z=at'$ and $y=-(a+b)t'$ for an integer $t'\ne0$. A simultaneous sign change preserves the conditions, so use $t=|t'|$. The middle edit controls the cap. Substitution into the last condition of \eqref{eq:moments} gives the product in \eqref{eq:shape}. Conversely those edits at gaps $ga,gb$ give a correction for every tuple satisfying \eqref{eq:shape}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \draw[thick] (0,0)--(8.4,0);
+  \foreach \x/\site/\edit in {0/0/{+bt},3/{ga}/{-(a+b)t},8.4/{g(a+b)}/{+at}} {
+    \fill (\x,0) circle (2pt);
+    \node[below] at (\x,0) {$\site$};
+    \node[above] at (\x,0.32) {$\edit$};
+  }
+  \draw[<->] (0,-0.75)--node[below] {$ga$} (3,-0.75);
+  \draw[<->] (3,-0.75)--node[below] {$gb$} (8.4,-0.75);
+\end{tikzpicture}
+\caption{The gap scale $g$ multiplies the span and contributes a square to the quadratic moment, but it does not increase the edit cap. The shape $a,b$ and multiplier $t$ consume the cap.}
+\label{fig:shape}
+\end{figure}
+
+\section{The first two drops for squarefree moduli}
+\begin{theorem}[First drop]\label{thm:first}
+Let $m>1$ be squarefree and let $p$ be its least prime divisor. Then
+\[
+ \Smin(m,B)=2m\quad(2\le B<p),\qquad \Smin(m,p)=m.
+\]
+Every feasible span is divisible by $m$ when $B\le p$. For all $B\ge2$, $\Dec(m,B,m)=1$ if and only if $B\ge p$.
+\end{theorem}
+\begin{proof}
+In \eqref{eq:shape}, write $s=a+b$. For $B<p$ all of $a,b,s,t$ are less than $p$, so each prime factor of $m$ divides $g$. Squarefreeness gives $m\mid g$, and $L=gs\ge2m$. The equal-gap witness attains this bound. At $B=p$, the numbers $a,b,t$ still lie strictly below $p$: $a,b<s\le p$ and $2t\le p$. Thus each prime factor of $m$ has to divide $g$ or $s$. This gives $m\mid gs$ and $L\ge m$. Choose $(g,a,b,t)=(m/p,1,p-1,1)$ to attain $m$. That witness stays feasible as the cap grows, while the bound $2m$ excludes every smaller cap in the domain. The proof allows $p=2$, with the first interval empty.
+\end{proof}
+
+\begin{theorem}[Second drop]\label{thm:second}
+Let $m$ be squarefree with at least two prime factors. Let $p<q$ be its two smallest prime factors and write $n=m/p$. Then
+\begin{align*}
+ \Smin(m,B)&=m &&(p\le B<\min(q,2p)),\\
+ \Smin(m,q)&=n &&(q<2p),\\
+ \Smin(m,2p)&=2n &&(2p<q).
+\end{align*}
+In the last line, the value is strictly below $m$ if $p>2$. In particular, for odd $m$ the first cap with span less than $m$ is $\min(q,2p)$.
+\end{theorem}
+\begin{proof}
+For $B<q$, all four cap-controlled factors in \eqref{eq:shape} are below the least prime divisor of $n$, so $n\mid g$. If also $B<2p$, then $t<p$. When $s\ge p$, we have $gs\ge np=m$. When $s<p$, the four factors are all below $p$, so $m\mid g$ and $gs\ge2m$. The span-$m$ witness of Theorem~\ref{thm:first} proves equality throughout the plateau.
+
+If $q<2p$, Theorem~\ref{thm:first} applied to $n$ says that every feasible span for modulus $n$ at cap $q$ is a multiple of $n$. Any correction for $m$ is also one for $n$, so this bounds the span below by $n$. Use $(g,a,b,t)=(n/q,p,q-p,1)$. The shape is primitive since $q$ is a prime distinct from $p$. The product in \eqref{eq:shape} contains both $p$ and $q$, and $g^2pq$ is divisible by $m$, so the span $n$ is attained.
+
+If $2p<q$, the bound $n\mid g$ holds even at $B=2p$, so $L\ge2n$. Use $(g,a,b,t)=(n,1,1,p)$ to attain equality. This witness spends the added cap on the edit multiplier rather than on the gap shape. The two cases exhaust the possibilities because $q$ is prime and $2p$ is composite.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.84cm,y=0.61cm,>=Latex,font=\small]
+  \draw[->] (1.5,0)--(8.2,0) node[right] {$B$};
+  \draw[->] (1.5,0)--(1.5,5.65) node[above] {$\Smin$};
+  \node[above] at (4.8,6.1) {$m=35$, $p=5$, $q=7<2p$};
+  \foreach \x in {2,3,4,5,6,7} {\node[below] at (\x,0) {\x};}
+  \node[left] at (1.5,5) {$70$};
+  \node[left] at (1.5,2.5) {$35$};
+  \node[left] at (1.5,0.5) {$7$};
+  \draw[thick,blue] (2,5)--(4,5) (5,2.5)--(6,2.5);
+  \foreach \x/\y in {2/5,3/5,4/5,5/2.5,6/2.5,7/0.5}{\fill[blue] (\x,\y) circle(2pt);}
+  \begin{scope}[xshift=8.5cm,x=0.84cm]
+    \draw[->] (1.5,0)--(7.2,0) node[right] {$B$};
+    \draw[->] (1.5,0)--(1.5,5.65) node[above] {$\Smin$};
+    \node[above] at (4.4,6.1) {$m=33$, $p=3$, $2p<q=11$};
+    \foreach \x in {2,3,4,5,6} {\node[below] at (\x,0) {\x};}
+    \node[left] at (1.5,5) {$66$};
+    \node[left] at (1.5,2.5) {$33$};
+    \node[left] at (1.5,1.67) {$22$};
+    \draw[thick,teal] (3,2.5)--(5,2.5);
+    \foreach \x/\y in {2/5,3/2.5,4/2.5,5/2.5,6/1.67}{\fill[teal] (\x,\y) circle(2pt);}
+  \end{scope}
+\end{tikzpicture}
+\caption{The first two drops. For modulus $35$, increasing the cap from $6$ to $7$ permits gaps $5,2$, and the span becomes $7$. For modulus $33$, increasing the cap from $5$ to $6$ permits equal gaps $11,11$ with multiplier $3$, and the span becomes $22$. Only the displayed integer caps are plotted.}
+\label{fig:drops}
+\end{figure}
+
+For $m=35$, the span-$35$ correction at cap $5$ has gaps $7,28$ and edits $(4,-5,1)$. At cap $7$ the new span-$7$ correction has gaps $5,2$ and edits $(2,-7,5)$. Its quadratic moment is $25(-7)+49(5)=70$, divisible by $35$. In the other regime, $m=33$ at cap $6$ admits $(3,-6,3)$ at sites $0,11,22$. The quadratic moment is $726=22\cdot33$. The lower bounds show that these are not just examples of missed corrections but minimum-span ones.
+
+\section{Factoring from restricted comparison queries}
+\begin{theorem}[Cap two]\label{thm:two}
+For odd $m>1$, a span $L$ is feasible at cap $2$ if and only if $L=2g$ for a positive $g$ with $m\mid g^2$. In particular,
+\[
+ \Smin(m,2)=2\prod_{\ell^e\parallel m}\ell^{\lceil e/2\rceil},
+\]
+where $\ell^e\parallel m$ denotes a prime power dividing $m$ exactly. This value is below $2m$ if and only if $m$ has a repeated prime factor. For \emph{any} feasible $L<2m$ at cap two, $\gcd(m,L/2)$ is a proper nontrivial divisor of $m$.
+\end{theorem}
+\begin{proof}
+The cap forces $a=b=t=1$ in \eqref{eq:shape}; hence the test is $m\mid2g^2$, equivalent to $m\mid g^2$ for odd $m$. Prime valuations give the formula and the equality criterion. For the factor claim, $0<g<m$ bounds the gcd above by $g$. If the gcd were $1$, cancellation in $m\mid g^2$ would give $m\mid g$ and contradict $g<m$. For example, $\Smin(45,2)=30$ at gaps $15,15$ and edits $(1,-2,1)$, with $\gcd(45,15)=15$.
+\end{proof}
+
+\begin{theorem}[Two slices and factoring]\label{thm:reduction}
+Integer factorization is deterministic polynomial-time Turing equivalent to $\Dec$ restricted to the following queries on odd $m>1$:
+\[
+ \Dec(m,2,L) \quad(1\le L\le2m),\qquad
+ \Dec(m,B,m) \quad(2\le B\le m).
+\]
+An oracle for exact minimum span therefore also suffices.
+\end{theorem}
+\begin{proof}
+At the intersection of the two slices, $\Dec(m,2,m)=1$ exactly when $m$ is not squarefree. If $m=d^2c$ with $d\ge2$, use $g=dc$ in Theorem~\ref{thm:two} to get span $2dc\le m$. If $m$ is squarefree and odd, then $\Smin(m,2)=2m$.
+
+Remove factors of $2$ first. For any remaining odd subproblem $m>1$, query the intersection. On yes, find the first yes on the cap-two slice by binary search on $L$ and use $\gcd(m,L/2)$ to split $m$ by Theorem~\ref{thm:two}. On no, search the span-$m$ slice for its first yes; Theorem~\ref{thm:first} identifies that cap as $p$. If $p=m$, return $m$ as prime; otherwise split at $p$. Thus neither branch requires a separate primality test.
+
+Each ordered slice is monotone in the searched variable, and its upper endpoint is yes. There are $O(\log m)$ calls per subproblem, all on binary integers of $O(\log m)$ bits. Each nontrivial split has factors at least two, so the recursion on an input $N$ has $O(\log N)$ nodes. The total is $O((\log N)^2)$ oracle calls, with polynomial-time integer arithmetic between calls.
+
+For the reverse reduction, factor $m$ once. The prime powers determine the cap-two slice via Theorem~\ref{thm:two}. The span-$m$ slice is always yes if $m$ has a repeated prime factor, because the cap-two witness still fits. Otherwise, compare $B$ with the smallest prime from the factorization. This does not give a polynomial-time algorithm for the unrestricted span optimizer. The second-drop law is not needed for either reduction.
+\end{proof}
+
+\section{Relation to prior work and formal scope}
+The fixed-site calculation is classical. Fornberg's interpolation construction \cite[\S3]{fornberg}, and the explicit Lagrange formula of Sadiq and Viswanath \cite[eq.~(1.3)]{sadiq}, yield weights proportional to $(v,-(u+v),u)$ at $0,u,u+v$. A closer algebraic instance is Borisov's trinomial $bX^a-aX^b+c$, with $a=b+c$. Lemma~2.2(2) of \cite{borisov} gives the quotient at $1$ after dividing by $(X-1)^2$ as $abc/2$. This is the same coprime shape with its two exponents renamed. The normalization and coefficient identity are not priority claims.
+
+Indeed, set $P(X)=x+yX^u+zX^{u+v}$. The two exact constraints are $(X-1)^2\mid P$ in $\mathbb Z[X]$. Writing $P=(X-1)^2Q$ gives $\sum_i i^2[X^i]P=P''(1)+P'(1)=2Q(1)$. For odd $m$ our third constraint is therefore $Q(1)\equiv0\pmod m$, with multiplicity at least three after reduction modulo $m$. Unlike reducing all constraints modulo $m$, the two exact constraints select an integer lattice of corrections before the congruence. Borwein and Mossinghoff \cite[\S5]{borwein} minimize degree at height one for a prescribed order of vanishing at $1$, but do not impose three terms or an external modulus. Giesbrecht, Roche, and Tilak \cite[Thms.~2.4, 5.1]{grt} study minimal-degree sparse multiples under height bounds and prove a finite-field reduction from order finding in an extension field. Their bounded-degree algorithm takes time polynomial in the \emph{numeric} degree bound at fixed sparsity. Neither that bound nor the finite-field reduction gives the two sharp thresholds or the restricted comparison reduction for the fixed double root and mixed integer/modular conditions here.
+
+The two arithmetic subproblems are classical. At cap two, the least gap is $m/A$, where $A=\max\{d:d^2\mid m\}$. Harvey and Hittmeir \cite[Thm.~1.1]{harvey} give a deterministic algorithm for finding all power divisors, including those that determine $A$. On squarefree inputs the span-$m$ slice is Cook's bounded-divisor predicate \cite[\S2.2.4]{cook}, with an inclusive cap instead of a strict cutoff. Cook also gives the binary search for the least prime divisor. Morain, Renault, and Smith \cite[\S5.1]{morain} report Landau's reduction to squarefree factorization with arithmetic-function oracles. The contribution is to realize these subproblems as two slices of one bounded-height, minimum-span question, and to resolve the first two drops of its squarefree profile. Neither the bounded-divisor search nor square-part arithmetic is new.
+
+\paragraph{What Lean checks.}
+In \texttt{SparseQuadraticChecksum}, \texttt{Proof.lean} retains the signed fixed-gap theorem \texttt{invisible\_iff}. The new \texttt{Span.lean} uses that development's \texttt{Invisible} predicate, with positive natural gaps and an edit cap on integer absolute values. Its \texttt{MinimumSpan} requires a feasible witness and minimality against every feasible span. Lemma~\ref{lem:shape} is \texttt{atSpan\_iff}. The extrema in Theorem~\ref{thm:first} are \texttt{squarefree\_below} and \texttt{squarefree\_at\_threshold}. The span divisibility result is \texttt{squarefree\_span\_dvd}; the comparison is \texttt{squarefree\_short\_iff}. The cases of Theorem~\ref{thm:second} are named \texttt{squarefree\_plateau}, \texttt{squarefree\_second\_divisor}, and \texttt{squarefree\_second\_gap}.
+
+The code states the prime thresholds as least divisors above one, avoiding a separate prime-factorization library. For example, it cancels the square in $m\mid g^2s$ under $g\mid gs$ by factoring out $\gcd(m,gs)$: the residual divisor would occur twice in $m$ unless it were $1$. At cap two, Lean checks exact feasible spans, the least-square-multiple characterization, the branch decision \texttt{cap\_two\_at\_m\_iff}, and the proper-factor claim \texttt{factor\_of\_short\_two}. The valuation formula, the binary searches, and the complexity bounds are paper proofs, not Lean theorems.
+
+\begin{thebibliography}{9}
+\bibitem{borisov} A.~Borisov. On some polynomials allegedly related to the $abc$ conjecture. \emph{Acta Arithmetica} 84 (1998), 109--128. \href{https://doi.org/10.4064/aa-84-2-109-128}{doi:10.4064/aa-84-2-109-128}.
+\bibitem{borwein} P.~Borwein and M.~J. Mossinghoff. Polynomials with height 1 and prescribed vanishing at 1. \emph{Experimental Mathematics} 9 (2000), 425--433. \href{https://doi.org/10.1080/10586458.2000.10504419}{doi:10.1080/10586458.2000.10504419}.
+\bibitem{cook} S.~Cook. The P versus NP problem. In \emph{The Millennium Prize Problems}, Clay Mathematics Institute and AMS, 2006, 87--104. \href{https://www.claymath.org/library/monographs/MPPc.pdf#page=90}{Primary text}.
+\bibitem{fornberg} B.~Fornberg. Generation of finite difference formulas on arbitrarily spaced grids. \emph{Mathematics of Computation} 51 (1988), 699--706. \href{https://doi.org/10.1090/S0025-5718-1988-0935077-0}{doi:10.1090/S0025-5718-1988-0935077-0}.
+\bibitem{grt} M.~Giesbrecht, D.~S. Roche, and H.~Tilak. Computing sparse multiples of polynomials. \emph{Algorithmica} 64 (2012), 454--480. \href{https://arxiv.org/abs/1009.3214}{arXiv:1009.3214} (theorem numbering from v2).
+\bibitem{harvey} D.~Harvey and M.~Hittmeir. A deterministic algorithm for finding $r$-power divisors. \emph{Research in Number Theory} 8 (2022). \href{https://doi.org/10.1007/s40993-022-00387-w}{doi:10.1007/s40993-022-00387-w}.
+\bibitem{morain} F.~Morain, G.~Renault, and B.~Smith. Deterministic factoring with oracles. \href{https://arxiv.org/abs/1802.08444}{arXiv:1802.08444v2}, 2021.
+\bibitem{sadiq} B.~Sadiq and D.~Viswanath. Finite difference weights, spectral differentiation, and superconvergence. \emph{Mathematics of Computation} 83 (2014), 2403--2427. \href{https://doi.org/10.1090/S0025-5718-2014-02798-1}{doi:10.1090/S0025-5718-2014-02798-1}.
+\end{thebibliography}
+\end{document}

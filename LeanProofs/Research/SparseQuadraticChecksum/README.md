@@ -1,5 +1,21 @@
 # Sparse quadratic checksum
 
+[Illustrated paper (PDF)](paper/bounded-span.pdf) · [LaTeX source](paper/bounded-span.tex) · [Span proof](Span.lean)
+
+## How short can an undetected correction be?
+
+Three signed integer edits have to preserve the sum and first moment exactly, and the quadratic moment modulo `m`. We bound the absolute value of each edit by a cap `B` and minimize the distance between the two outer sites. A window with a smaller span catches every nonzero correction of this kind.
+
+For squarefree `m` with smallest prime factor `p`, the minimum is `2m` at caps from `2` through `p-1`. At cap `p` it drops to `m`. If `m` is odd and has a second prime factor `q`, the next drop is at the smaller of `q` and `2p`. It is `m/p` in the first case and `2m/p` in the second. The modulus `35` has minimum spans `70`, `35`, and `7` at caps `4`, `5`, and `7`.
+
+At cap two and odd `m`, a feasible span is exactly twice a positive gap whose square is divisible by `m`. The paper shows that two families of yes/no queries suffice for factoring, and that factoring answers both. One fixes the cap at two. The other fixes the span limit at `m`. Lean checks the span laws and factor extraction, not the oracle complexity argument.
+
+```sh
+lake build +LeanProofs.Research.SparseQuadraticChecksum.Span
+```
+
+## Original fixed-gap theorem
+
 The theorem classifies integer corrections at positions `0`, `p`, and `p + q`. It assumes a Bezout identity `u*p + v*q = 1`, which expresses coprimality. The intended gaps and modulus are positive. The Lean theorem is stronger: it does not require positivity, and it also covers zero and negative moduli under integer divisibility.
 
 1. The plain sum is `x + y + z`. The linear moment is `p*y + (p + q)*z`. If both vanish, eliminating `y` gives `p*x = q*z`.
