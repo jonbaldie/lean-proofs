@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\one}{\mathbf 1}
+\makeatletter
+\newcommand{\fixedcaption}[1]{\def\@captype{figure}\caption{#1}}
+\makeatother
+\title{Exact flat-leg budgets in moving integer corridors}
+\author{github.com/jonbaldie/lean-proofs}
+\hypersetup{pdfauthor={github.com/jonbaldie/lean-proofs}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A walk takes steps in $\{-1,0,1\}$ between prescribed endpoints and must meet an integer interval at each time. We characterize exactly which numbers of zero steps it can use. First propagate each interval at unit speed in both time directions. In the resulting corridor, the minimum number of zero steps is the number of changes of $(i+h_i)\bmod 2$ between consecutive times whose height is forced. A greedy projection gives the maximum. Every integer of the correct parity between these two extremes occurs. Thus a budget query on arbitrary moving windows needs only linear work in the number of time layers, not enumeration of paths or of height states. The main equivalence is checked in Lean 4.36.0.
+\end{abstract}
+
+\section{From endpoints to budgets}
+A courier starts at $(0,0)$ and can add $(3,0)$, $(2,1)$, or $(1,2)$ at each leg. After $i$ legs its coordinates sum to $3i$. Write $h_i=y_i-i$ for its centered height. The three legs give height increments $-1,0,1$, respectively, and the coordinates at time $i$ are $(2i-h_i,i+h_i)$. In particular a flat leg in this paper is the grid leg $(2,1)$, not the grid-horizontal leg $(3,0)$.
+
+Without checkpoint or budget constraints, an endpoint $(x,y)\in\mathbb N^2$ is reachable exactly when $x+y=3N$ for some $N\in\mathbb N$ and $0\le y\le 2N$. In the original formulation one first uses $y\bmod 2$ legs with vertical increment one and $\lfloor y/2\rfloor$ with vertical increment two. Each remaining leg contributes only horizontally. This gives the original lower bound $x\ge 2(y\bmod 2)+\lfloor y/2\rfloor$, equivalent to $y\le 2N$ when $x+y=3N$. In height coordinates the same test is $-N\le h_N\le N$. In fact, if the flat count $f$ is prescribed but there are no checkpoints, the counts of falling and rising legs are $(N-f-h_N)/2$ and $(N-f+h_N)/2$. Their nonnegativity and integrality are sufficient because the legs can be ordered arbitrarily.
+
+Windows change that last point: a route can have the right totals but put its rises too early or too late. We ask for the \emph{support} of the flat-count distribution when every time has a window. We do not compute its multiplicities. The distinction matters even for testing feasibility, since a time whose raw window admits several heights can force a single height once other windows are taken into account.
+
+\section{The exact support}
+Let $N\ge 0$ be an integer and let $[a_i,b_i]\cap\Z$ be the window at time $i$, for $0\le i\le N$. Assume $a_0=b_0$ and $a_N=b_N$. For any integer height sequence $w$, write $F(w)=\#\{i:0\le i<N,\ w_{i+1}=w_i\}$. A walk is admissible if it meets every window and $|w_{i+1}-w_i|\le 1$ for every leg. Define
+\[
+ L_i=\max_{0\le j\le N}(a_j-|j-i|),\qquad
+ U_i=\min_{0\le j\le N}(b_j+|j-i|).
+\]
+If $L_i\le U_i$ everywhere, list all singleton times as $0=t_0<t_1<\cdots<t_m=N$, with the list consisting of $0$ alone when $N=0$. Put
+\[
+ D=\sum_{r=0}^{m-1}\one\bigl[(t_r+L_{t_r})\not\equiv(t_{r+1}+L_{t_{r+1}})\pmod 2\bigr].
+\]
+Start $g_0=L_0$, and define $g_{i+1}=\clip_{[L_{i+1},U_{i+1}]}(g_i)$, where $\clip_{[l,u]}(x)=\max(l,\min(u,x))$.
+
+\begin{theorem}[Flat-leg spectrum]\label{thm:main}
+If some $L_i>U_i$, there is no admissible walk. Otherwise, for any natural number $f$, an admissible walk with exactly $f$ flat legs exists if and only if
+\[
+ D\le f\le F(g),\qquad f\equiv N+a_N-a_0\pmod 2.
+\]
+\end{theorem}
+
+The lower limit detects forced stalls. The upper limit measures how long a route can stay put while still meeting its windows. Intermediate budgets require no further local tests. For a courier endpoint, use $a_0=b_0=0$, $a_N=b_N=y-N$, and $x+y=3N$. Then the parity condition is simply $f\equiv y\pmod 2$.
+
+\subsection{Tightening preserves all walks}
+The speed bound gives $w_i\ge a_j-|j-i|$ and $w_i\le b_j+|j-i|$ for every $j$. Conversely the tightened windows lie inside the raw ones, by choosing $j=i$. Each cone $a_j-|j-i|$ changes by at most one per step, and the pointwise maximum preserves that property. The upper sequence has the same property by negation. Thus when $L\le U$, both $L$ and $U$ are admissible, and each singleton of the tightened corridor really forces that height. In a nonsingleton column at least two consecutive heights are available. Tightening is the finite interval-valued version of the scalar Lipschitz extension envelope \cite{mcshane}.
+
+\subsection{The minimum counts forced phase changes}
+Define the phase of a walk at time $i$ as $p_i=(i+w_i)\bmod 2$. On a rise or fall the phase stays fixed. A flat leg changes it. This proves the lower bound $F(w)\ge D$ by applying the argument on each pair of consecutive singleton times. It also gives the endpoint parity in Theorem~\ref{thm:main}.
+
+For sufficiency, fix one segment $[s,t]$ between consecutive singleton times. To keep phase $p$ on a column, round $L_i$ up by one when $(i+L_i)\bmod 2\ne p$ and keep it otherwise. At every interior time the rounded height is allowed. At a singleton endpoint it is allowed if the phase agrees. On consecutive columns with fixed phase, a change of $L$ by $\pm1$ leaves the rounding offset unchanged. A plateau changes the offset by one. Either case gives a unit step with no flat.
+
+If the two endpoint phases agree, use that phase throughout. Otherwise, there must be a plateau $L_k=L_{k+1}$ inside this segment, since a stretch of rises and falls cannot change the phase of $L$. Use the left phase through $k$ and the right phase starting at $k+1$. Across that edge both phases, indexed by their respective times, select the same height: the parity of $k+L_k$ changes, so the rounding offset does not. The edge is flat, and it is the only flat in the segment. The segments agree at their shared singletons. Consequently the lower bound is attained and each mismatched pair can be charged exactly one flat, no matter how many interior layers it spans.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[x=1.18cm,y=.76cm,font=\small]
+\draw[step=1,gray!28,very thin] (0,-1) grid (3,1);
+\foreach \i/\l/\u in {0/0/0,1/-1/1,2/-1/1,3/0/0} {
+  \draw[gray!70,line width=2pt] (\i,\l)--(\i,\u);
+  \node[below] at (\i,-1.1) {$\i$};
+}
+\draw[blue!65!black,thick] (0,0)--(1,-1)--(2,-1)--(3,0);
+\draw[orange!80!black,line width=2pt] (1,-1)--(2,-1);
+\foreach \i/\h in {0/0,1/-1,2/-1,3/0} \fill[blue!65!black] (\i,\h) circle (2pt);
+\node[above] at (0,0) {phase $0$};
+\node[above] at (3,0) {phase $1$};
+\node[above,orange!75!black,fill=white,inner sep=1pt] at (1.5,-.67) {switch phase};
+\end{tikzpicture}
+\fixedcaption{One segment with mismatched forced phases. The lower envelope for these four columns is $(0,-1,-1,0)$. Change phase on its plateau. Neither endpoint is rounded outside its singleton window.}\label{fig:phase}
+\end{minipage}
+\end{center}
+
+\subsection{Projection maximizes the number of flats}
+The projection is admissible. Starting inside the current window, the walker can be at most one unit outside the next window because both bounds move at speed at most one. A step of size zero or one has variation $0$ or $1$, so minimizing total variation maximizes flats. For any admissible $w$, the next projection lies between $g_i$ and $w_{i+1}$, giving
+\begin{align*}
+ |g_{i+1}-g_i|+|w_{i+1}-g_{i+1}|
+ &= |w_{i+1}-g_i|\\
+ &\le |w_{i+1}-w_i|+|w_i-g_i|.
+\end{align*}
+Summing telescopes the comparison distances. Since $w_0=g_0$, the total variation of $g$ is at most that of $w$. This is the one-dimensional projection argument for convex body chasing \cite{fl}. The recursion also appears as the step-input play operator with moving boundaries \cite[\S4, (30)]{gl}. Here tightening first enforces the step constraint.
+
+\subsection{Local edits fill the parity interval}
+Suppose admissible walks $w$ and $v$ are ordered componentwise, with $w\le v$. If they differ, choose an index $i$ with $w_i<v_i$ at which $w_i$ is smallest among all such indices. Raise $w_i$ by one. This respects its window and does not go above $v$. If a neighboring height $w_j$ were strictly below $w_i$, then $v_j\ge v_i-1\ge w_i>w_j$. That neighbor would be a deficit at a smaller height, a contradiction. Thus raising $w_i$ preserves the step bounds on both incident legs. Repetition reaches $v$, since each raise decreases $\sum_i(v_i-w_i)$ by one. For arbitrary walks within the same corridor, take chains from $L$ to each of them and reverse the first chain. Every edit affects at most two leg indicators. The endpoint parity of $F$ is fixed, so the count changes by $0$ or $\pm2$. A chain from a minimizer to a maximizer must visit every allowed count in between. This proves Theorem~\ref{thm:main}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=.65cm,font=\small]
+\foreach \x in {0,4} {
+  \draw[step=1,gray!28,very thin] (\x,0) grid (\x+2,1);
+  \draw[gray!70,line width=2pt] (\x+1,0)--(\x+1,1);
+}
+\draw[blue!65!black,thick] (0,0)--(1,0)--(2,0) (4,0)--(5,1)--(6,0);
+\foreach \x/\y in {0/0,1/0,2/0,4/0,5/1,6/0} \fill[blue!65!black] (\x,\y) circle (2pt);
+\draw[->,thick] (2.35,.5)--(3.65,.5) node[midway,above] {raise};
+\node[below] at (1,0) {two flats};
+\node[below] at (5,0) {no flats};
+\end{tikzpicture}
+\caption{A permissible one-column edit can change the budget by two. The chain argument supplies edits between arbitrary admissible walks; it does not assume the count is monotone along the chain.}
+\end{figure}
+
+\section{Examples and computation}
+For the raw windows $[0,0],[-2,0],[1,2],[1,1]$, the two interior windows are not singletons. They tighten to $[0,0]$ and $[1,1]$. The forced phases are $0,1,1,0$, so the only budget is two flats. Looking only at the raw singleton endpoints would miss both forced phase changes.
+
+For an example with multiple budgets, take the following eight-leg corridor. These windows already satisfy the unit-speed condition.
+\[
+\begin{array}{c|rrrrrrrrr}
+ i&0&1&2&3&4&5&6&7&8\\\midrule
+ L_i&0&-1&-1&0&-1&0&0&0&1\\
+ U_i&0&1&1&0&1&0&1&1&1
+\end{array}
+\]
+The singleton phases at times $0,3,5,8$ are $(0,1,1,1)$; Figure~\ref{fig:phase} illustrates the first segment. The minimum is one. The greedy walk stays at zero through time seven and then rises, giving seven flats. Exactly $1,3,5,7$ flats occur. The corresponding endpoint is $(15,9)$. As an independent small check, the three segments have flat-count generating polynomials $6z+z^3$, $2+z^2$, and $1+3z^2$. In the first segment one can choose a flat's position and the order of one rise and one fall, or stay flat throughout. The second has two orders for a rise and a fall, or two flats. The third permits one alternating walk, or one rise placed at any of three times. The product gives $12z+44z^3+25z^5+3z^7$. These example counts are not a general enumeration formula.
+
+The envelope formulas need not be evaluated quadratically. The forward lower values satisfy $A_0=a_0$, $A_i=\max(a_i,A_{i-1}-1)$, and the backward values satisfy $B_N=a_N$, $B_i=\max(a_i,B_{i+1}-1)$. Taking $L_i=\max(A_i,B_i)$ combines the contributions from $j\le i$ and $j\ge i$. Apply the same computation to $-b$ and negate it for $U$. Scanning for singletons and running the projection also take linear time and storage in the number of layers, counting scalar integer operations. This bound is for computing the support and answering a budget query, not for enumerating routes or for the local-edit procedure to produce an intermediate witness. A time-layered dynamic program can instead compute multiplicities, using both height and the count so far as state.
+
+\section{Relation to prior work and formal scope}
+Classical strip enumeration counts walks in a fixed corridor by repeated reflection \cite[Thm.~10.3.3]{kratt}. One can insert flat legs at any selected times in a fixed corridor. This fails for moving windows: inserting a flat retimes every later visit, possibly missing a required height. Theorem~\ref{thm:main} solves a different problem. It describes the entire support for time-varying windows by an explicit statistic of the tightened singleton columns and one projection pass.
+
+Ferrari and Munarini list the local cover moves of the Grand Motzkin lattice \cite[Prop.~8]{fm}. For pinned zero endpoints, the admissible walks are the order interval between $L$ and $U$ in that lattice. To handle arbitrary pinned endpoints, translate the starting height to zero and append a common unit-step return to zero. The covers change flat counts by $0$ or $\pm2$, so gaplessness also follows from that result. One-column raises and the resulting no-gap argument are not the novelty claim. The part not supplied by strip reflection, Lipschitz envelopes, greedy projection, or lattice connectivity is the exact lower endpoint $D$: the forced phase changes give a complete certificate, and the rounded-envelope construction attains it. We do not claim a priority result beyond that comparison.
+
+The Lean predicate \texttt{Fits} checks windows at indices $0,\ldots,N$ and steps below $N$. The formal statement of Theorem~\ref{thm:main} is \texttt{window\_spectrum} in \texttt{Windows.lean}. It includes the tests for inconsistent windows and endpoint parity. The recurrence \texttt{anchor} remembers the last singleton index; \texttt{forced} uses it to count changes of phase. The recurrence \texttt{greedy} is the projection walk. The file \texttt{Corridor.lean} proves sharp bounds and interpolation for unit-speed envelopes. The file \texttt{Windows.lean} verifies that tightening preserves the walk predicate.
+
+The original \texttt{reachable\_iff} remains unchanged. The theorem \texttt{reachable\_iff\_height\_walk} connects it to unrestricted height walks. Lean checks the support equivalence, not the running-time bound, the generating polynomial, or priority against the literature. The separate script \texttt{reproduce.py} compares the support formula with direct enumeration on small integer corridors.
+
+\begin{thebibliography}{9}
+\bibitem{fm} L. Ferrari and E. Munarini. Enumeration of edges in some lattices of paths. \emph{Journal of Integer Sequences} 17 (2014), article 14.1.5. \href{https://www.maths.tcd.ie/EMIS/journals/JIS/VOL17/Ferrari/ferrari.pdf}{Article PDF}.
+\bibitem{fl} J. Friedman and N. Linial. On convex body chasing. \emph{Discrete \& Computational Geometry} 9 (1993), 293--321. \href{https://doi.org/10.1007/BF02189324}{doi:10.1007/BF02189324}.
+\bibitem{gl} R. Ghomrasni and R. M. \L ochowski. The play operator, the truncated variation and the generalisation of the Jordan decomposition. \href{https://arxiv.org/abs/1311.6405}{arXiv:1311.6405v2}, 2015.
+\bibitem{kratt} C. Krattenthaler. Lattice path enumeration. In M. B\'ona (ed.), \emph{Handbook of Enumerative Combinatorics}, 589--678. CRC Press, 2015. \href{https://mat.univie.ac.at/~kratt/artikel/encylatt.pdf}{Author's manuscript}.
+\bibitem{mcshane} E. J. McShane. Extension of range of functions. \emph{Bulletin of the American Mathematical Society} 40 (1934), 837--842. \href{https://doi.org/10.1090/S0002-9904-1934-05978-0}{doi:10.1090/S0002-9904-1934-05978-0}.
+\end{thebibliography}
+\end{document}

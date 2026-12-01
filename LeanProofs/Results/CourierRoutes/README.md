@@ -8,3 +8,18 @@
 6. For example, `(4, 2)` is reachable with one `(1, 2)` leg and one `(3, 0)` leg. The point `(1, 5)` passes the divisibility check but is too far left to reach.
 
 [Lean proof: `reachable_iff`](Proof.lean)
+
+## Exact budgets under moving windows
+
+After `i` legs, write the centered height as `hᵢ = yᵢ − i`. The three legs change it by `−1`, `0`, or `1`. A flat leg in these coordinates is the `(2, 1)` leg.
+
+Fix the starting and ending heights and give an integer height interval at each time. First propagate the intervals in both time directions at unit speed. If the resulting lower and upper bounds cross, no route exists. Otherwise the minimum number of flats is the number of parity changes of `i + hᵢ` between consecutive forced heights. A greedy projection into the tightened windows gives the maximum. Every count of the correct parity between these bounds is possible.
+
+[Paper (PDF)](paper/flat-leg-spectrum.pdf) · [LaTeX source](paper/flat-leg-spectrum.tex) · [Lean proof: `window_spectrum`](Windows.lean)
+
+Run these checks from the repository root:
+
+```sh
+lake build LeanProofs.Results.CourierRoutes.Windows
+python3 LeanProofs/Results/CourierRoutes/reproduce.py
+```
