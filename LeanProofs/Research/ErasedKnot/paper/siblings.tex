@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz,hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}
+\newcommand{\ind}{\mathbf1}\newcommand{\logt}{\log_2}
+\title{Remembering sibling gaps in sequential Lipschitz recovery}
+\author{Research note for \texttt{jonbaldie/lean-proofs}}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}On a circle, add sample sites one by one and allow an adversary to erase one value at each budget. For uniform recovery on the unit Lipschitz ball we prove $\limsup 2nE_n\ge2.4939$. No time-independent linear combination of the entropies of single and double gaps can certify this value by a uniform single-insertion estimate. The additional information we use is whether two nearly equal gaps were born in the same split and have both survived. An exact rational triangle certificate bounds the resulting potential increment.\end{abstract}
+\section{Sampling with one lost value}
+A fixed infinite sequence of distinct sites lies on the circle of circumference one. For the first $n\ge3$ sites, let $E_n$ be the infimum over reconstruction maps of the worst uniform error over real periodic functions with Lipschitz constant at most one for arc distance, and over the index of one deleted value. The decoder knows that index and all surviving values. The sites are chosen independently of the values. Write $d_i$ for their successive cyclic gaps, and $D_n=\max_i(d_i+d_{i+1})$. All logarithms without subscripts are natural.
+\begin{theorem}\label{th:main} Every such sequence satisfies
+\[\limsup_{n\to\infty}2nE_n=\limsup_{n\to\infty}nD_n\ \ge\ \frac{24939}{10000}.\]
+The constant exceeds the sharp ceiling of the two-entropy comparison defined in Section~\ref{sec:barrier}.
+\end{theorem}
+Indeed, erasing a site joins its incident gaps. A nearest-site decoder attains the surviving covering radius. Even continuous piecewise linear interpolation suffices: at fractional position $t$ in a gap of length $d$, the chord error is at most $2t(1-t)d$. Conversely, the two signs of the distance to the surviving sites give identical zero data and differ by $d$ at the midpoint of a largest surviving gap. Maximizing over erased sites proves $2E_n=D_n$. This reduces the theorem to a statement about all infinite gap refinements. Equally spaced designs chosen afresh at every budget give $2nE_n=2$; the nesting requirement is essential.
+
+De Bruijn and Erd\H{o}s \cite[\S3]{de} proved $\limsup nD_n\ge1/\log(3/2)=2.466303\ldots$ by counting surviving spans. The ratio of the largest to the smallest span is a different statistic: a large ratio need not give a large maximum. Cl\'ement--Steinerberger \cite{cs} and Bevan \cite{bg,bt} give ratio constructions; Korsky \cite{kf} improves ratio lower bounds using protected blocks. His one-sided bounds in \cite{ka} concern sufficiently large span orders; that paper also cites an unpublished entropy-potential ratio bound. We do not claim marking or entropy itself is new. The distinction here is the explicit one-sided two-gap result and its separation from the specified local comparison. We have not inspected the unpublished manuscript. We do not determine the optimal recovery constant.
+
+\section{Which pairs to remember}
+Put $f(x)=-x\log x$, $f(0)=0$, and $H_j=\sum_i f(d_i+\cdots+d_{i+j-1})$ for $j=1,2$. Tag the two children of an insertion if their lengths $a\le b$ satisfy $10a>9b$. Assign the tag weight $a$, and keep it until either child is split. No child can be in two live tags: when splitting a tagged gap, first erase the old tag. Thus the physical sum $S$ of live tag weights lies in $[0,1/2]$.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \y in {0,1.3}{\draw (0,\y)--(7,\y);\foreach \x in {0,2,5,7}{\fill (\x,\y) circle(2pt);}}
+\node[left] at (0,1.3){before};\node[left] at (0,0){after};\node[above] at (3.5,1.3){$g$};
+\node[above] at (1,1.3){$L$};\node[above] at (6,1.3){$R$};\fill (3.48,0) circle(2pt);
+\node[above] at (2.74,0){$a$};\node[above] at (4.25,0){$b$};
+\draw[thick] (2,-.12)--(2,-.28)--(5,-.28)--(5,-.12);
+\node[below] at (3.5,-.3){tag weight $\min(a,b)$};
+\end{tikzpicture}
+\caption{A balanced split creates a live tag. If one of its children is later split, its sibling still sits beside it. This constrains the size of the gap at the later insertion.}\end{figure}
+
+Set $T=5411/20000$, $e=1/2000$ and $P=H_2-T H_1-eS$. Measure lengths at one insertion in units of the \emph{pre-insertion} $D_n$. The gap $g=a+b$ has neighbors $L,R$; reversing local orientation if necessary, take $a\le b$. If the target carried a tag, its sibling has length at least $9g/10$, whence $19g\le10$. The erased tag costs at most $g$ in these units.
+
+The two old pair spans $L+g,g+R$ are replaced by $L+a,g,b+R$. Both the sum of pair spans and the sum of single gaps are preserved. Thus the linear correction in $f(cx)=cf(x)-cx\log c$ cancels in each entropy increment. Since $f(u-s)-f(u)$ is increasing in $u$ for fixed $s\ge0$, we may replace $L+g,R+g$ by their common upper bound one. Accounting for both the old and the new tag gives
+\begin{align*}
+ (P_{n+1}-P_n)/D_n &\le W(a,b)\\
+ &= f(1-a)+f(1-b)+(1+T)f(g)-T[f(a)+f(b)]\\
+ &\qquad +e g\ind_{19g\le10}-e a\ind_{10a>9b} .
+\end{align*}
+\begin{lemma}\label{lem:cert} On $0\le a\le b$, $a+b\le1$, one has $W(a,b)\le K=34589/49878$.
+\end{lemma}
+\begin{proof}Start with vertices $(0,0)$, $(0,1)$ and $(1/2,1/2)$. On each cell the arguments of $f$ are affine. Compute the endpoint range $[l,h]$ of each argument from the three vertices. Majorize each positive $f(x)$ by its tangent $m-(1+\log m)x$ at $m=(l+h)/2$ (zero identically if $h=0$); minorize each negatively weighted $f(x)$ by its chord over $[l,h]$. Include the tag-loss bonus whenever $19\min g\le10$ and deduct the new tag only if all three vertices satisfy $10a>9b$. The resulting affine upper bound takes its maximum at a vertex. If it exceeds $K$, join the edge midpoints and repeat on all four children.
+
+All evaluations are rational enclosures. For $1\le y\le2$, $z=(y-1)/(y+1)$, enclose $\log y$ by the first fourteen terms of $2\sum_{j\ge0}z^{2j+1}/(2j+1)$ with upper remainder $2z^{29}/[29(1-z^2)]$. To enclose $\log x$, write $x=2^k y$ and use signed interval arithmetic for $\log y+k\log2$, rounding outwards to multiples of $10^{-12}$. Use the lower log endpoint for tangent slopes and the upper endpoint for chord heights $-x\log x$. The accompanying \texttt{certificate.py} performs these operations using fractions. It accepts 187 terminal triangles, at depth at most eight. The largest certified bound is
+\[\frac{443821100803524561}{640000000000000000}<K.\] This subdivision covers the boundaries of both indicator conditions.\end{proof}
+
+To finish, suppose $D_n\le C/n$ eventually. Each pair span is at most $C/n$, and the spans sum to two. Hence $H_2\ge2\log(n/C)$. Jensen gives $H_1\le\log n$. The bounded tag storage gives $P_n\ge(2-T)\log n-O(1)$. Summing Lemma~\ref{lem:cert} gives $P_n\le KC\log n+O(1)$. For finite limsup take every $C$ strictly above it to obtain $(2-T)/K=24939/10000$. An infinite limsup needs no argument.
+
+\section{What the two entropies alone can certify}\label{sec:barrier}
+Consider certificates of the following precise form: fix real $A,B$ with $A+2B>0$ and a uniform bound $\Delta(AH_1+BH_2)\le kD_n$ valid at every individual insertion. Under $D_n\le C/n$, Jensen and the cap give $H_j=j\log n+O(1)$ for $j=1,2$. Comparing growth with the summed local bound certifies $(A+2B)/k$. Nonlinear potentials and estimates grouping several steps are not being ruled out.
+\begin{theorem}The supremum certified in this class is exactly
+\[c=\frac{2-\lambda}{\log2}=2.4936214779\ldots,\qquad \lambda=\logt((1+\sqrt2)/2).\]
+\end{theorem}
+\begin{proof}First use $A=-\lambda,B=1$. As in the insertion calculation, the normalized increase is at most
+\[ F=f(1-a)+f(1-b)+f(g)-\lambda\{f(a)+f(b)-f(g)\}. \]
+At fixed $g\in(0,1)$ the sign of the second derivative on $0<a<g/2$, $b=g-a$, is that of $\lambda g(1-g)-(2-g-\lambda g)ab$. Indeed it equals the sign of $\lambda g/(ab)-(2-g)/[(1-a)(1-b)]$. The first expression decreases with $ab$, which increases on this half-interval. The slice is therefore convex then concave, allowing empty portions. The final concave part is nondecreasing since by symmetry the derivative at the midpoint vanishes. The maximum is at $a=0$ or $a=g/2$; continuity includes $g=0,1$. At the boundary $F=h(g)\le\log2$, where $h(u)=f(u)+f(1-u)$. At the center $F=2[h(u)-(1+\lambda)u\log2]$, $u=g/2$. Maximizing by differentiation gives $2\log(1+2^{-1-\lambda})=\log2$, at $g=2-\sqrt2$. This proves attainability of $c$ by this proof method, not by a sampling design.
+
+For the converse take both old pair spans equal to the normalized maximum one: set $L=R=1-g$. These are realizable on a circle: close the cycle with one additional positive gap of length $\min(g,1-g)/2$ and rescale to circumference one. The boundary type $(a,b)\to(0,1/2)$ gives normalized increment vector $(\Delta H_1,\Delta H_2)/D_n\to(0,\log2)$. The central type $a=b=(2-\sqrt2)/2$ gives $(v,\log2+\lambda v)$, $v=(2-\sqrt2)\log2$. Put mass $p=1/(cv)=0.98765\ldots$ on the latter type and $1-p$ on the former. These are nonnegative and their mean vector is $(1/c,2/c)$. (For example $1.41421<\sqrt2<1.41422$ and the log enclosure in Lemma~\ref{lem:cert} give $0.9876<p<0.9877$.) Any uniform local bound $k$ must dominate its linear functional on this mean, so $k\ge(A+2B)/c$. The mixture is only a test of a local inequality; the tag argument explains why independent local tests miss a constraint on actual histories.\end{proof}
+
+\section*{What is machine-checked}
+The accompanying Lean package checks Theorem~\ref{th:main} for every injective sequence on the unit circle. Its error functional is the infimum of the achievable uniform bounds, not a surrogate defined using gap lengths. The proof translates arbitrary sites to an anchored gap history and takes the limsup in the extended reals, so unbounded sequences are included. The kernel also checks the scalar certificate and the sharp two-entropy envelope. The Python checker is a separate, short way to reproduce the scalar calculation; its output is not an assumption of the Lean theorem. The literature comparison is not a formal theorem.
+
+\begin{thebibliography}{6}
+\bibitem{de}N. G. de Bruijn and P. Erd\H{o}s, Sequences of points on a circle, Proc. Kon. Ned. Akad. Wetensch. 52 (1949), 14--17.
+\bibitem{cs}F. Cl\'ement and S. Steinerberger, Balanced stick breaking, \href{https://arxiv.org/abs/2511.14637}{arXiv:2511.14637}.
+\bibitem{bg}D. Bevan, On balancing consecutive slices of cake, \href{https://arxiv.org/abs/2607.00775}{arXiv:2607.00775}.
+\bibitem{bt}D. Bevan, On balancing two-slice portions of cake, \href{https://arxiv.org/abs/2607.05330}{arXiv:2607.05330}.
+\bibitem{kf}S. Korsky, An improved lower bound for the de Bruijn--Erd\H{o}s consecutive gap problem, \href{https://arxiv.org/abs/2605.30959}{arXiv:2605.30959}.
+\bibitem{ka}S. Korsky, A resolution of the de Bruijn--Erd\H{o}s consecutive-gap problem, \href{https://arxiv.org/abs/2609.07196}{arXiv:2609.07196}, esp. Theorem 1.1 and reference 6.
+\end{thebibliography}\end{document}
