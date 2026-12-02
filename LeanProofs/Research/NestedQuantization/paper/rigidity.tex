@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}
+\newcommand{\HH}{\mathcal H}\newcommand{\R}{\mathbb R}
+\title{A rigidity theorem for nested scalar quantization}
+\author{Research note for \texttt{jonbaldie/lean-proofs}}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}\noindent
+Ramshaw determined the optimal limsup of normalized squared spacings in a nested interval partition. We prove a stability statement of a different kind. If the cumulative mean quantization error returns within a fixed additive amount above the sharp harmonic benchmark at arbitrarily large horizons, the normalized error converges to the optimal value at \emph{every} budget. Equivalently, failure of this limit forces the cumulative excess to tend to positive infinity. A finite-horizon inequality controls the squared deviations of the geometric means of the child lengths. The result and its integral interpretation are checked in Lean.
+\end{abstract}
+\section{The question and the result}
+Keep the endpoints of $[0,1]$ and insert one distinct interior knot per step, never removing old knots. At budget $n$ there are $n$ gaps and $n+1$ knots. For a uniform query, let $E_n$ be its mean distance to the nearest knot; this is the least mean absolute error of approximating the identity by values from those knots. If $g$ ranges over the current gaps, then
+\[
+ E_n=\sum_g\int_0^g \min(x,g-x)\,dx=\tfrac14 Q_n,\qquad Q_n=\sum_g g^2.
+\]
+The same statistic occurs on a unit circle cut at one of its knots. At a single budget equal spacing gives $nQ_n=1$. Under nesting the sharp limsup benchmark is $C=1/(2\ln^2 2)$, about $1.04068$ \cite{ramshaw}. Write $h_N=\sum_{k=1}^N 1/k$ and $R_N=\sum_{k=1}^N Q_k-C h_N$; the cumulative excess in mean error is $R_N/4$.
+\begin{theorem}[Recurrent-regret rigidity]\label{main}
+For every nested design, if some $B\in\R$ satisfies $R_N\le B$ for arbitrarily large $N$, then $nE_n\to C/4$. Consequently, if $nE_n$ does not converge to $C/4$, then $R_N\to+\infty$.
+\end{theorem}
+This is a one-sided condition along an unspecified subsequence; it assumes neither an all-budget error cap nor a rate of mesh refinement. A limsup lower bound alone does not imply this conclusion. Nor does a bound on the cumulative sum of arbitrary decreasing costs: on sparse, disjoint blocks $[m,2m)$ one can replace $1/k$ by $1/(2m)$; the costs remain nonincreasing, their cumulative excess over the harmonic sum stays nonpositive, but the normalized costs do not converge. The geometry of splitting rules out that behavior here.
+\newpage
+\section{The finite inequality}
+At budget $k$ the next insertion splits $a+b$ into $a,b>0$. Set
+\[
+ u_k=\sqrt{2ab},\quad v_k=\frac{\sqrt C}{k},\qquad D_k=k(u_k-v_k)^2.
+\]
+The drop $Q_k-Q_{k+1}=u_k^2$ is exact. The scale $v_k$ is not fitted to any experimental design.
+\begin{lemma}\label{ledger} At every horizon $N\ge1$,
+\[ R_N\ \ge\ \sum_{k=1}^N D_k-2C\ln(2C). \]
+\end{lemma}
+\begin{proof}
+Write $H_k=-\sum_g g\ln g$ for the spacing entropy. The binary entropy inequality (Lin \cite[Theorem 8]{lin}, in bits) gives
+\[
+ H_{k+1}-H_k=(a+b)\ln(a+b)-a\ln a-b\ln b\le 2\ln 2\sqrt{ab}=u_k/\sqrt C.
+\]
+For a direct verification, take $a\le b$ and put $x=\sqrt{a/b}$. The gain divided by $bx$ is $F(x)=(x+x^{-1})\ln(1+x^2)-2x\ln x$. Here $F'(x)=(1-x^{-2})\ln(1+x^2)-\ln x^2\ge0$ on $(0,1]$, by $\ln(1+x^2)\le x^2$ and $\ln x^2\le x^2-1$. Thus $F(x)\le F(1)=2\ln2$.
+
+Completing the square gives the local budget inequality
+\[
+ D_k+2C(H_{k+1}-H_k)\le k(Q_k-Q_{k+1})+C/k.
+\]
+Summation by parts, using $H_1=0$, yields
+\[
+ \sum_{k=1}^N Q_k\ge\sum_{k=1}^N D_k+2C H_{N+1}+NQ_{N+1}-C h_N.
+\]
+For any $T>0$, the tangent bound $\ln(Tg)\le Tg-1$, multiplied by $g$ and summed, gives $H_{N+1}\ge\ln T+1-TQ_{N+1}$. At $T=N/(2C)$ the terminal quadratic cost cancels. Finally $h_N\le1+\ln N$ proves the assertion.
+\end{proof}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[x=0.84cm,y=0.76cm]
+\draw[thick] (0,0)--(5,0);\draw[thick] (0,0)--(2.5,2.5)--(5,0);
+\draw[densely dashed,thick] (0,0)--(0.9,0.9)--(1.8,0)--(3.4,1.6)--(5,0);
+\fill (1.8,0) circle (2pt);\node[below] at (.9,0){$a$};\node[below] at (3.4,0){$b$};
+\node[align=left,anchor=west] at (5.7,1.3){solid: distance before insertion\\dashed: distance afterwards\\lost area $=ab/2=u_k^2/4$};
+\end{tikzpicture}
+\caption{Integrating the distance to the nearest knot turns a split into an exact decrement. The entropy estimate controls its square root, not its area.}
+\end{figure}
+\newpage
+\section{Why recurrent control gives an ordinary limit}
+Suppose $R_N\le B$ along an unbounded sequence of horizons. Lemma~\ref{ledger} and nonnegativity imply $\sum_{k\ge1}D_k<\infty$. Put $S_n=\sum_{k\ge n}D_k$. Also $Q_n\downarrow0$: monotonicity gives $NQ_N\le\sum_{k\le N}Q_k\le C(1+\ln N)+B$ along the same sequence. This identifies the terminal cost even when the design was not assumed dense. In particular $Q_n=\sum_{k\ge n}u_k^2$.
+
+Now $\sum_{k\ge n}(u_k-v_k)^2\le S_n/n$. By the reverse triangle inequality in $\ell^2$, for each $n$,
+\begin{equation}\label{root}
+\left|\sqrt{nQ_n}-\sqrt{C n\sum_{k\ge n}k^{-2}}\right|\le\sqrt{S_n}.
+\end{equation}
+The comparison $1/k-1/(k+1)\le1/k^2\le1/(k-1)-1/k$ (right side for $k>1$) shows the ideal term tends to $\sqrt C$. The right side of \eqref{root} vanishes. This proves Theorem~\ref{main}, including its contrapositive: failure of $R_N\to+\infty$ supplies arbitrarily large horizons under a fixed cap.
+
+For an alternative avoiding Hilbert-space machinery, at each split apply Young's inequality with $0<\varepsilon<1$:
+\[
+ (1-\varepsilon)v_k^2-\varepsilon^{-1}(u_k-v_k)^2\le u_k^2
+ \le (1+\varepsilon)v_k^2+(1+\varepsilon^{-1})(u_k-v_k)^2.
+\]
+Sum first over a finite window $n\le k<m$, using the same telescoping comparisons. Let $m\to\infty$. For $n>1$ this gives
+\[
+ (1-\varepsilon)C-S_n/\varepsilon\le nQ_n\le(1+\varepsilon)C\frac n{n-1}+(1+\varepsilon^{-1})S_n.
+\]
+First send $n\to\infty$, then $\varepsilon\downarrow0$. This is the route used by the formal proof.
+
+\paragraph{What rigidity means.} The conclusion is not obtained by averaging $nQ_n$ and differentiating the average. Instead the split losses encode the entire future cost. The finite inequality controls their distance to a fixed scale, with precisely the weight that survives passage to a tail. It gives no claim that every split is nearly balanced, that the sites must be logarithmically spaced, or that mere convergence of $nQ_n$ implies bounded excess.
+\newpage
+\section{Sharpness, prior work and verification}
+The theorem's hypothesis is realized. The classical logarithmic design of de Bruijn and Erd\H os \cite{de} has lengths $w_j=\ln(1+1/j)/\ln2$, $n\le j<2n$, at budget $n$. Replace $w_n$ by $w_{2n},w_{2n+1}$, whose sum is $w_n$. Since $\ln t\le (t-1)/\sqrt t$ for $t\ge1$ (differentiate $s-s^{-1}-2\ln s$ at $s=\sqrt t$),
+\[
+ Q_n\le (\ln2)^{-2}\sum_{j=n}^{2n-1}\left(\frac1j-\frac1{j+1}\right)=C/n.
+\]
+Thus $R_N\le0$ for all $N$. Conversely Lemma~\ref{ledger} immediately rules out $nQ_n\le K<C$ eventually, since the harmonic series diverges. These two claims recover Ramshaw's sharp comparison in the quadratic case; they are not claims of priority.
+
+Ramshaw's Theorems 1 and 5 \cite{ramshaw} compare stages and prove optimal limsup variation, including the sum of squared spacings. The new claim here is the finite cumulative bound with a split-scale penalty and the resulting pointwise rigidity under a recurrent cumulative cap. The location problem studied by Brancolini et al.\ \cite{location} includes a one-step greedy rule for a uniform interval with free ends; our designs are arbitrary and our two endpoints are retained. We do not compute their greedy constants. A bibliographic search identified no equivalent of the finite penalty or of the recurrent-cap implication in the sources examined; this is not an exhaustive priority claim.
+
+\paragraph{Proof artifacts.} The independent Lean package uses a multiset of gaps: every interval insertion splits one positive member; conversely one may realize any such history by cutting a matching gap of the indicated length. Order is immaterial for this cost. \texttt{NestedQuantization.lean} checks Lemma~\ref{ledger}, the logarithmic construction and the pointwise limsup obstruction. \texttt{Rigidity.lean} checks the finite-window argument and recurrent-cap limit. \texttt{Distortion.lean} computes the actual interval integrals and exports \texttt{quantization\_rigidity} and \texttt{excess\_escapes}. Its index $i$ denotes budget $i+1$. This proof does not import any earlier research package in this repository.
+\begin{thebibliography}{4}
+\bibitem{de} N. G. de Bruijn and P. Erd\H os, \emph{Sequences of points on a circle}, Proc. Kon. Ned. Akad. Wetensch. 52 (1949), 14--17.
+\bibitem{ramshaw} L. Ramshaw, \emph{On the gap structure of sequences of points on a circle}, \href{https://doi.org/10.1016/1385-7258(78)90070-7}{Indagationes Mathematicae (Proceedings) 81 (1978), 527--541}; \href{https://ftpmirror.your.org/pub/misc/bitsavers/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/PDF/1977/CS-TR-77-637.pdf}{Stanford report STAN-CS-77-637}, Theorems 1 and 5.
+\bibitem{lin} J. Lin, \emph{Divergence measures based on the Shannon entropy}, IEEE Trans. Inform. Theory 37 (1991), 145--151, Theorem 8.
+\bibitem{location} A. Brancolini, G. Buttazzo, F. Santambrogio and E. Stepanov, \emph{Long-term planning versus short-term planning in the asymptotical location problem}, ESAIM COCV 15 (2009), 509--524.
+\end{thebibliography}
+\end{document}
